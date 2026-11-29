@@ -4,3 +4,6 @@
 
 # Python verification runner
 __pycache__/
+
+# Blender working backups (editable .blend sources are versioned)
+*.blend1

@@ -2,6 +2,46 @@
 
 Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
+## Protótipo 3D — Tiagolas
+
+Na branch `feat/godot-3d`, execute o projeto e escolha **Jogar protótipo 3D • Tiagolas**
+no menu inicial. Também é possível abrir `Scenes/3D/Arena3D.tscn` e executar com F6.
+Escolha **Jogar solo**, **Criar sala para dois** ou **Entrar na sala**. Para testar
+duas instâncias na mesma máquina, use `127.0.0.1`; em LAN, use o IP do anfitrião.
+O protótipo 3D usa **ENet/UDP 8083**, com até **dois jogadores**, incluindo o anfitrião.
+O botão **Começar combate** pertence ao anfitrião. Entrada durante a luta e reconexão
+recebem o estado atual, sem reiniciar a vida do boss.
+
+- **WASD:** movimento no plano XZ; **roda do mouse:** zoom da câmera elevada.
+- **Clique esquerdo / Tab:** selecionar a sentinela; **botão direito** ou botão
+  **Ataque:** ligar/desligar o ataque duplo. Aproxime-se até 1,55 m para atingir.
+- **1 — Corte Cruzado:** 18 + 4 por Cadência consumida; gera 10 Fúria; recarga 6 s.
+- **2 — Passo de Aço:** investida até 3,6 m, respeitando pilares; 10 dano e 10 Fúria
+  apenas ao alcançar; recarga 10 s.
+- **3 — Guarda de Lâminas:** custa 30 Fúria; 24 escudo por 3 s; primeira absorção
+  gera 12 Fúria e um contra-ataque de 8 dano a até 1,8 m; recarga 16 s.
+- **R — Dança das Lâminas:** custa 65 Fúria; oito pulsos de 6 dano em 4 s a até 1,5 m,
+  acompanhando o personagem; recarga 60 s.
+- Cada acerto básico gera 5 Fúria; a segunda espada soma uma Cadência (máximo 3,
+  duração 4 s). **F** interrompe o Cataclismo a até 2 m, com recarga de 16 s.
+
+O servidor simula movimento, colisões, danos, recursos e recargas. O cliente envia
+intenção de movimento e pedidos de habilidade. Snapshots a 20 Hz sincronizam
+vida, posição, animação, escudo, Cadência, recursos, boss e rodada; comandos de
+rodadas antigas e vetores inválidos são recusados. Morte e fim da luta cancelam
+golpes pendentes e habilidades contínuas. O resultado permite reiniciar a rodada.
+
+Este primeiro recorte 3D contém **Tiagolas com rig de 65 ossos e nove animações**, uma
+arena com obstáculos e uma **sentinela com aparência provisória**, usando Ruptura,
+Lança e Cataclismo de Jefferson. Os outros heróis, o visual definitivo dos bosses,
+talentos, maestrias e expedições permanecem na versão 2D enquanto a migração avança.
+Os arquivos originais da pasta de modelos são preservados. O projeto Blender editável
+e o pipeline de reexportação estão em [Art3D](Art3D/README.md).
+
+Validação: `python tests/run_checks.py --godot <caminho-do-Godot> --network` inclui
+combate 3D, animações, colisões, quatro tamanhos de janela e um teste com dois
+processos reais ENet, além das regressões 2D existentes.
+
 ## Executar
 
 1. Abra `project.godot` no Godot 4.7.1 e aguarde a importação dos recursos.

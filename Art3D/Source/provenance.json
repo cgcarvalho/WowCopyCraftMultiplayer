@@ -1,0 +1,14 @@
+{
+  "character": "Tiagolas, Lâminas Gêmeas",
+  "original_model_id": "01a224be-b0d1-756e-ad9a-db153cef6aeb",
+  "rig_task_id": "01a2286d-af3f-74d6-a42f-c1faf33d23d5",
+  "rig_model_id": "01a2286d-e8e1-71ce-9f2f-05dc1155c307",
+  "rig_provider": "Tripo Studio",
+  "skeleton_convention": "mixamo",
+  "bones": 65,
+  "animation_authoring": "Blender 5.3 / tools/blender/animate_tiagolas.py",
+  "clips": ["idle", "run", "dual_attack", "cross", "dash", "guard", "spin", "hit", "death"],
+  "height_metres": 1.8,
+  "root_motion": false,
+  "source_files_preserved": true
+}

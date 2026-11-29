@@ -57,6 +57,13 @@ func _ready() -> void:
 	host.add_theme_color_override("font_focus_color", Color("172033"))
 	host.add_theme_color_override("font_hover_pressed_color", Color("172033"))
 	host.pressed.connect(func(): host_requested.emit())
+	var prototype = Button.new()
+	prototype.name = "Prototype3D"
+	prototype.text = "Jogar protótipo 3D • Tiagolas"
+	prototype.custom_minimum_size.y = 44
+	host.get_parent().add_child(prototype)
+	host.get_parent().move_child(prototype, host.get_index())
+	prototype.pressed.connect(func(): get_tree().change_scene_to_file("res://Scenes/3D/Arena3D.tscn"))
 	%Join.pressed.connect(func(): join_requested.emit())
 	%ServerAddress.text_submitted.connect(func(_value: String):
 		if not %Join.disabled:
