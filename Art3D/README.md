@@ -1,4 +1,31 @@
-# Tiagolas 3D
+# Personagens 3D
+
+O elenco inclui Tiagolas, Aurora, Sir Gura, Charger, Luluzinha (`Lulu`) e Téo (`Teo`).
+Os GLBs de runtime ficam em uma pasta por personagem. Há uma fonte `.blend`
+editável para cada um em `Source`, com malha, materiais, pesos e ações.
+
+Aurora reaproveita seu rig Tripo concluído (65 ossos); Sir Gura, Charger e Lulu
+usam os modelos originais do usuário com rigs locais de 16 ossos. Téo usa um
+modelo inicial feito localmente, com camisa ocre, avental, óculos, tanques,
+arma de rebites e Baliza, inspirado na arte 2D existente. Os rigs locais e todas
+as novas animações são gerados no Blender, sem novas operações de rig no Tripo.
+
+Os cinco novos personagens têm onze clipes: `idle`, `run`, `dual_attack`, `cross`,
+`dash`, `guard`, `spin`, `hit`, `death`, `cast`, `shoot`. O controlador escolhe os
+clipes conforme movimento, conjuração, disparo, habilidade, dano e morte. Os rigs
+e pesos iniciais podem ser refinados nas fontes Blender sem alterar o combate.
+
+Para reconstruir esses cinco personagens, indique a pasta dos GLBs originais:
+
+```powershell
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/blender/build_heroes.py -- --models C:/caminho/dos/modelos/outputs --aurora-rig Art3D/Source/Aurora-rig.glb --output Art3D
+```
+
+O script lê `SirGura.glb`, `Charger.glb` e `Luluzinha.glb`, aproveita o rig original
+da Aurora versionado em `Source` e constrói o modelo do Téo. Ele salva cópias de
+trabalho e exports em `Art3D`; os arquivos de entrada são preservados.
+
+## Tiagolas
 
 `Source/Tiagolas-rig.glb` é a cópia decodificada do rig Mixamo criado no Tripo a
 partir do modelo original do usuário. `Source/Tiagolas-animado.blend` contém as
@@ -39,6 +66,8 @@ O importador extrai as texturas embutidas para a pasta do GLB; os arquivos
 ```powershell
 godot --path . res://tests/preview_3d.tscn --resolution 1280x720 -- --output=C:/Temp/tiagolas-3d.png
 godot --path . res://tests/poses_3d.tscn --resolution 512x512 -- --output=C:/Temp/tiagolas-poses
+godot --path . res://tests/roster_3d_preview.tscn --resolution 1600x900 -- --output=C:/Temp/elenco
+godot --path . res://tests/selection_3d_preview.tscn --resolution 1280x720 -- --output=C:/Temp/selecao-3d
 ```
 
 As capturas usam o renderizador real do Godot e exigem janela/renderização, sem

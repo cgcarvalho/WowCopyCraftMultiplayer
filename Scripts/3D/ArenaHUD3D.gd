@@ -19,6 +19,9 @@ var attack_button: Button
 var skill_bar: GridContainer
 var header: MarginContainer
 var bottom: VBoxContainer
+var hero_title: Label
+var hero_details: Label
+var hero_selector: HBoxContainer
 
 func _ready() -> void:
 	root = Control.new()
@@ -104,7 +107,11 @@ func _ready() -> void:
 	for index in 4:
 		var id = Tiagolas3D.SKILLS[index]
 		var skill: Dictionary = Tiagolas3D.MOVES[id]
-		var control = button(keys[index] + "  " + skill.name, func(): arena.request_skill(id))
+		var slot = index
+		var control = button(keys[index] + "  " + skill.name, func():
+			var actor = arena.actors.get(arena.multiplayer.get_unique_id())
+			if actor:
+				arena.request_skill(actor.skill_ids()[slot]))
 		control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		control.custom_minimum_size = Vector2(160, 78)
 		control.tooltip_text = skill.description.replace("360 unidades", "3,6 m").replace("150", "1,5 m").replace("180", "1,8 m") + "\nRecarga: %d s • Fúria: %d" % [skill.cd, skill.mana]
@@ -138,18 +145,34 @@ func build_menu() -> void:
 	menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	menu.offset_left = -280
 	menu.offset_right = 280
-	menu.offset_top = -240
-	menu.offset_bottom = 240
+	menu.offset_top = -265
+	menu.offset_bottom = 265
 	root.add_child(menu)
 	menu_box = VBoxContainer.new()
-	menu_box.add_theme_constant_override("separation", 12)
+	menu_box.add_theme_constant_override("separation", 8)
 	menu.add_child(menu_box)
 	menu_box.add_child(label("WORLD OF COPYCRAFT / 3D", 14, Color("e8c593")))
-	menu_box.add_child(label("Tiagolas, Lâminas Gêmeas", 27))
-	var subtitle = label("Arena 3D • câmera elevada • cooperativo para 2\nModelo do Blender com nove animações esqueléticas", 15)
-	menu_box.add_child(subtitle)
-	menu_box.add_child(button("Jogar solo", func(): arena.start_solo()))
-	menu_box.add_child(button("Criar sala para dois", func(): arena.host_game()))
+	hero_selector = HBoxContainer.new()
+	menu_box.add_child(hero_selector)
+	hero_selector.add_child(button("‹", func(): cycle_hero(-1)))
+	hero_title = label("", 26)
+	hero_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hero_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hero_selector.add_child(hero_title)
+	hero_selector.add_child(button("›", func(): cycle_hero(1)))
+	hero_details = label("", 14)
+	hero_details.custom_minimum_size = Vector2(480, 120)
+	hero_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	menu_box.add_child(hero_details)
+	var play_row = HBoxContainer.new()
+	menu_box.add_child(play_row)
+	var solo = button("Jogar solo", func(): arena.start_solo())
+	solo.name = "SoloButton"
+	solo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	play_row.add_child(solo)
+	var host = button("Criar sala para dois", func(): arena.host_game())
+	host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	play_row.add_child(host)
 	address = LineEdit.new()
 	address.text = "127.0.0.1"
 	address.placeholder_text = "IP do anfitrião"
@@ -157,8 +180,25 @@ func build_menu() -> void:
 	address.tooltip_text = "Na mesma máquina: 127.0.0.1. Na rede local: IP do anfitrião. UDP 8083."
 	menu_box.add_child(address)
 	menu_box.add_child(button("Entrar na sala", func(): arena.join_game(address.text)))
-	menu_box.add_child(button("Voltar ao jogo 2D", func(): arena.return_to_2d()))
-	menu_box.add_child(label("Protótipo de migração • Tiagolas e sentinela provisória", 12, Color("a5b3c0")))
+	var return_button = button("Voltar ao jogo 2D", func(): arena.return_to_2d())
+	return_button.name = "Return2D"
+	menu_box.add_child(return_button)
+	menu_box.add_child(label("6 heróis • WASD + 1/2/3/R • UDP 8083", 12, Color("a5b3c0")))
+	var lobby_choices = HBoxContainer.new()
+	lobby_choices.name = "LobbyChoices"
+	lobby_choices.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	lobby_choices.offset_top = 130
+	lobby_choices.offset_left = 24
+	lobby_choices.offset_right = -24
+	root.add_child(lobby_choices)
+	for id in HeroCatalog3D.ORDER:
+		var option = button(HeroCatalog3D.HEROES[id].name, func(): arena.select_hero(id))
+		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lobby_choices.add_child(option)
+
+func cycle_hero(direction: int) -> void:
+	var index = HeroCatalog3D.ORDER.find(arena.selected_hero)
+	arena.select_hero(HeroCatalog3D.ORDER[posmod(index + direction, HeroCatalog3D.ORDER.size())])
 
 func resize_layout() -> void:
 	var small = root.size.x < 1100
@@ -183,6 +223,16 @@ func _process(_delta: float) -> void:
 	start_button.visible = arena.phase in ["lobby", "victory", "defeat"] and arena.multiplayer.is_server()
 	start_button.text = "Começar combate" if arena.phase == "lobby" else "Jogar novamente"
 	result.visible = arena.phase in ["lobby", "victory", "defeat"]
+	root.get_node("LobbyChoices").visible = arena.phase == "lobby"
+	var selected: Dictionary = HeroCatalog3D.HEROES[arena.selected_hero]
+	hero_title.text = selected.name + "  %d/6" % [HeroCatalog3D.ORDER.find(arena.selected_hero) + 1]
+	var descriptions: Array[String] = []
+	for id in selected.skills:
+		descriptions.append(HeroCatalog3D.ability(id).name)
+	hero_details.text = selected.role + "\n" + HeroCatalog3D.passive(arena.selected_hero).summary + "\n\n1 • " + descriptions[0] + "    2 • " + descriptions[1] + "\n3 • " + descriptions[2] + "    R • " + descriptions[3]
+	menu.position = (root.size - menu.size) * 0.5
+	if root.size.x >= 1100:
+		menu.position.x = 24
 	var player = arena.actors.get(arena.multiplayer.get_unique_id())
 	if arena.phase == "lobby":
 		result.text = "SALA COOPERATIVA\n%d / 2 jogadores\n%s" % [arena.actors.size() - 1, "Inicie quando estiver pronto" if arena.multiplayer.is_server() else "Aguardando o anfitrião"]
@@ -190,22 +240,35 @@ func _process(_delta: float) -> void:
 		result.text = ("VITÓRIA!" if arena.phase == "victory" else "O GRUPO CAIU") + ("\nDano causado: %d • Absorvido: %d" % [player.total_damage, player.total_absorbed] if player != null else "")
 	if player == null:
 		return
-	player_status.text = "TIAGOLAS\nVida %d/%d  •  Escudo %d\nFúria %d  •  Cadência %d/3" % [player.hp, player.max_hp, player.shield, player.fury, player.cadence]
+	var hero: Dictionary = HeroCatalog3D.HEROES[player.hero_id]
+	player_status.text = hero.name.to_upper() + "\nVida %d/%d  •  Escudo %d\n%s %d/%d\n%s" % [player.hp, player.max_hp, player.shield + player.aux_shield, hero.resource, player.fury, hero.cap, player.passive_status()]
+	if player.kit and not player.kit.cast_id.is_empty():
+		player_status.text += "\n%s %.1f s" % [HeroCatalog3D.ability(player.kit.cast_id).name, player.kit.cast_remaining]
 	room_status.text = "SOLO" if arena.training else ("ANFITRIÃO • %d / 2" % [arena.actors.size() - 1] if arena.multiplayer.is_server() else "CONECTADO • COOPERATIVO")
 	var boss = arena.actors.get(-1)
 	if boss != null:
 		boss_status.text = "SENTINELA • MECÂNICAS DE JEFFERSON\n%d / %d" % [boss.hp, boss.max_hp]
+	var selected_target = arena.actors.get(arena.local_target)
+	if selected_target != null and not selected_target.enemy:
+		boss_status.text += "\nAlvo: %s • %d/%d" % [HeroCatalog3D.HEROES[selected_target.hero_id].name, selected_target.hp, selected_target.max_hp]
 	spell_status.text = ""
 	if not arena.encounter.kind.is_empty():
 		spell_status.text = arena.encounter.NAMES[arena.encounter.kind] + "  %.1f s" % arena.encounter.remaining
+	elif player.kit:
+		var statuses: Array[String] = []
+		for dot in player.kit.dots:
+			if dot.target == arena.local_target:
+				statuses.append(HeroCatalog3D.ability(dot.id).name + " %.0f s" % ceilf(dot.time))
+		spell_status.text = " • ".join(statuses)
 	for index in 4:
-		var id = Tiagolas3D.SKILLS[index]
-		var skill: Dictionary = Tiagolas3D.MOVES[id]
+		var id = player.skill_ids()[index]
+		var skill: Dictionary = HeroCatalog3D.ability(id)
 		var cd = float(player.cooldowns.get(id, 0))
 		var available = player.alive() and cd <= 0 and player.fury >= int(skill.mana)
 		skill_buttons[index].disabled = not available
 		var key = ["1", "2", "3", "R"][index]
-		skill_buttons[index].text = key + "  " + skill.name + ("\n%.1f s" % cd if cd > 0 else "\n%d Fúria" % skill.mana)
+		skill_buttons[index].text = key + "  " + skill.name + ("\n%.1f s" % cd if cd > 0 else "\n%d %s" % [skill.mana, hero.resource])
+		skill_buttons[index].tooltip_text = HeroCatalog3D.description(id) + "\nAlcance: %.2f m • Recarga: %.1f s • %d %s" % [float(skill.range) * 0.01, float(skill.cd), skill.mana, hero.resource]
 	attack_button.text = "Ataque\n" + ("Ativo" if arena.local_attacking else "Desligado")
 	interrupt_button.text = "F\n" + ("%.1f s" % arena.encounter.interrupts.get(player.actor_id, 0) if float(arena.encounter.interrupts.get(player.actor_id, 0)) > 0 else "Interromper")
 

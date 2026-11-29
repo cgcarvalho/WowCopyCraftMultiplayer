@@ -1,0 +1,97 @@
+[
+  {
+    "hero": "Aurora",
+    "bones": 65,
+    "clips": [
+      "idle",
+      "run",
+      "dual_attack",
+      "cross",
+      "dash",
+      "guard",
+      "spin",
+      "hit",
+      "death",
+      "cast",
+      "shoot"
+    ],
+    "rig": "Tripo completed rig",
+    "model": "Existing user model"
+  },
+  {
+    "hero": "SirGura",
+    "bones": 16,
+    "clips": [
+      "idle",
+      "run",
+      "dual_attack",
+      "cross",
+      "dash",
+      "guard",
+      "spin",
+      "hit",
+      "death",
+      "cast",
+      "shoot"
+    ],
+    "rig": "Local Blender humanoid",
+    "model": "Existing user model"
+  },
+  {
+    "hero": "Charger",
+    "bones": 16,
+    "clips": [
+      "idle",
+      "run",
+      "dual_attack",
+      "cross",
+      "dash",
+      "guard",
+      "spin",
+      "hit",
+      "death",
+      "cast",
+      "shoot"
+    ],
+    "rig": "Local Blender humanoid",
+    "model": "Existing user model"
+  },
+  {
+    "hero": "Lulu",
+    "bones": 16,
+    "clips": [
+      "idle",
+      "run",
+      "dual_attack",
+      "cross",
+      "dash",
+      "guard",
+      "spin",
+      "hit",
+      "death",
+      "cast",
+      "shoot"
+    ],
+    "rig": "Local Blender humanoid",
+    "model": "Existing user model"
+  },
+  {
+    "hero": "Teo",
+    "bones": 16,
+    "clips": [
+      "idle",
+      "run",
+      "dual_attack",
+      "cross",
+      "dash",
+      "guard",
+      "spin",
+      "hit",
+      "death",
+      "cast",
+      "shoot"
+    ],
+    "rig": "Local Blender humanoid",
+    "model": "Initial local engineer model"
+  }
+]

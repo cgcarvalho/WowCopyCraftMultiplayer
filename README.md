@@ -2,9 +2,9 @@
 
 Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
-## Protótipo 3D — Tiagolas
+## Protótipo 3D — seis heróis
 
-Na branch `feat/godot-3d`, execute o projeto e escolha **Jogar protótipo 3D • Tiagolas**
+Na branch `feat/godot-3d`, execute o projeto e escolha **Jogar protótipo 3D • 6 heróis**
 no menu inicial. Também é possível abrir `Scenes/3D/Arena3D.tscn` e executar com F6.
 Escolha **Jogar solo**, **Criar sala para dois** ou **Entrar na sala**. Para testar
 duas instâncias na mesma máquina, use `127.0.0.1`; em LAN, use o IP do anfitrião.
@@ -12,9 +12,39 @@ O protótipo 3D usa **ENet/UDP 8083**, com até **dois jogadores**, incluindo o 
 O botão **Começar combate** pertence ao anfitrião. Entrada durante a luta e reconexão
 recebem o estado atual, sem reiniciar a vida do boss.
 
+Escolha **Tiagolas, Aurora, Sir Gura, Charger, Luluzinha ou Téo** pelas setas do
+carrossel. O personagem aparece em 3D ao lado da ficha. O lobby também permite
+trocar a classe antes da luta; durante o combate, o servidor bloqueia a troca.
+Cada jogador pode escolher uma classe diferente ou repetir a classe do aliado.
+
+- **Aurora:** Mana, Shadow Bolt, Corruption, Curse of Death e Soul Reap. As duas
+  maldições causam dano ao longo do tempo e fortalecem Soul Reap. Dot Master tem
+  5% de chance por tick de liberar um Shadow Bolt instantâneo, inclusive em recarga.
+- **Sir Gura:** Raiva, Charge, Cleave, Second Wind e Bladestorm. Básicos geram
+  12 Raiva e Ímpeto (até cinco acúmulos de +3% de dano, duração 4 s). Second Wind
+  cura e protege; Bladestorm acompanha o guerreiro por seis pulsos.
+- **Charger:** Poder sagrado (máximo 5), Holy Light, Judgement, Consecration e
+  Divine Dawn. Básicos e Judgement geram recurso. Clique em um aliado para curá-lo;
+  sem aliado selecionado, Holy Light cura Charger; Alt força autocura. Sua aura de
+  2,2 m aumenta a cura recebida em 15% e reduz o dano em 5% para aliados próximos.
+- **Luluzinha:** Foco com regeneração de 8/s, Aimed Shot, Poison Arrow, Multi-Shot
+  e Arrow Rain. Um segundo parada ativa +15% de dano; mover remove o bônus.
+  Poison Arrow renova o veneno do mesmo arqueiro; Multi-Shot atinge até três alvos.
+- **Téo:** Pressão (começa com 20), Tiro de Rebite, Baliza de Campo, Estouro de
+  Válvula e Sobrecarga. Três básicos em inimigos dentro da sua Baliza ativam Circuito
+  Fechado. Estouro causa dano ampliado dentro dela; Sobrecarga requer uma Baliza
+  próxima e aplica quatro pulsos. Sua aparência usa um modelo inicial editável
+  feito localmente no Blender, baseado na arte do engenheiro.
+
+Habilidades de chão (**Arrow Rain, Baliza, Estouro**): pressione a tecla ou botão,
+mire e confirme com clique esquerdo; Esc ou botão direito cancela sem gasto.
+Mover durante uma conjuração cancela o lançamento antes de consumir recurso e
+recarga. O HUD apresenta o recurso, passiva, alvo aliado, conjuração e DoTs próprios.
+
 - **WASD:** movimento no plano XZ; **roda do mouse:** zoom da câmera elevada.
-- **Clique esquerdo / Tab:** selecionar a sentinela; **botão direito** ou botão
-  **Ataque:** ligar/desligar o ataque duplo. Aproxime-se até 1,55 m para atingir.
+- **Clique esquerdo:** selecionar inimigo ou aliado; **Tab:** selecionar a sentinela.
+  **Botão direito** ou **Ataque:** ligar/desligar os básicos, respeitando o alcance
+  e o intervalo da classe. As quatro habilidades abaixo são as de **Tiagolas**.
 - **1 — Corte Cruzado:** 18 + 4 por Cadência consumida; gera 10 Fúria; recarga 6 s.
 - **2 — Passo de Aço:** investida até 3,6 m, respeitando pilares; 10 dano e 10 Fúria
   apenas ao alcançar; recarga 10 s.
@@ -23,7 +53,8 @@ recebem o estado atual, sem reiniciar a vida do boss.
 - **R — Dança das Lâminas:** custa 65 Fúria; oito pulsos de 6 dano em 4 s a até 1,5 m,
   acompanhando o personagem; recarga 60 s.
 - Cada acerto básico gera 5 Fúria; a segunda espada soma uma Cadência (máximo 3,
-  duração 4 s). **F** interrompe o Cataclismo a até 2 m, com recarga de 16 s.
+  duração 4 s). **F** interrompe o Cataclismo a até 2 m para os guerreiros ou 6,5 m
+  para as demais classes, com recarga de 16 s.
 
 O servidor simula movimento, colisões, danos, recursos e recargas. O cliente envia
 intenção de movimento e pedidos de habilidade. Snapshots a 20 Hz sincronizam
@@ -31,16 +62,18 @@ vida, posição, animação, escudo, Cadência, recursos, boss e rodada; comando
 rodadas antigas e vetores inválidos são recusados. Morte e fim da luta cancelam
 golpes pendentes e habilidades contínuas. O resultado permite reiniciar a rodada.
 
-Este primeiro recorte 3D contém **Tiagolas com rig de 65 ossos e nove animações**, uma
-arena com obstáculos e uma **sentinela com aparência provisória**, usando Ruptura,
-Lança e Cataclismo de Jefferson. Os outros heróis, o visual definitivo dos bosses,
-talentos, maestrias e expedições permanecem na versão 2D enquanto a migração avança.
+Este recorte contém os seis heróis jogáveis, uma arena com obstáculos e uma
+**sentinela com aparência provisória**, usando Ruptura, Lança e Cataclismo de Jefferson.
+Tiagolas tem nove animações; cada novo herói tem onze clipes esqueléticos. O visual
+definitivo dos bosses, talentos, maestrias e expedições permanecem na versão 2D
+enquanto a migração avança.
 Os arquivos originais da pasta de modelos são preservados. O projeto Blender editável
 e o pipeline de reexportação estão em [Art3D](Art3D/README.md).
 
 Validação: `python tests/run_checks.py --godot <caminho-do-Godot> --network` inclui
-combate 3D, animações, colisões, quatro tamanhos de janela e um teste com dois
-processos reais ENet, além das regressões 2D existentes.
+os 24 slots de habilidades, passivas, combate 3D, animações, colisões, tamanhos de
+janela e testes com dois processos ENet, incluindo classes diferentes, cura entre
+jogadores, campos, seleção no lobby, entrada tardia e reconexão, além das regressões 2D.
 
 ## Executar
 

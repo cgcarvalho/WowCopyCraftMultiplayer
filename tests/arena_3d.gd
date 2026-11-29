@@ -128,7 +128,7 @@ func _ready() -> void:
 	check(not arena.accept_input(999, Vector2.ONE, -1, true, arena.round_id), "unregistered sender cannot control an actor")
 	check(not arena.accept_input(1, Vector2(NAN, 0), -1, true, arena.round_id), "nonfinite network input rejected")
 	check(not arena.accept_input(1, Vector2.ONE, -1, true, arena.round_id - 1), "stale-round input rejected")
-	check(arena.accept_input(1, Vector2(999, 999), 1, true, arena.round_id) and hero.move_input.length() <= 1.001 and hero.target_id == 0, "network input speed clamped and friendly target stripped")
+	check(arena.accept_input(1, Vector2(999, 999), 1, true, arena.round_id) and hero.move_input.length() <= 1.001 and hero.target_id == 1, "network input speed clamped and friendly target available for healing")
 	check(not arena.accept_command(999, "blade_guard", 1, arena.round_id).is_empty(), "unregistered commands rejected")
 	reset_pair(hero, boss)
 	hero.fury = 55

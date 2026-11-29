@@ -6,6 +6,13 @@ const MOVES = preload("res://Scripts/Skills/DualWarriorAbility.gd").MOVES
 const SKILLS = ["twin_cross", "steel_step", "blade_guard", "blade_dance"]
 const SPEED = 3.0
 const MELEE = 1.55
+var hero_id = "Tiagolas"
+var kit: RefCounted
+var aux_shield = 0
+var aux_time = 0.0
+var dash_damage = 10
+var dash_gain = 10
+var total_healing = 0
 var arena: Node3D
 var actor_id = 1
 var enemy = false
@@ -56,7 +63,7 @@ func _ready() -> void:
 	if enemy:
 		build_sentinel()
 	else:
-		var model = MODEL.instantiate()
+		var model = load(HeroCatalog3D.model_path(hero_id)).instantiate()
 		visual.add_child(model)
 		var players = model.find_children("*", "AnimationPlayer", true, false)
 		if not players.is_empty():
@@ -84,23 +91,28 @@ func _ready() -> void:
 	nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	nameplate.no_depth_test = true
 	add_child(nameplate)
+	if not enemy and hero_id != "Tiagolas":
+		kit = load("res://Scripts/3D/ClassKit3D.gd").new(self)
+		var presentation = load("res://Scripts/3D/ClassPresentation3D.gd").new()
+		add_child(presentation)
 	net_position = position
 	net_yaw = visual.rotation.y
 	update_presentation(0)
 
 func setup_animation_tree() -> void:
 	var machine = AnimationNodeStateMachine.new()
-	for clip in ["idle", "run", "dual_attack", "cross", "dash", "guard", "spin", "hit", "death"]:
+	var available: Array = []
+	for clip in ["idle", "run", "dual_attack", "cross", "dash", "guard", "spin", "hit", "death", "cast", "shoot"]:
 		if not animation_player.has_animation(clip):
-			push_error("Tiagolas 3D: missing clip " + clip)
 			continue
+		available.append(clip)
 		var animation = animation_player.get_animation(clip)
 		animation.loop_mode = Animation.LOOP_LINEAR if clip in ["idle", "run", "dash", "spin"] else Animation.LOOP_NONE
 		var node = AnimationNodeAnimation.new()
 		node.animation = clip
 		machine.add_node(clip, node)
-	for from in ["idle", "run", "dual_attack", "cross", "dash", "guard", "spin", "hit", "death"]:
-		for to in ["idle", "run", "dual_attack", "cross", "dash", "guard", "spin", "hit", "death"]:
+	for from in available:
+		for to in available:
 			if from == to:
 				continue
 			var transition = AnimationNodeStateMachineTransition.new()
@@ -151,7 +163,14 @@ static func torus(radius: float, color: Color) -> MeshInstance3D:
 
 func reset_combat() -> void:
 	hp = max_hp
-	fury = 0
+	fury = int(HeroCatalog3D.HEROES[hero_id].start)
+	aux_shield = 0
+	aux_time = 0
+	dash_damage = 10
+	dash_gain = 10
+	total_healing = 0
+	if kit:
+		kit.reset()
 	cadence = 0
 	cadence_time = 0
 	shield = 0
@@ -198,8 +217,14 @@ func server_tick(delta: float) -> void:
 		riposte = false
 	for key in cooldowns:
 		cooldowns[key] = maxf(0, float(cooldowns[key]) - delta)
+	if aux_time > 0:
+		aux_time = maxf(0, aux_time - delta)
+		if aux_time == 0:
+			aux_shield = 0
 	if enemy:
 		return
+	if kit:
+		kit.tick(delta)
 	var direction = Vector3(move_input.x, 0, move_input.y)
 	if dash_time > 0:
 		dash_time = maxf(0, dash_time - delta)
@@ -209,8 +234,8 @@ func server_tick(delta: float) -> void:
 		else:
 			var distance = position.distance_to(target.position)
 			if distance <= 1.1:
-				if arena.hit(self, target, 10):
-					gain_fury(10)
+				if arena.hit(self, target, dash_damage):
+					gain_fury(dash_gain)
 				dash_time = 0
 			else:
 				direction = position.direction_to(target.position) * 3.0
@@ -252,6 +277,8 @@ func server_tick(delta: float) -> void:
 		basic_attack()
 
 func basic_attack() -> bool:
+	if kit:
+		return kit.basic_attack()
 	var target = arena.actors.get(target_id)
 	if target == null or not target.alive() or not target.enemy or position.distance_to(target.position) > MELEE or attack_time > 0:
 		return false
@@ -261,7 +288,9 @@ func basic_attack() -> bool:
 	pending.append({"time": 0.30, "target": target_id, "damage": 5, "fury": 5, "offhand": true})
 	return true
 
-func cast(skill_id: String, chosen_target: int) -> String:
+func cast(skill_id: String, chosen_target: int, aim: Vector3 = Vector3(INF, INF, INF)) -> String:
+	if kit:
+		return kit.cast(skill_id, chosen_target, aim)
 	if not alive() or not MOVES.has(skill_id) or enemy:
 		return "Habilidade indisponível"
 	if dash_time > 0 or dance_time > 0:
@@ -304,13 +333,16 @@ func cast(skill_id: String, chosen_target: int) -> String:
 	return ""
 
 func gain_fury(amount: int) -> void:
-	fury = clampi(fury + amount, 0, 100)
+	fury = clampi(fury + amount, 0, int(HeroCatalog3D.HEROES[hero_id].cap))
 
 func receive_damage(amount: int) -> int:
 	if not alive():
 		return 0
-	var absorbed = mini(shield, amount)
-	shield -= absorbed
+	var support_absorbed = mini(aux_shield, amount)
+	aux_shield -= support_absorbed
+	var guard_absorbed = mini(shield, amount - support_absorbed)
+	shield -= guard_absorbed
+	var absorbed = support_absorbed + guard_absorbed
 	total_absorbed += absorbed
 	var health_damage = mini(hp, amount - absorbed)
 	hp -= health_damage
@@ -319,9 +351,12 @@ func receive_damage(amount: int) -> int:
 		dance_time = 0
 		dash_time = 0
 		shield = 0
+		aux_shield = 0
 		riposte = false
+		if kit:
+			kit.reset()
 		play_pose("death", 100000)
-	elif absorbed > 0 and riposte and guard_time > 0:
+	elif guard_absorbed > 0 and riposte and guard_time > 0:
 		riposte = false
 		gain_fury(12)
 		var targets = arena.enemies_near(self, 1.8)
@@ -331,14 +366,44 @@ func receive_damage(amount: int) -> int:
 		play_pose("hit", 0.28)
 	return health_damage + absorbed
 
+func configure_hero(id: String) -> void:
+	hero_id = id if HeroCatalog3D.HEROES.has(id) else "Tiagolas"
+	max_hp = int(HeroCatalog3D.HEROES[hero_id].hp)
+	hp = max_hp
+	fury = int(HeroCatalog3D.HEROES[hero_id].start)
+
+func skill_ids() -> Array:
+	return HeroCatalog3D.HEROES[hero_id].skills
+
+func passive_status() -> String:
+	return kit.passive_status() if kit else "Cadência %d/3" % cadence
+
+func receive_heal(amount: int) -> int:
+	if not alive():
+		return 0
+	var actual = mini(amount, max_hp - hp)
+	hp += actual
+	return actual
+
+func protect(amount: int, duration: float = -1) -> void:
+	aux_shield += amount
+	aux_time = maxf(aux_time, duration) if aux_time >= 0 else -1
+	if duration < 0:
+		aux_time = -1
+
 func snapshot() -> Dictionary:
-	return {"id": actor_id, "enemy": enemy, "p": position, "yaw": visual.rotation.y,
+	return {"id": actor_id, "hero": hero_id, "kit": kit.pack() if kit else {}, "aux": aux_shield, "aux_time": aux_time, "healing": total_healing, "enemy": enemy, "p": position, "yaw": visual.rotation.y,
 		"hp": hp, "max_hp": max_hp, "fury": fury, "cadence": cadence, "cadence_time": cadence_time,
 		"shield": shield, "guard_time": guard_time, "cd": cooldowns.duplicate(), "pose": pose,
 		"pose_time": pose_time, "dance": dance_time, "damage": total_damage, "absorbed": total_absorbed,
 		"moving": velocity.length() > 0.1, "target": target_id}
 
 func apply_snapshot(data: Dictionary, immediate: bool = false) -> void:
+	aux_shield = data.get("aux", 0)
+	aux_time = data.get("aux_time", 0)
+	total_healing = data.get("healing", 0)
+	if kit:
+		kit.unpack(data.get("kit", {}))
 	net_position = data.p
 	net_yaw = data.yaw
 	if immediate:
@@ -364,9 +429,9 @@ func update_presentation(delta: float) -> void:
 	if not multiplayer.is_server():
 		position = position.lerp(net_position, minf(1, delta * 18))
 		visual.rotation.y = lerp_angle(visual.rotation.y, net_yaw, minf(1, delta * 18))
-	guard_mesh.visible = shield > 0 and alive()
-	ring.visible = arena.local_target == actor_id if enemy else actor_id == multiplayer.get_unique_id()
-	nameplate.text = ("Sentinela • Jefferson" if enemy else "Tiagolas • " + ("Você" if actor_id == multiplayer.get_unique_id() else "Aliado")) + "\n%d / %d" % [hp, max_hp]
+	guard_mesh.visible = shield + aux_shield > 0 and alive()
+	ring.visible = arena.local_target == actor_id or (not enemy and actor_id == multiplayer.get_unique_id())
+	nameplate.text = ("Sentinela • Jefferson" if enemy else HeroCatalog3D.HEROES[hero_id].name + " • " + ("Você" if actor_id == multiplayer.get_unique_id() else "Aliado")) + "\n%d / %d" % [hp, max_hp]
 	nameplate.modulate = Color("efb1a1") if enemy else Color("dddfd8")
 	if playback:
 		var desired = "death" if not alive() else (pose if pose_time > 0 else ("run" if velocity.length() > 0.1 else "idle"))

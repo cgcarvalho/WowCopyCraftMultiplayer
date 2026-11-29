@@ -85,7 +85,7 @@ func interrupt(actor: Tiagolas3D) -> String:
 		return "Interrupção indisponível"
 	if float(interrupts.get(actor.actor_id, 0)) > 0:
 		return "Interrupção em recarga"
-	if actor.position.distance_to(boss.position) > 2:
+	if actor.position.distance_to(boss.position) > (2.0 if actor.hero_id in ["Tiagolas", "SirGura"] else 6.5):
 		return "Aproxime-se para interromper"
 	if kind != "channel":
 		return "Aguarde o Cataclismo"

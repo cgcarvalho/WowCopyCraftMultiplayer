@@ -5,6 +5,12 @@ const Scenery = preload("res://Scripts/3D/ArenaScenery3D.gd")
 const Interface = preload("res://Scripts/3D/ArenaHUD3D.gd")
 const Encounter = preload("res://Scripts/3D/Encounter3D.gd")
 const SkillFX = preload("res://Scripts/3D/SkillFX3D.gd")
+const ProjectileFX = preload("res://Scripts/3D/ProjectileFX3D.gd")
+var selected_hero = "Tiagolas"
+var pending_hero: Dictionary = {}
+var aiming_skill = ""
+var ground_marker: MeshInstance3D
+var selection_preview: Node3D
 const PORT = 8083
 const MAX_PLAYERS = 2
 var actors: Dictionary = {}
@@ -49,12 +55,60 @@ func _ready() -> void:
 	add_child(hud)
 	multiplayer.peer_connected.connect(peer_joined)
 	multiplayer.peer_disconnected.connect(peer_left)
-	multiplayer.connected_to_server.connect(func(): connection_pending = false; message("Conectado. Aguardando o anfitrião."))
+	multiplayer.connected_to_server.connect(connected)
 	multiplayer.connection_failed.connect(func(): disconnect_game("Não foi possível conectar ao servidor."))
 	multiplayer.server_disconnected.connect(func(): disconnect_game("O anfitrião encerrou a partida."))
 	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--hero=") and HeroCatalog3D.HEROES.has(arg.trim_prefix("--hero=")):
+			selected_hero = arg.trim_prefix("--hero=")
 		if arg == "--3d-solo":
 			start_solo.call_deferred()
+	show_preview()
+
+func connected() -> void:
+	connection_pending = false
+	choose_hero.rpc_id(1, selected_hero)
+	message("Conectado. Aguardando o anfitrião.")
+
+func select_hero(id: String) -> void:
+	if not HeroCatalog3D.HEROES.has(id) or phase not in ["menu", "lobby"]:
+		return
+	selected_hero = id
+	if phase == "lobby":
+		if multiplayer.is_server():
+			apply_hero(1, id)
+		else:
+			choose_hero.rpc_id(1, id)
+	show_preview()
+
+@rpc("any_peer", "call_remote", "reliable")
+func choose_hero(id: String) -> void:
+	if multiplayer.is_server():
+		apply_hero(multiplayer.get_remote_sender_id(), id)
+
+func apply_hero(sender: int, id: String) -> bool:
+	if not actors.has(sender) or sender <= 0 or not HeroCatalog3D.HEROES.has(id) or (phase != "lobby" and not pending_hero.has(sender)):
+		return false
+	pending_hero.erase(sender)
+	if actors[sender].hero_id != id:
+		var point: Vector3 = actors[sender].position
+		remove_actor(sender)
+		spawn_actor(sender, false, point, id)
+	broadcast_roster()
+	return true
+
+func show_preview() -> void:
+	if is_instance_valid(selection_preview):
+		selection_preview.queue_free()
+	selection_preview = load(HeroCatalog3D.model_path(selected_hero)).instantiate()
+	selection_preview.position = Vector3(3.1, 0, 1)
+	selection_preview.rotation.y = PI - 0.35
+	selection_preview.scale = Vector3.ONE * 1.8
+	add_child(selection_preview)
+	var players = selection_preview.find_children("*", "AnimationPlayer", true, false)
+	if not players.is_empty():
+		players[0].get_animation("idle").loop_mode = Animation.LOOP_LINEAR
+		players[0].play("idle")
 
 func start_solo() -> void:
 	if phase != "menu":
@@ -95,7 +149,7 @@ func join_game(address: String) -> Error:
 	return OK
 
 func initialize_world() -> void:
-	spawn_actor(1, false, spawn_point(0))
+	spawn_actor(1, false, spawn_point(0), selected_hero)
 	spawn_actor(-1, true, Vector3(0, 0, -2.0))
 	actors[-1].max_hp = 600
 	actors[-1].hp = 600
@@ -104,8 +158,9 @@ func initialize_world() -> void:
 func spawn_point(index: int) -> Vector3:
 	return Vector3(-1.1 if index == 0 else 1.1, 0, 2.5)
 
-func spawn_actor(id: int, is_enemy: bool, point: Vector3) -> Tiagolas3D:
+func spawn_actor(id: int, is_enemy: bool, point: Vector3, hero: String = "Tiagolas") -> Tiagolas3D:
 	var actor = Actor.new()
+	actor.configure_hero(hero)
 	actor.name = "Actor_" + str(id)
 	actor.arena = self
 	actor.actor_id = id
@@ -115,10 +170,18 @@ func spawn_actor(id: int, is_enemy: bool, point: Vector3) -> Tiagolas3D:
 	actors[id] = actor
 	return actor
 
+func remove_actor(id: int) -> void:
+	if actors.has(id):
+		var actor = actors[id]
+		remove_child(actor)
+		actor.queue_free()
+		actors.erase(id)
+
 func peer_joined(id: int) -> void:
 	if not multiplayer.is_server() or phase == "menu":
 		return
 	spawn_actor(id, false, spawn_point(1))
+	pending_hero[id] = true
 	# A late arrival joins the current fight without resetting the boss or existing players.
 	broadcast_roster()
 	message("Aliado conectado.")
@@ -127,8 +190,8 @@ func peer_left(id: int) -> void:
 	if not multiplayer.is_server():
 		return
 	if actors.has(id):
-		actors[id].queue_free()
-		actors.erase(id)
+		remove_actor(id)
+	pending_hero.erase(id)
 	input_seen.erase(id)
 	command_seen.erase(id)
 	broadcast_roster()
@@ -146,17 +209,20 @@ func pack_actors() -> Array:
 
 @rpc("authority", "call_remote", "reliable")
 func receive_roster(states: Array, new_phase: String, new_round: int, serial: int, boss_state: Dictionary) -> void:
+	if new_round < round_id:
+		return
 	var ids: Array = []
 	for state in states:
 		var id = int(state.id)
 		ids.append(id)
+		if actors.has(id) and actors[id].hero_id != state.get("hero", "Tiagolas"):
+			remove_actor(id)
 		if not actors.has(id):
-			spawn_actor(id, bool(state.enemy), state.p)
+			spawn_actor(id, bool(state.enemy), state.p, state.get("hero", "Tiagolas"))
 		actors[id].apply_snapshot(state, true)
 	for id in actors.keys():
 		if not ids.has(id):
-			actors[id].queue_free()
-			actors.erase(id)
+			remove_actor(id)
 	phase = new_phase
 	round_id = new_round
 	last_serial = serial
@@ -172,7 +238,7 @@ func receive_snapshot(states: Array, new_phase: String, new_round: int, serial: 
 	round_id = new_round
 	phase = new_phase
 	for state in states:
-		if actors.has(int(state.id)):
+		if actors.has(int(state.id)) and actors[int(state.id)].hero_id == state.get("hero", "Tiagolas"):
 			actors[int(state.id)].apply_snapshot(state)
 	encounter.unpack(boss_state)
 
@@ -202,6 +268,7 @@ func finish_round(result: String) -> void:
 	if phase != "active" or not multiplayer.is_server():
 		return
 	phase = result
+	aiming_skill = ""
 	for actor in actors.values():
 		actor.pending.clear()
 		actor.dash_time = 0
@@ -209,6 +276,8 @@ func finish_round(result: String) -> void:
 		actor.move_input = Vector2.ZERO
 		actor.auto_attack = false
 		actor.velocity = Vector3.ZERO
+		if actor.kit:
+			actor.kit.reset()
 	encounter.reset()
 	broadcast_roster()
 
@@ -222,9 +291,9 @@ func _physics_process(delta: float) -> void:
 			if hud.has_text_focus():
 				direction = Vector2.ZERO
 			if multiplayer.is_server():
-				accept_input(1, direction, local_target, local_attacking, round_id)
+				accept_input(1, direction, local_target, local_attacking and aiming_skill.is_empty(), round_id)
 			else:
-				server_input.rpc_id(1, direction, local_target, local_attacking, round_id)
+				server_input.rpc_id(1, direction, local_target, local_attacking and aiming_skill.is_empty(), round_id)
 		if multiplayer.is_server():
 			for actor in actors.values():
 				if not actor.enemy and Time.get_ticks_msec() - int(input_seen.get(actor.actor_id, 0)) > 350:
@@ -256,7 +325,7 @@ func accept_input(sender: int, direction: Vector2, target: int, attacking: bool,
 	if not actor.alive():
 		return false
 	actor.move_input = direction.limit_length(1.0)
-	actor.target_id = target if actors.has(target) and actors[target].enemy else 0
+	actor.target_id = target if actors.has(target) else 0
 	actor.auto_attack = attacking
 	input_seen[sender] = Time.get_ticks_msec()
 	return true
@@ -264,18 +333,30 @@ func accept_input(sender: int, direction: Vector2, target: int, attacking: bool,
 func request_skill(skill: String) -> void:
 	if phase != "active":
 		return
+	var actor = actors.get(multiplayer.get_unique_id())
+	if actor == null or skill not in actor.skill_ids() + ["interrupt"]:
+		return
+	aiming_skill = ""
+	if HeroCatalog3D.ability(skill).get("mode", "") == "GROUND":
+		aiming_skill = skill
+		message("Escolha a área • clique confirma • Esc / botão direito cancela")
+		return
+	var chosen = actor.actor_id if skill == "holy_light" and Input.is_action_pressed("self_cast") else local_target
+	send_skill(skill, chosen)
+
+func send_skill(skill: String, target: int, point: Vector3 = Vector3(INF, INF, INF)) -> void:
 	if multiplayer.is_server():
-		message(accept_command(1, skill, local_target, round_id))
+		message(accept_command(1, skill, target, round_id, point))
 	else:
-		server_command.rpc_id(1, skill, local_target, round_id)
+		server_command.rpc_id(1, skill, target, round_id, point)
 
 @rpc("any_peer", "call_remote", "reliable", 0)
-func server_command(skill: String, target: int, token: int) -> void:
+func server_command(skill: String, target: int, token: int, point: Vector3 = Vector3(INF, INF, INF)) -> void:
 	if multiplayer.is_server():
 		var sender = multiplayer.get_remote_sender_id()
-		command_result.rpc_id(sender, accept_command(sender, skill, target, token))
+		command_result.rpc_id(sender, accept_command(sender, skill, target, token, point))
 
-func accept_command(sender: int, skill: String, target: int, token: int) -> String:
+func accept_command(sender: int, skill: String, target: int, token: int, point: Vector3 = Vector3(INF, INF, INF)) -> String:
 	if phase != "active" or token != round_id or sender <= 0 or not actors.has(sender):
 		return "Comando fora da partida"
 	var now = Time.get_ticks_msec()
@@ -284,7 +365,7 @@ func accept_command(sender: int, skill: String, target: int, token: int) -> Stri
 	command_seen[sender] = now
 	if skill == "interrupt":
 		return encounter.interrupt(actors[sender])
-	return actors[sender].cast(skill, target)
+	return actors[sender].cast(skill, target, point)
 
 @rpc("authority", "call_remote", "reliable")
 func command_result(result: String) -> void:
@@ -293,7 +374,10 @@ func command_result(result: String) -> void:
 func hit(source: Tiagolas3D, target: Tiagolas3D, amount: int) -> bool:
 	if not multiplayer.is_server() or phase != "active" or not source.alive() or not target.alive() or source.enemy == target.enemy:
 		return false
-	var actual = target.receive_damage(amount)
+	var multiplier = source.kit.damage_multiplier() if source.kit else 1.0
+	if not target.enemy and has_aura(target):
+		multiplier *= 0.95
+	var actual = target.receive_damage(maxi(1, roundi(amount * multiplier)))
 	source.total_damage += actual
 	if actual > 0:
 		damage_event(target.position, actual, target.enemy)
@@ -301,16 +385,53 @@ func hit(source: Tiagolas3D, target: Tiagolas3D, amount: int) -> bool:
 			damage_event.rpc(target.position, actual, target.enemy)
 	return actual > 0
 
+func has_aura(recipient: Tiagolas3D) -> bool:
+	return actors.values().any(func(actor): return not actor.enemy and actor.alive() and actor.hero_id == "Charger" and actor.position.distance_to(recipient.position) <= 2.2)
+
+func heal(source: Tiagolas3D, recipient: Tiagolas3D, amount: int) -> int:
+	if not multiplayer.is_server() or phase != "active" or not source.alive() or not recipient.alive() or source.enemy != recipient.enemy:
+		return 0
+	var actual = recipient.receive_heal(roundi(amount * (1.15 if has_aura(recipient) else 1.0)))
+	source.total_healing += actual
+	if actual > 0:
+		damage_event(recipient.position, actual, false, true)
+		if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+			damage_event.rpc(recipient.position, actual, false, true)
+	return actual
+
+func has_sight(source: Tiagolas3D, target: Tiagolas3D) -> bool:
+	if source == target:
+		return true
+	var query = PhysicsRayQueryParameters3D.create(source.position + Vector3.UP, target.position + Vector3.UP, 1)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+func projectile(source: int, target: int, color: Color) -> void:
+	projectile_event(source, target, color)
+	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+		projectile_event.rpc(source, target, color)
+
+@rpc("authority", "call_remote", "unreliable")
+func projectile_event(source: int, target: int, color: Color) -> void:
+	if DisplayServer.get_name() == "headless" or not actors.has(source) or not actors.has(target):
+		return
+	var effect = ProjectileFX.new()
+	effect.arena = self
+	effect.source_id = source
+	effect.target_id = target
+	effect.position = actors[source].position + Vector3.UP
+	effect.color = color
+	add_child(effect)
+
 @rpc("authority", "call_remote", "unreliable", 1)
-func damage_event(point: Vector3, amount: int, enemy_hit: bool) -> void:
+func damage_event(point: Vector3, amount: int, enemy_hit: bool, healing: bool = false) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var label = Label3D.new()
-	label.text = str(amount)
+	label.text = ("+" if healing else "") + str(amount)
 	label.font_size = 52
 	label.pixel_size = 0.009
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.modulate = Color("ffd28a") if enemy_hit else Color("ff7975")
+	label.modulate = Color("8cf0ac") if healing else (Color("ffd28a") if enemy_hit else Color("ff7975"))
 	label.no_depth_test = true
 	label.position = point + Vector3(randf_range(-0.2, 0.2), 1.6, 0)
 	add_child(label)
@@ -339,10 +460,28 @@ func effect(skill: String, id: int) -> void:
 func visual_effect(skill: String, id: int) -> void:
 	if not actors.has(id) or skill == "blade_guard":
 		return
-	var ring = SkillFX.new()
-	ring.build(skill)
-	actors[id].add_child(ring)
-	effects.append({"node": ring, "time": 4.0 if skill == "blade_dance" else 0.55, "spin": skill == "blade_dance"})
+	var actor = actors[id]
+	var ring: Node3D
+	var duration = 0.55
+	if actor.hero_id != "Tiagolas" and skill not in ["basic_hit", "cleave", "charge", "bladestorm"]:
+		if skill not in ["holy_light", "second_wind", "divine_dawn", "corruption", "curse_of_death", "soul_reap"]:
+			return
+		var radius = 2.4 if skill == "divine_dawn" else 0.75
+		ring = Actor.torus(radius, Color("a1efb5") if skill in ["holy_light", "second_wind", "divine_dawn"] else Color("bc82ee"))
+		var recipient = actor
+		if skill == "holy_light" and actor.kit and actors.has(actor.kit.cast_target):
+			recipient = actors[actor.kit.cast_target]
+		elif skill in ["corruption", "curse_of_death", "soul_reap"] and actors.has(actor.target_id):
+			recipient = actors[actor.target_id]
+		recipient.add_child(ring)
+		ring.position.y = 0.07
+	else:
+		ring = SkillFX.new()
+		ring.build("blade_dance" if skill == "bladestorm" else skill)
+		actor.add_child(ring)
+		if skill in ["blade_dance", "bladestorm"]:
+			duration = 4.0 if skill == "blade_dance" else 6.0
+	effects.append({"node": ring, "owner": id, "time": duration})
 
 func clear_effects() -> void:
 	for item in effects:
@@ -351,13 +490,19 @@ func clear_effects() -> void:
 	effects.clear()
 
 func _process(delta: float) -> void:
+	var controlled = actors.get(multiplayer.get_unique_id())
+	if phase != "active" or (controlled != null and not controlled.alive()):
+		aiming_skill = ""
+	if is_instance_valid(selection_preview):
+		selection_preview.visible = phase == "menu"
 	for actor in actors.values():
 		actor.update_presentation(delta)
 	update_camera(delta)
+	update_ground_marker()
 	for index in range(effects.size() - 1, -1, -1):
 		var item = effects[index]
 		item.time -= delta
-		if not is_instance_valid(item.node) or item.time <= 0 or phase != "active":
+		if not is_instance_valid(item.node) or item.time <= 0 or phase != "active" or not actors.has(item.owner) or not actors[item.owner].alive():
 			if is_instance_valid(item.node):
 				item.node.queue_free()
 			effects.remove_at(index)
@@ -366,6 +511,10 @@ func _process(delta: float) -> void:
 			item.node.rotation.y += delta * 8
 
 func update_camera(delta: float) -> void:
+	if phase == "menu":
+		camera.position = Vector3(0, 5.5, 9)
+		camera.look_at(Vector3(0, 1, 1))
+		return
 	var actor = actors.get(multiplayer.get_unique_id())
 	var destination = Vector3.ZERO if actor == null else actor.position * 0.55
 	camera_focus = camera_focus.lerp(destination, minf(1, delta * 5))
@@ -373,6 +522,16 @@ func update_camera(delta: float) -> void:
 	camera.look_at(camera_focus)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not aiming_skill.is_empty():
+		if event.is_action_pressed("ui_cancel") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT):
+			aiming_skill = ""
+			return
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var point = ground_point(event.position)
+			var skill = aiming_skill
+			aiming_skill = ""
+			send_skill(skill, local_target, point)
+			return
 	if event.is_action_pressed("change_target"):
 		var candidates = actors.values().filter(func(a): return a.enemy and a.alive())
 		if not candidates.is_empty():
@@ -387,15 +546,36 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			var origin = camera.project_ray_origin(event.position)
 			var end = origin + camera.project_ray_normal(event.position) * 100
-			var query = PhysicsRayQueryParameters3D.create(origin, end, 4)
+			var query = PhysicsRayQueryParameters3D.create(origin, end, 6)
 			var result = get_world_3d().direct_space_state.intersect_ray(query)
 			if not result.is_empty() and result.collider is Tiagolas3D:
 				local_target = result.collider.actor_id
 	for index in 4:
 		if event.is_action_pressed("skill_" + str(index + 1)):
-			request_skill(Actor.SKILLS[index])
+			var actor = actors.get(multiplayer.get_unique_id())
+			if actor:
+				request_skill(actor.skill_ids()[index])
 	if event.is_action_pressed("interrupt"):
 		request_skill("interrupt")
+
+func ground_point(screen: Vector2) -> Vector3:
+	var ray = camera.project_ray_normal(screen)
+	var origin = camera.project_ray_origin(screen)
+	if absf(ray.y) < 0.0001:
+		return Vector3(INF, INF, INF)
+	return origin + ray * (-origin.y / ray.y)
+
+func update_ground_marker() -> void:
+	if not is_instance_valid(ground_marker):
+		ground_marker = Actor.torus(1.0, Color("9de7bd"))
+		add_child(ground_marker)
+	ground_marker.visible = not aiming_skill.is_empty() and phase == "active"
+	if ground_marker.visible:
+		var point = ground_point(get_viewport().get_mouse_position())
+		if point.is_finite():
+			ground_marker.position = point + Vector3.UP * 0.04
+			var radius = float(HeroCatalog3D.ability(aiming_skill).radius) * 0.01
+			ground_marker.scale = Vector3(radius, 1, radius)
 
 func message(value: String) -> void:
 	if not value.is_empty():
@@ -413,6 +593,8 @@ func disconnect_game(reason: String = "") -> void:
 	connection_pending = false
 	last_serial = -1
 	local_attacking = false
+	aiming_skill = ""
+	pending_hero.clear()
 	encounter.reset()
 	clear_effects()
 	message(reason)
