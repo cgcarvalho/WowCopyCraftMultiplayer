@@ -172,6 +172,19 @@ nome e altura dos efeitos acompanham a escala, preservando os kits de combate.
 
 ## Qualidade de renderização
 
+As barras de vida dos atores são projetadas em pixels pelo `ActorBars3D`,
+abaixo da camada do HUD. O ponto de origem usa a altura de cada modelo;
+zoom e distância não alteram a largura da barra. Quando dois cartões se
+encontram, o layout os afasta e desenha uma linha até o personagem correspondente.
+Objetos ocultos, fora da tela, atrás da câmera ou dormentes não exibem barras.
+
+`HealthBar3D` compartilha o desenho entre HUD e personagens: vida atual/máxima,
+absorção azul separada, rastro breve de dano e estado de derrota. Os valores vêm
+do ator simulado ou do snapshot recebido, com limpeza visual entre rodadas.
+Todos os controles ignoram o mouse para preservar a seleção e a mira do combate.
+As capturas ficam em `Source/UI/HealthBars`; `health_bars_3d` verifica projeção,
+zoom, sobreposição, dano, cura, escudo, snapshots e remoção de atores.
+
 `Scripts/3D/RenderQuality3D.gd` aplica MSAA 4×, filtragem anisotrópica 16×,
 LOD menos agressivo, reflexos de céu procedural, SSAO discreto e tonemapping
 ACES. A luz principal é quase neutra e há preenchimento frio para melhorar a

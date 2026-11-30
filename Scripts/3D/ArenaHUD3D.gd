@@ -8,6 +8,8 @@ var address: LineEdit
 var status: Label
 var player_status: Label
 var boss_status: Label
+var player_vitals: Control
+var boss_vitals: Control
 var room_status: Label
 var spell_status: Label
 var result: Label
@@ -68,13 +70,21 @@ func _ready() -> void:
 	var row = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	header.add_child(row)
+	var player_column = VBoxContainer.new()
+	row.add_child(player_column)
+	player_vitals = preload("res://Scripts/3D/HealthBar3D.gd").new()
+	player_column.add_child(player_vitals)
+	player_vitals.custom_minimum_size.x = 240
 	player_status = label("", 18)
 	player_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	player_status.custom_minimum_size.x = 240
-	row.add_child(player_status)
+	player_column.add_child(player_status)
 	var center = VBoxContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(center)
+	boss_vitals = preload("res://Scripts/3D/HealthBar3D.gd").new()
+	center.add_child(boss_vitals)
+	boss_vitals.custom_minimum_size.x = 200
 	boss_status = label("", 19)
 	boss_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	boss_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -259,6 +269,7 @@ func resize_layout() -> void:
 		control.custom_minimum_size.x = 125 if small else 160
 		control.add_theme_font_size_override("font_size", 12 if small else 16)
 	player_status.custom_minimum_size.x = 190 if small else 240
+	player_vitals.custom_minimum_size.x = 190 if small else 240
 	result.add_theme_font_size_override("font_size",22 if small else 28)
 	result.offset_top = -45 if small else -80
 	result.offset_bottom = 50 if small else 40
@@ -266,7 +277,7 @@ func resize_layout() -> void:
 func has_text_focus() -> bool:
 	return root.get_viewport().gui_get_focus_owner() is LineEdit
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	menu.visible = arena.phase == "menu"
 	header.visible = not menu.visible
 	skill_bar.visible = arena.phase == "active"
@@ -294,24 +305,35 @@ func _process(_delta: float) -> void:
 	if root.size.x >= 1100:
 		menu.position.x = 24
 	var player = arena.actors.get(arena.multiplayer.get_unique_id())
+	player_vitals.visible = player!=null
 	var player_count = arena.actors.values().filter(func(actor): return not actor.enemy).size()
 	if arena.phase == "lobby":
 		result.text = "SALA COOPERATIVA\n%d / 2 jogadores\n%s" % [player_count, "Inicie quando estiver pronto" if arena.multiplayer.is_server() else "Aguardando o anfitrião"]
 	elif arena.phase in ["victory", "defeat"]:
 		result.text = ("VITÓRIA!" if arena.phase == "victory" else "O GRUPO CAIU") + ("\nDano causado: %d • Absorvido: %d" % [player.total_damage, player.total_absorbed] if player != null else "")
 	if player == null:
+		boss_vitals.hide()
 		return
 	var hero: Dictionary = HeroCatalog3D.HEROES[player.hero_id]
-	player_status.text = hero.name.to_upper() + "\nVida %d/%d  •  Escudo %d\n%s %d/%d\n%s" % [player.hp, player.max_hp, player.shield + player.aux_shield, hero.resource, player.fury, hero.cap, player.passive_status()]
+	player_vitals.set_actor(player,hero.name.to_upper())
+	player_vitals.advance(delta)
+	player_status.text = "%s %d/%d\n%s" % [hero.resource, player.fury, hero.cap, player.passive_status()]
 	if player.kit and not player.kit.cast_id.is_empty():
 		player_status.text += "\n%s %.1f s" % [HeroCatalog3D.ability(player.kit.cast_id).name, player.kit.cast_remaining]
 	room_status.text = "SOLO" if arena.training else ("ANFITRIÃO • %d / 2" % [player_count] if arena.multiplayer.is_server() else "CONECTADO • COOPERATIVO")
 	var boss = arena.actors.get(-1)
+	boss_vitals.visible = boss!=null and not boss.dormant
+	boss_status.text = ""
 	if boss != null:
-		boss_status.text = "COLISEU • ONDAS" if boss.dormant else "JEFFERSON, O ARCANISTA\n%d / %d" % [boss.hp, boss.max_hp]
+		if boss.dormant:
+			boss_status.text = "COLISEU • ONDAS"
+		else:
+			boss_vitals.set_actor(boss,"JEFFERSON, O ARCANISTA")
+			boss_vitals.advance(delta)
 	var selected_target = arena.actors.get(arena.local_target)
 	if selected_target != null and not selected_target.enemy:
-		boss_status.text += "\nAlvo: %s • %d/%d" % [HeroCatalog3D.HEROES[selected_target.hero_id].name, selected_target.hp, selected_target.max_hp]
+		boss_status.text += ("\n" if not boss_status.text.is_empty() else "")+"Alvo: %s • %d/%d" % [HeroCatalog3D.HEROES[selected_target.hero_id].name, selected_target.hp, selected_target.max_hp]
+	boss_status.visible = not boss_status.text.is_empty()
 	spell_status.text = ""
 	if not arena.encounter.kind.is_empty():
 		spell_status.text = arena.encounter.NAMES[arena.encounter.kind] + "  %.1f s" % arena.encounter.remaining

@@ -14,6 +14,7 @@ var arena_revision = 0
 var remote_arena_revision = -1
 var scenery: Node3D
 var rules: Node
+var actor_bars: CanvasLayer
 var pending_hero: Dictionary = {}
 var aiming_skill = ""
 var ground_marker: MeshInstance3D
@@ -62,6 +63,9 @@ func _ready() -> void:
 	add_child(camera)
 	camera.current = true
 	update_camera(1)
+	actor_bars = preload("res://Scripts/3D/ActorBars3D.gd").new()
+	actor_bars.arena = self
+	add_child(actor_bars)
 	hud = Interface.new()
 	hud.arena = self
 	add_child(hud)

@@ -70,7 +70,11 @@ Use **E** a até 2 m de um objeto disponível para interagir:
 Habilidades de chão (**Arrow Rain, Baliza, Estouro**): pressione a tecla ou botão,
 mire e confirme com clique esquerdo; Esc ou botão direito cancela sem gasto.
 Mover durante uma conjuração cancela o lançamento antes de consumir recurso e
-recarga. O HUD apresenta o recurso, passiva, alvo aliado, conjuração e DoTs próprios.
+recarga. O HUD apresenta barras de vida e escudo, recurso, passiva, alvo aliado,
+conjuração e DoTs próprios. As barras acima dos personagens mantêm tamanho legível
+ao mudar o zoom, acompanham a altura de cada modelo e se afastam para não se
+sobrepor. Você, aliados e inimigos têm identificação própria; a borda dourada marca
+o alvo selecionado e a proteção azul é mostrada separadamente da vida.
 
 - **WASD:** movimento no plano XZ; **roda do mouse:** zoom da câmera elevada.
 - **Clique esquerdo:** selecionar inimigo ou aliado; **Tab:** selecionar um inimigo vivo.

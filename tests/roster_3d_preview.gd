@@ -25,8 +25,7 @@ func _ready() -> void:
 		var id = HeroCatalog3D.ORDER[index]
 		var hero = arena.spawn_actor(index + 1, false, Vector3((index - 2.5) * 1.65, 0, 3), id)
 		hero.visual.rotation.y = PI
-		hero.nameplate.text = HeroCatalog3D.HEROES[id].name
-		hero.nameplate.font_size = 40
+		hero.nameplate.display_name = HeroCatalog3D.HEROES[id].name
 		hero.ring.hide()
 		for child in hero.get_children():
 			if child.get_script() == preload("res://Scripts/3D/ClassPresentation3D.gd"):

@@ -55,7 +55,7 @@ var animation_tree: AnimationTree
 var playback: AnimationNodeStateMachinePlayback
 var ring: MeshInstance3D
 var guard_mesh: MeshInstance3D
-var nameplate: Label3D
+var nameplate: Node3D
 var net_position = Vector3.ZERO
 var net_yaw = 0.0
 
@@ -96,12 +96,9 @@ func _ready() -> void:
 	guard_mesh.material_override = material
 	guard_mesh.position.y = model_height * 0.5
 	add_child(guard_mesh)
-	nameplate = Label3D.new()
-	nameplate.font_size = 32
-	nameplate.pixel_size = 0.007
+	nameplate = preload("res://Scripts/3D/ActorNameplate3D.gd").new()
+	nameplate.actor = self
 	nameplate.position.y = model_height + 0.35
-	nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	nameplate.no_depth_test = true
 	add_child(nameplate)
 	if not enemy:
 		if hero_id != "Tiagolas":
@@ -541,8 +538,6 @@ func update_presentation(delta: float) -> void:
 		visual.rotation.y = lerp_angle(visual.rotation.y, net_yaw, minf(1, delta * 18))
 	guard_mesh.visible = shield + aux_shield > 0 and alive()
 	ring.visible = not dormant and (arena.local_target == actor_id or (not enemy and actor_id == multiplayer.get_unique_id()))
-	nameplate.text = (("Gladiador de Bronze" if enemy_kind == "gladiator" else "Jefferson, o Arcanista") if enemy else HeroCatalog3D.HEROES[hero_id].name + " • " + ("Você" if actor_id == multiplayer.get_unique_id() else "Aliado")) + "\n%d / %d" % [hp, max_hp]
-	nameplate.modulate = Color("efb1a1") if enemy else Color("dddfd8")
 	if playback:
 		var desired = "death" if not alive() else (pose if pose_time > 0 else ("run" if velocity.length() > 0.1 else "idle"))
 		var moving = velocity.length() > 0.1 and alive()

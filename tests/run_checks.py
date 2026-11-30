@@ -11,6 +11,7 @@ import time
 
 PROJECT = Path(__file__).resolve().parents[1]
 OFFLINE = [
+    ('health_bars_3d', 'Health bars 3D failures: 0'),
     ('arenas_3d', 'Arenas 3D failures: 0'),
     ('locomotion_3d', 'Locomotion 3D failures: 0'),
     ('jefferson_3d', 'Jefferson 3D failures: 0'),
