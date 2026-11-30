@@ -383,6 +383,7 @@ func hit(source: Tiagolas3D, target: Tiagolas3D, amount: int) -> bool:
 	var actual = target.receive_damage(maxi(1, roundi(amount * multiplier)))
 	source.total_damage += actual
 	if actual > 0:
+		effect("impact", source.actor_id, target.actor_id)
 		damage_event(target.position, actual, target.enemy)
 		if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
 			damage_event.rpc(target.position, actual, target.enemy)
@@ -408,21 +409,25 @@ func has_sight(source: Tiagolas3D, target: Tiagolas3D) -> bool:
 	var query = PhysicsRayQueryParameters3D.create(source.position + Vector3.UP, target.position + Vector3.UP, 1)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
-func projectile(source: int, target: int, color: Color) -> void:
-	projectile_event(source, target, color)
+func projectile(source: int, target: int, color: Color, kind: String = "shadow_bolt", duration: float = 0.3) -> void:
+	var origin: Vector3 = actors[source].weapon_position()
+	projectile_event(source, target, color, kind, duration, origin, round_id)
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
-		projectile_event.rpc(source, target, color)
+		projectile_event.rpc(source, target, color, kind, duration, origin, round_id)
 
 @rpc("authority", "call_remote", "unreliable")
-func projectile_event(source: int, target: int, color: Color) -> void:
-	if DisplayServer.get_name() == "headless" or not actors.has(source) or not actors.has(target):
+func projectile_event(source: int, target: int, color: Color, kind: String = "shadow_bolt", duration: float = 0.3, origin: Vector3 = Vector3(INF, INF, INF), token: int = -1) -> void:
+	if DisplayServer.get_name() == "headless" or phase != "active" or (token >= 0 and token != round_id) or not actors.has(source) or not actors.has(target):
 		return
 	var effect = ProjectileFX.new()
 	effect.arena = self
 	effect.source_id = source
 	effect.target_id = target
-	effect.position = actors[source].position + Vector3.UP * actors[source].effect_height()
 	effect.color = color
+	effect.kind = kind
+	effect.duration = duration
+	effect.token = round_id
+	effect.position = origin if origin.is_finite() else actors[source].weapon_position()
 	add_child(effect)
 
 @rpc("authority", "call_remote", "unreliable", 1)
@@ -454,39 +459,45 @@ func enemies_near(caster: Tiagolas3D, radius: float) -> Array:
 func living_players() -> Array:
 	return actors.values().filter(func(actor): return not actor.enemy and actor.alive())
 
-func effect(skill: String, id: int) -> void:
-	visual_effect(skill, id)
+func effect(skill: String, id: int, target: int = 0, point: Vector3 = Vector3(INF, INF, INF)) -> void:
+	visual_effect(skill, id, target, point, round_id)
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
-		visual_effect.rpc(skill, id)
+		visual_effect.rpc(skill, id, target, point, round_id)
 
 @rpc("authority", "call_remote", "unreliable")
-func visual_effect(skill: String, id: int) -> void:
-	if not actors.has(id) or skill == "blade_guard":
+func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vector3(INF, INF, INF), token: int = -1) -> void:
+	if not actors.has(id) or phase != "active" or (token >= 0 and token != round_id):
 		return
 	var actor = actors[id]
-	var ring: Node3D
-	var duration = 0.55
-	if actor.hero_id != "Tiagolas" and skill not in ["basic_hit", "cleave", "charge", "bladestorm"]:
-		if skill not in ["holy_light", "second_wind", "divine_dawn", "corruption", "curse_of_death", "soul_reap"]:
-			return
-		var radius = 2.4 if skill == "divine_dawn" else 0.75
-		ring = Actor.torus(radius, Color("a1efb5") if skill in ["holy_light", "second_wind", "divine_dawn"] else Color("bc82ee"))
-		var recipient = actor
-		if skill == "holy_light" and actor.kit and actors.has(actor.kit.cast_target):
-			recipient = actors[actor.kit.cast_target]
-		elif skill in ["corruption", "curse_of_death", "soul_reap"] and actors.has(actor.target_id):
-			recipient = actors[actor.target_id]
-		recipient.add_child(ring)
-		ring.position.y = 0.07
+	var color = Color("ff8473") if actor.enemy else Color(HeroCatalog3D.HEROES[actor.hero_id].color)
+	if skill == "second_wind":
+		color = Color("a1efb5")
+	elif actor.hero_id == "Charger":
+		color = Color("ffe6a1")
+	var node = SkillFX.new()
+	node.build(skill, color)
+	var recipient = actors.get(target, actor)
+	if skill in ["impact", "holy_light", "corruption", "curse_of_death", "soul_reap"]:
+		recipient.add_child(node)
+		if skill == "impact":
+			node.position.y = recipient.effect_height()
+	elif skill in ["field_beacon", "valve_burst", "arrow_rain"] and point.is_finite():
+		add_child(node)
+		node.position = point
+	elif skill == "overload" and actor.kit:
+		add_child(node)
+		node.position = actor.kit.beacon
+	elif skill in ["shadow_bolt", "judgement", "aimed_shot", "poison_arrow", "multishot", "rivet_shot", "twin_cross", "cleave"]:
+		add_child(node)
+		node.global_position = actor.weapon_position()
 	else:
-		ring = SkillFX.new()
-		ring.build("blade_dance" if skill == "bladestorm" else skill)
-		actor.add_child(ring)
-		if skill in ["blade_dance", "bladestorm"]:
-			duration = 4.0 if skill == "blade_dance" else 6.0
-	effects.append({"node": ring, "owner": id, "time": duration})
+		actor.add_child(node)
+	effects.append({"node": node, "owner": id, "target": target, "point": point, "time": node.lifetime})
 
 func clear_effects() -> void:
+	for projectile_node in get_tree().get_nodes_in_group("combat_projectiles_3d"):
+		if is_ancestor_of(projectile_node):
+			projectile_node.queue_free()
 	for item in effects:
 		if is_instance_valid(item.node):
 			item.node.queue_free()
@@ -510,8 +521,7 @@ func _process(delta: float) -> void:
 				item.node.queue_free()
 			effects.remove_at(index)
 		else:
-			item.node.rotation.z = sin(item.time * 12) * 0.12
-			item.node.rotation.y += delta * 8
+			item.node.advance(delta)
 
 func update_camera(delta: float) -> void:
 	if phase == "menu":

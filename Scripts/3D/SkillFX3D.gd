@@ -1,37 +1,118 @@
 extends Node3D
 
-func build(kind: String) -> void:
-	var color = Color("ebc597")
-	var count = 2 if kind in ["twin_cross", "blade_dance"] else 1
+var lifetime = 0.65
+var age = 0.0
+var parts: Array[Dictionary] = []
+
+func material(color: Color, alpha: float = 0.7) -> StandardMaterial3D:
+	var result = StandardMaterial3D.new()
+	result.albedo_color = Color(color, alpha)
+	result.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	result.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	result.emission_enabled = true
+	result.emission = color
+	result.emission_energy_multiplier = 1.4
+	result.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return result
+
+func part(mesh: Mesh, position_: Vector3, color: Color, mode: String, alpha: float = 0.7, velocity_: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var node = MeshInstance3D.new()
+	node.mesh = mesh
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.material_override = material(color, alpha)
+	node.position = position_
+	add_child(node)
+	parts.append({"node": node, "origin": position_, "mode": mode, "alpha": alpha, "velocity": velocity_})
+	return node
+
+func ring(radius: float, y: float, color: Color, mode: String = "pulse") -> MeshInstance3D:
+	var mesh = TorusMesh.new()
+	mesh.inner_radius = maxf(0.01, radius - 0.025)
+	mesh.outer_radius = radius + 0.025
+	mesh.rings = 40
+	mesh.ring_segments = 6
+	return part(mesh, Vector3(0, y, 0), color, mode, 0.6)
+
+func sparks(color: Color, count: int = 10, y: float = 0.6) -> void:
 	for index in count:
-		var mesh = MeshInstance3D.new()
-		var geometry = ArrayMesh.new()
-		var vertices = PackedVector3Array()
-		var colors = PackedColorArray()
-		var radius = 1.48 if kind == "blade_dance" else 1.05
-		for segment in 24:
-			var a = float(segment) / 24 * 1.9
-			var b = float(segment + 1) / 24 * 1.9
-			for item in [Vector2(a, radius), Vector2(b, radius), Vector2(a, radius * 0.7), Vector2(b, radius), Vector2(b, radius * 0.7), Vector2(a, radius * 0.7)]:
-				vertices.append(Vector3(sin(item.x), 0, cos(item.x)) * item.y)
-				colors.append(Color(color, 0.75 * (1 - item.x / 2.0)))
-		var arrays: Array = []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = vertices
-		arrays[Mesh.ARRAY_COLOR] = colors
-		geometry.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		mesh.mesh = geometry
-		var material = StandardMaterial3D.new()
-		material.vertex_color_use_as_albedo = true
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mesh.material_override = material
-		mesh.position.y = 0.9
-		mesh.rotation.y = index * PI
-		if kind == "twin_cross":
-			mesh.rotation.z = 0.65 if index == 0 else -0.65
-		elif kind == "steel_step":
-			mesh.rotation.z = PI / 2
-			mesh.scale = Vector3(0.5, 1, 1.5)
-		add_child(mesh)
+		var angle = TAU * index / count
+		var mesh = SphereMesh.new()
+		mesh.radius = 0.025
+		mesh.height = 0.05
+		part(mesh, Vector3(0, y, 0), color, "spark", 0.8, Vector3(cos(angle) * 1.6, 0.5 + float(index % 3) * 0.3, sin(angle) * 1.6))
+
+func build(kind: String, color: Color = Color("ffe5b3")) -> void:
+	if kind == "impact":
+		lifetime = 0.24
+		sparks(color, 7, 0)
+		var flash = ring(0.12, 0, color)
+		flash.rotation.x = PI * 0.5
+	elif kind in ["holy_light", "second_wind", "divine_dawn"]:
+		lifetime = 0.85
+		ring(2.4 if kind == "divine_dawn" else 0.55, 0.05, color)
+		ring(0.40, 0.4, color, "rise")
+		for index in 8:
+			var angle = TAU * index / 8
+			var light = SphereMesh.new()
+			light.radius = 0.025
+			light.height = 0.05
+			part(light, Vector3(cos(angle) * 0.45, 0.2 + index * 0.07, sin(angle) * 0.45), color, "rise", 0.65)
+	elif kind in ["corruption", "curse_of_death", "soul_reap"]:
+		lifetime = 0.8
+		ring(1.3 if kind == "soul_reap" else 0.45, 0.045, color)
+		for index in 8:
+			var angle = TAU * index / 8
+			var mesh = SphereMesh.new()
+			mesh.radius = 0.045 if kind == "soul_reap" else 0.025
+			mesh.height = mesh.radius * 2
+			part(mesh, Vector3(cos(angle) * 0.4, 0.2 + index * 0.07, sin(angle) * 0.4), color, "orbit", 0.65)
+	elif kind in ["field_beacon", "valve_burst", "overload", "consecration", "arrow_rain"]:
+		lifetime = 0.7
+		ring(1.25 if kind == "valve_burst" else 0.6, 0.045, color)
+		sparks(color, 12, 0.1)
+		if kind in ["valve_burst", "overload"]:
+			for index in 6:
+				var mesh = SphereMesh.new()
+				mesh.radius = 0.12
+				mesh.height = 0.24
+				var angle = TAU * index / 6
+				part(mesh, Vector3(cos(angle) * 0.2, 0.1, sin(angle) * 0.2), color, "smoke", 0.13, Vector3(cos(angle), 0.7, sin(angle)))
+	elif kind in ["blade_guard", "steel_step", "charge"]:
+		ring(0.65, 0.08, color)
+		ring(0.38, 0.55, color, "rise")
+	elif kind in ["blade_dance", "bladestorm"]:
+		lifetime = 4.0 if kind == "blade_dance" else 6.0
+		ring(1.35, 0.06, color, "spin")
+	else:
+		lifetime = 0.25
+		var flash = ring(0.12, 0.0, color)
+		flash.rotation.x = PI * 0.5
+		sparks(color, 5, 0)
+
+func advance(delta: float) -> void:
+	age += delta
+	var progress = clampf(age / lifetime, 0, 1)
+	var fade = 1 - progress
+	for item in parts:
+		var node: MeshInstance3D = item.node
+		match item.mode:
+			"pulse":
+				node.scale = Vector3.ONE * (0.6 + progress * 0.8)
+			"rise":
+				node.position = item.origin + Vector3.UP * progress * 0.6
+			"spark":
+				node.position += item.velocity * delta
+				node.scale = Vector3.ONE * maxf(0.05, fade)
+			"beam":
+				node.scale = Vector3(0.7 + progress * 0.6, 1, 0.7 + progress * 0.6)
+			"orbit":
+				var a = age * 8 + item.origin.y * 8
+				node.position = Vector3(cos(a) * (0.4 + progress * 0.3), item.origin.y + progress * 0.5, sin(a) * (0.4 + progress * 0.3))
+			"smoke":
+				node.position += item.velocity * delta
+				node.scale = Vector3.ONE * (1 + progress * 2)
+			"spin":
+				node.scale = Vector3.ONE * (0.96 + sin(age * 12) * 0.04)
+				fade = minf(1, (lifetime - age) * 3)
+		var mat = node.material_override as StandardMaterial3D
+		mat.albedo_color.a = item.alpha * fade

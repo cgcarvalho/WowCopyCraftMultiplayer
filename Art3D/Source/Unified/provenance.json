@@ -40,9 +40,27 @@
       "texture_quality": "standard (2K)",
       "pbr": true,
       "metallic_factor": 0.5,
-      "rig": "Local Blender humanoid, 16 bones",
-      "animation_clips": 11,
-      "height_meters": 1.8
+      "rig": "Local Blender humanoid, 16 body bones and 2 equipment sockets",
+      "animation_clips": 16,
+      "height_meters": 1.8,
+      "animation_names": [
+        "idle",
+        "run",
+        "dash",
+        "spin",
+        "guard",
+        "cross",
+        "cast",
+        "shoot",
+        "dual_attack",
+        "hit",
+        "death",
+        "attack",
+        "twin_cross",
+        "steel_step",
+        "blade_guard",
+        "blade_dance"
+      ]
     },
     {
       "hero": "Aurora",
@@ -56,9 +74,29 @@
       "texture_quality": "standard (2K)",
       "pbr": true,
       "metallic_factor": 0.5,
-      "rig": "Local Blender humanoid, 16 bones",
-      "animation_clips": 11,
-      "height_meters": 1.18
+      "rig": "Local Blender humanoid, 16 body bones and 2 equipment sockets",
+      "animation_clips": 18,
+      "height_meters": 1.18,
+      "animation_names": [
+        "idle",
+        "run",
+        "dash",
+        "spin",
+        "guard",
+        "cross",
+        "cast",
+        "shoot",
+        "dual_attack",
+        "hit",
+        "death",
+        "attack",
+        "shadow_bolt",
+        "corruption",
+        "curse_of_death",
+        "soul_reap",
+        "prepare_shadow_bolt",
+        "prepare_soul_reap"
+      ]
     },
     {
       "hero": "SirGura",
@@ -72,9 +110,27 @@
       "texture_quality": "standard (2K)",
       "pbr": true,
       "metallic_factor": 0.5,
-      "rig": "Local Blender humanoid, 16 bones",
-      "animation_clips": 11,
-      "height_meters": 1.8
+      "rig": "Local Blender humanoid, 16 body bones and 2 equipment sockets",
+      "animation_clips": 16,
+      "height_meters": 1.8,
+      "animation_names": [
+        "idle",
+        "run",
+        "dash",
+        "spin",
+        "guard",
+        "cross",
+        "cast",
+        "shoot",
+        "dual_attack",
+        "hit",
+        "death",
+        "attack",
+        "charge",
+        "cleave",
+        "second_wind",
+        "bladestorm"
+      ]
     },
     {
       "hero": "Charger",
@@ -88,9 +144,29 @@
       "texture_quality": "standard (2K)",
       "pbr": true,
       "metallic_factor": 0.5,
-      "rig": "Local Blender humanoid, 16 bones",
-      "animation_clips": 11,
-      "height_meters": 1.85
+      "rig": "Local Blender humanoid, 16 body bones and 2 equipment sockets",
+      "animation_clips": 18,
+      "height_meters": 1.85,
+      "animation_names": [
+        "idle",
+        "run",
+        "dash",
+        "spin",
+        "guard",
+        "cross",
+        "cast",
+        "shoot",
+        "dual_attack",
+        "hit",
+        "death",
+        "attack",
+        "holy_light",
+        "judgement",
+        "consecration",
+        "divine_dawn",
+        "prepare_holy_light",
+        "prepare_divine_dawn"
+      ]
     },
     {
       "hero": "Lulu",
@@ -104,9 +180,29 @@
       "texture_quality": "standard (2K)",
       "pbr": true,
       "metallic_factor": 0.5,
-      "rig": "Local Blender humanoid, 16 bones",
-      "animation_clips": 11,
-      "height_meters": 1.75
+      "rig": "Local Blender humanoid, 16 body bones and 2 equipment sockets",
+      "animation_clips": 18,
+      "height_meters": 1.75,
+      "animation_names": [
+        "idle",
+        "run",
+        "dash",
+        "spin",
+        "guard",
+        "cross",
+        "cast",
+        "shoot",
+        "dual_attack",
+        "hit",
+        "death",
+        "attack",
+        "aimed_shot",
+        "poison_arrow",
+        "multishot",
+        "arrow_rain",
+        "prepare_aimed_shot",
+        "prepare_arrow_rain"
+      ]
     },
     {
       "hero": "Teo",
@@ -120,10 +216,32 @@
       "texture_quality": "standard (2K)",
       "pbr": true,
       "metallic_factor": 0.5,
-      "rig": "Local Blender humanoid, 16 bones",
-      "animation_clips": 11,
-      "height_meters": 1.78
+      "rig": "Local Blender humanoid, 16 body bones and 2 equipment sockets",
+      "animation_clips": 19,
+      "height_meters": 1.78,
+      "animation_names": [
+        "idle",
+        "run",
+        "dash",
+        "spin",
+        "guard",
+        "cross",
+        "cast",
+        "shoot",
+        "dual_attack",
+        "hit",
+        "death",
+        "attack",
+        "rivet_shot",
+        "field_beacon",
+        "valve_burst",
+        "overload",
+        "prepare_rivet_shot",
+        "prepare_valve_burst",
+        "prepare_overload"
+      ]
     }
   ],
-  "pending": []
+  "pending": [],
+  "animation_pipeline": "tools/blender/combat_animations.py; class-specific clips and runtime leg blending"
 }

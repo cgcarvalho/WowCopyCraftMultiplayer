@@ -10,7 +10,9 @@ import sys
 from pathlib import Path
 import bpy
 import numpy as np
-from mathutils import Matrix, Quaternion, Vector
+from mathutils import Matrix, Vector
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from combat_animations import author as animate
 
 PROFILES = {
     'Tiagolas': dict(height=1.80, hip=.46, shoulder=.74, neck=.79,
@@ -27,9 +29,14 @@ PROFILES = {
     'Teo': dict(height=1.78, hip=.42, shoulder=.71, neck=.78,
                right=(-.20,-.16,.43), left=(.22,-.10,.66)),
 }
-CLIPS = {'idle':2.0, 'run':.8, 'dual_attack':.7, 'cross':.7,
-         'dash':.7, 'guard':.8, 'spin':.8, 'hit':.3, 'death':1.1,
-         'cast':1.0, 'shoot':.8}
+SOCKETS = {
+    'Tiagolas': [(-.29,-.17,.81),(.28,-.15,.85)],
+    'Aurora': [(-.205,-.18,.56),(.17,-.12,.39)],
+    'SirGura': [(-.30,-.17,.99),(.18,-.14,.56)],
+    'Charger': [(-.23,-.13,.82),(.18,-.14,.54)],
+    'Lulu': [(.218,-.15,.49),(.158,-.11,.53)],
+    'Teo': [(-.26,-.21,.27),(.22,-.10,.73)],
+}
 
 def normalize(meshes, height):
     points=[o.matrix_world @ v.co for o in meshes for v in o.data.vertices]
@@ -89,12 +96,71 @@ def skeleton(name, p):
         bone=rig.data.edit_bones.new(key)
         bone.head=Vector(head)*h; bone.tail=Vector(tail)*h
         if parent: bone.parent=rig.data.edit_bones[parent]
+    for index,point in enumerate(SOCKETS[name]):
+        bone=rig.data.edit_bones.new('WeaponR' if index==0 else 'WeaponL')
+        bone.head=Vector(point)*h;bone.tail=bone.head+Vector((0,0,.025*h))
+        bone.parent=rig.data.edit_bones['LeftHand' if index==1 or name=='Lulu' else 'RightHand']
     bpy.ops.object.mode_set(mode='OBJECT')
     return rig
 
 def distance(p,a,b):
     ab=b-a; t=max(0,min(1,(p-a).dot(ab)/max(ab.length_squared,1e-9)))
     return (p-a-ab*t).length
+
+def separate_staff(mesh,height):
+    """Cut the fused staff/robe seam before rigging, preserving UVs and materials."""
+    shader=next(n for n in mesh.data.materials[0].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+    image=shader.inputs['Base Color'].links[0].from_node.image
+    pixels=np.empty(len(image.pixels),dtype=np.float32);image.pixels.foreach_get(pixels)
+    pixels=pixels.reshape(image.size[1],image.size[0],4)
+    uv=mesh.data.uv_layers.active.data
+    start=Vector((-.075,-.175,.12));end=Vector((-.205,-.18,.56))
+    selected=[]
+    for face in mesh.data.polygons:
+        center=sum((mesh.data.vertices[i].co for i in face.vertices),Vector())/len(face.vertices)/height
+        color=np.zeros(3)
+        for loop_index in face.loop_indices:
+            u,v=uv[loop_index].uv
+            color+=pixels[int(v*image.size[1])%image.size[1],int(u*image.size[0])%image.size[0],:3]
+        color/=len(face.loop_indices)
+        orb=(center-end).length<.073
+        shaft=distance(center,start,end)<.024 and color[0]>color[2]*1.06
+        if orb or shaft:selected.append(face.index)
+    if len(selected)<80:raise RuntimeError('Aurora staff selection is incomplete')
+    return separate_faces(mesh,selected,'Aurora_Staff')
+
+def separate_faces(mesh,selected,name):
+    if len(selected)<20:raise RuntimeError(name+': equipment selection is incomplete')
+    bpy.ops.object.select_all(action='DESELECT')
+    mesh.select_set(True);bpy.context.view_layer.objects.active=mesh
+    bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='DESELECT');bpy.ops.object.mode_set(mode='OBJECT')
+    for index in selected:mesh.data.polygons[index].select=True
+    before=set(bpy.context.scene.objects)
+    bpy.context.tool_settings.mesh_select_mode=(False,False,True)
+    bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.separate(type='SELECTED');bpy.ops.object.mode_set(mode='OBJECT')
+    staff=next(o for o in bpy.context.scene.objects if o not in before and o.type=='MESH')
+    staff.name=name
+    print('RIGID_PROP_FACES',name,len(selected))
+    return staff
+
+def separate_equipment(mesh,hero,height):
+    selected=[]
+    bow=[Vector(c) for c in [(-.008,-.056,.31),(.10,-.075,.40),(.158,-.11,.53),(.185,-.105,.64),(.122,-.075,.847)]]
+    for face in mesh.data.polygons:
+        p=sum((mesh.data.vertices[i].co for i in face.vertices),Vector())/len(face.vertices)/height
+        x,y,z=p
+        if hero=='Aurora':
+            inside=((x-.18)/.085)**2+((z-.375)/.12)**2<1 and y<-.115
+        elif hero=='Lulu':
+            curve_distance=min(distance(p,a,b) for a,b in zip(bow,bow[1:]))
+            string_distance=distance(p,bow[0],bow[-1])
+            arrow_distance=distance(p,Vector((-.02,-.12,.60)),Vector((.23,-.12,.49)))
+            inside=curve_distance<.033 or string_distance<.012 or arrow_distance<.023
+            inside=inside and y<-.045 and not (z>.77 and x<.09)
+        else:
+            inside=((x<-.17 and y<-.09) or (x<-.14 and y<-.16)) and .23<z<.53
+        if inside:selected.append(face.index)
+    return separate_faces(mesh,selected,{'Aurora':'Aurora_Shield','Lulu':'Lulu_Bow','Teo':'Teo_Gun'}[hero])
 
 def planar_selection(points, seeds, margin, thickness):
     """Select a rigid prop inside its planar convex hull, including its rim."""
@@ -122,9 +188,7 @@ def planar_selection(points, seeds, margin, thickness):
 def prop_bindings(mesh,name,height):
     points=np.array([v.co[:] for v in mesh.data.vertices])/height
     if name=='Lulu':
-        seeds=np.array([(-.008,-.056,.31),(.10,-.075,.40),(.158,-.11,.53),(.185,-.105,.64),(.122,-.075,.847)])
-        indices=planar_selection(points,seeds,.028,.040)
-        return {int(i):'LeftHand' for i in indices}
+        return {}
     if name not in ('SirGura','Charger'):return {}
     # The blue shield face provides a stable plane; the hull expansion includes
     # the gold rim and back. Color is only read to locate the prop, never edited.
@@ -154,11 +218,6 @@ def rigid_gear(name, p):
     x,y,z=p
     # Compact geometric masks in authoring space. Hand, weapon, shield and tank
     # vertices use a rigid transform; skin between joints uses smooth weights.
-    if name=='Aurora':
-        staff=Vector((-.075,-.18,.12)); top=Vector((-.205,-.18,.56))
-        if distance(p,staff,top)<.031 or (p-top).length<.071:
-            return 'RightHand'
-        if x>.105 and y<-.085 and .27<z<.48:return 'LeftHand'
     if name=='SirGura':
         if x<-.16 and y<-.10 and z>.47:return 'RightHand'
         if y>.09 and .16<z<.80:return 'Spine2'
@@ -170,16 +229,9 @@ def rigid_gear(name, p):
     if name=='Lulu':
         if y>.095 and z>.45:return 'Spine2' # quiver
         if z>.79 and abs(x)<.095:return 'Head'
-        arrow_a=Vector((-.02,-.15,.61));arrow_b=Vector((.23,-.15,.49))
-        if distance(p,arrow_a,arrow_b)<.018:return 'RightHand'
-        bow=[Vector(c) for c in [(-.008,-.056,.31),(.10,-.075,.40),(.158,-.11,.53),(.185,-.105,.64),(.122,-.075,.847)]]
-        if min(distance(p,a,b) for a,b in zip(bow,bow[1:]))<.026:return 'LeftHand'
-        if distance(p,bow[0],bow[-1])<.018:return 'LeftHand' # bowstring
     if name=='Teo':
         if y>.07 and z>.40:return 'Spine2' # rigid backpack
-        if x<-.15 and y<-.06 and .25<z<.50:return 'RightHand'
         if x>.145 and y<.01 and .58<z<.85:return 'LeftHand'
-        if abs(x)<.16 and y<-.03 and .29<z<.55:return 'Spine'
     return None
 
 def skin(mesh, rig, name, profile):
@@ -188,12 +240,24 @@ def skin(mesh, rig, name, profile):
     for bone in rig.data.bones:mesh.vertex_groups.new(name=bone.name)
     for v in mesh.data.vertices:
         p=v.co/height; x,y,z=p; side='Left' if x>0 else 'Right'
-        rigid=bindings.get(v.index) or rigid_gear(name,p)
-        if rigid: choices=[(rigid,1)]
+        prop_bones={'Aurora_Staff':'RightHand','Aurora_Shield':'LeftHand','Lulu_Bow':'LeftHand','Teo_Gun':'RightHand'}
+        rigid=prop_bones.get(mesh.name) or bindings.get(v.index) or rigid_gear(name,p)
+        if name=='Teo' and mesh.name!='Teo_Gun':choices=engineer_weights(p,rig,height)
+        elif rigid: choices=[(rigid,1)]
         elif z>neck-.012: choices=[('Head',1)]
         elif z<.115: choices=[(side+'Foot',1)]
+        elif name=='Teo' and .29<z<.58 and y<.04:
+            lateral=max(0,min(1,(-x-.145)/.055))
+            front=max(0,min(1,(-y-.055)/.06))
+            blend=lateral*lateral*(3-2*lateral)*front*front*(3-2*front)
+            keys=['RightForeArm','RightHand']
+            weights=[1/(distance(v.co,rig.data.bones[key].head_local,rig.data.bones[key].tail_local)+height*.025)**4 for key in keys]
+            choices=[('Spine',1-blend)]+[(key,blend*w/sum(weights)) for key,w in zip(keys,weights)]
         elif name=='Lulu' and y<-.085 and .53<z<.66 and x<.12:
             keys=['RightForeArm','RightHand']
+            choices=[(key,1/(distance(v.co,rig.data.bones[key].head_local,rig.data.bones[key].tail_local)+height*.025)**5) for key in keys]
+        elif abs(x)>.12 and z>hip-.12 and min(distance(v.co,rig.data.bones[side+key].head_local,rig.data.bones[side+key].tail_local) for key in ['ForeArm','Hand'])<height*.055:
+            keys=[side+'Arm',side+'ForeArm',side+'Hand']
             choices=[(key,1/(distance(v.co,rig.data.bones[key].head_local,rig.data.bones[key].tail_local)+height*.025)**5) for key in keys]
         elif z<hip and (name!='Aurora' or z<.17):
             keys=[side+'UpLeg',side+'Leg']
@@ -210,81 +274,31 @@ def skin(mesh, rig, name, profile):
     mod=mesh.modifiers.new('Unified humanoid skin','ARMATURE'); mod.object=rig
     mesh.parent=rig; mesh.matrix_parent_inverse=rig.matrix_world.inverted()
 
-def animate(rig,name,height):
-    def pose(key,axis,degrees):
-        b=rig.pose.bones[key]; rest=b.bone.matrix_local.to_quaternion()
-        b.rotation_quaternion=b.rotation_quaternion @ rest.inverted() @ Quaternion(Vector(axis),math.radians(degrees)) @ rest
-    def swing(t,peak):
-        # Anticipation, sharp contact, then controlled recovery. Peak is in seconds.
-        seconds=t*.7
-        if seconds<peak:return -12+(seconds/peak)*62
-        return 50*max(0,1-(seconds-peak)/(.7-peak))**2
-    rig.animation_data_create()
-    for clip,duration in CLIPS.items():
-        action=bpy.data.actions.new(clip);rig.animation_data.action=action
-        count=round(duration*30)
-        for frame in range(count+1):
-            t=frame/count;wave=math.sin(t*math.tau);pulse=math.sin(t*math.pi);bob=0
-            for b in rig.pose.bones:
-                b.rotation_mode='QUATERNION';b.rotation_quaternion=(1,0,0,0);b.location=(0,0,0)
-            if clip=='idle':
-                pose('Spine2',(1,0,0),wave*.8);pose('Head',(0,0,1),wave*.6);bob=wave*.0015
-            elif clip in ('run','dash'):
-                stride=16 if name=='Aurora' else 23
-                for side,sign in [('Left',1),('Right',-1)]:
-                    pose(side+'UpLeg',(1,0,0),wave*sign*stride)
-                    pose(side+'Leg',(1,0,0),max(0,-wave*sign)*29)
-                    pose(side+'Arm',(1,0,0),wave*sign*-5)
-                pose('Spine2',(1,0,0),6 if clip=='dash' else 3)
-                bob=.006*(1-math.cos(t*math.tau*2))
-            elif clip=='dual_attack':
-                if name=='Tiagolas':
-                    pose('RightArm',(1,0,0),-swing(t,.12))
-                    pose('LeftArm',(1,0,0),-swing(t,.30))
-                    pose('Spine2',(0,0,1),math.sin(t*math.tau)*7)
-                elif name in ('Aurora','Charger'):
-                    pose('RightArm',(1,0,0),-pulse*25);pose('Spine2',(0,0,1),pulse*5)
-                elif name=='Lulu':
-                    pose('LeftArm',(1,0,0),-pulse*35);pose('RightArm',(1,0,0),-pulse*35)
-                    pose('Spine2',(0,0,1),pulse*5)
-                elif name=='Teo':
-                    pose('RightArm',(1,0,0),-pulse*45)
-                    pose('RightForeArm',(1,0,0),-pulse*15);pose('Spine2',(1,0,0),pulse*4)
-                else:
-                    pose('RightArm',(1,0,0),-swing(t,.16));pose('Spine2',(0,0,1),pulse*9)
-            elif clip=='cross':
-                pose('RightArm',(1,0,0),-pulse*42);pose('LeftArm',(1,0,0),-pulse*36)
-                pose('RightForeArm',(0,0,1),-pulse*12);pose('LeftForeArm',(0,0,1),pulse*12)
-                pose('Spine2',(1,0,0),pulse*5)
-            elif clip in ('cast','guard'):
-                pose('LeftArm',(1,0,0),-pulse*(28 if clip=='guard' else 14))
-                pose('RightArm',(1,0,0),-pulse*(22 if clip=='cast' else 15))
-                pose('Spine2',(0,0,1),pulse*4);pose('Head',(1,0,0),pulse*-3)
-            elif clip=='shoot':
-                if name=='Lulu':
-                    pose('LeftArm',(1,0,0),-pulse*35);pose('RightArm',(1,0,0),-pulse*35)
-                elif name=='Teo':
-                    pose('RightArm',(1,0,0),-pulse*45);pose('RightForeArm',(1,0,0),-pulse*15)
-                else:
-                    pose('RightForeArm',(1,0,0),-pulse*12)
-                    pose('LeftArm',(1,0,0),-pulse*4)
-                pose('Spine2',(1,0,0),pulse*4)
-            elif clip=='spin':
-                pose('Hips',(0,0,1),t*360);pose('RightArm',(0,1,0),-12);pose('LeftArm',(0,1,0),12)
-            elif clip=='hit':pose('Spine2',(1,0,0),pulse*-10)
-            elif clip=='death':
-                fall=min(1,t/.8);fall=fall*fall*(3-2*fall)
-                pose('Hips',(1,0,0),-82*fall)
-                # Keep the rotating hip pivot above the floor at the end of the fall.
-                bob=-(PROFILES[name]['hip']-.14)*fall
-            hips=rig.pose.bones['Hips']
-            hips.location=hips.bone.matrix_local.to_quaternion().inverted() @ Vector((0,0,bob*height))
-            for b in rig.pose.bones:
-                b.keyframe_insert('rotation_quaternion',frame=frame,group=b.name)
-                if b==hips:b.keyframe_insert('location',frame=frame,group=b.name)
-        track=rig.animation_data.nla_tracks.new();track.name=clip;track.strips.new(clip,0,action)
-    rig.animation_data.action=None
-    for b in rig.pose.bones:b.rotation_quaternion=(1,0,0,0);b.location=(0,0,0)
+def engineer_weights(point,rig,height):
+    """Smooth body/arm/backpack transitions; no abrupt arm-to-apron thresholds."""
+    x,y,z=point;world=point*height
+    def smooth(a,b,value):
+        t=max(0,min(1,(value-a)/(b-a)));return t*t*(3-2*t)
+    result={}
+    def chain(keys,amount):
+        weights=[1/(distance(world,rig.data.bones[k].head_local,rig.data.bones[k].tail_local)+height*.055)**4 for k in keys]
+        total=sum(weights)
+        for key,w in zip(keys,weights):result[key]=result.get(key,0)+amount*w/total
+    lateral=smooth(.11,.20,abs(x))
+    arm=lateral*max(smooth(.38,.62,z),smooth(.04,.12,-y))*smooth(.26,.37,z)
+    apron=smooth(.20,.16,abs(x))*smooth(.54,.49,z)
+    arm*=1-apron
+    side='Left' if x>0 else 'Right'
+    leg=smooth(.48,.36,z)*(1-arm)
+    head=smooth(.73,.80,z)
+    backpack=smooth(.035,.105,y)*smooth(.34,.45,z)
+    chain(['Hips','Spine','Spine2'],max(0,1-arm-leg)*(1-head)*(1-backpack))
+    chain([side+'Arm',side+'ForeArm',side+'Hand'],arm*(1-head)*(1-backpack))
+    chain([side+'UpLeg',side+'Leg',side+'Foot'],leg*(1-head)*(1-backpack))
+    result['Head']=result.get('Head',0)+head*(1-backpack)
+    result['Spine2']=result.get('Spine2',0)+backpack
+    return [(key,weight) for key,weight in result.items() if weight>1e-8]
+
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--source',required=True);p.add_argument('--output',required=True);p.add_argument('--heroes',nargs='+')
@@ -301,10 +315,12 @@ def main():
         bpy.ops.import_scene.gltf(filepath=str(source/(name+'-decoded.glb')))
         meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
         normalize(meshes,height)
+        if name=='Aurora':meshes.append(separate_staff(meshes[0],height))
+        if name in ['Aurora','Lulu','Teo']:meshes.append(separate_equipment(meshes[0],name,height))
         harmonize_materials(meshes)
         rig=skeleton(name,profile)
         for mesh in meshes:skin(mesh,rig,name,profile)
-        animate(rig,name,height)
+        clips=animate(rig,name,height)
         root=bpy.data.objects.new(name,None);bpy.context.collection.objects.link(root)
         rig.parent=root;root.rotation_euler.z=math.pi
         bpy.context.scene.frame_set(0)
@@ -315,7 +331,7 @@ def main():
         bpy.ops.export_scene.gltf(filepath=str(folder/(name+'.glb')),export_format='GLB',use_selection=True,
             export_animations=True,export_animation_mode='NLA_TRACKS',export_nla_strips=True,
             export_skins=True,export_force_sampling=True,export_frame_range=False,export_cameras=False,export_lights=False)
-        item={'hero':name,'height':height,'bones':len(rig.data.bones),'clips':list(CLIPS),'source':name+'-decoded.glb','rig':'Local Blender humanoid; procedural in-place clips'}
+        item={'hero':name,'height':height,'bones':len(rig.data.bones),'clips':clips,'source':name+'-decoded.glb','rig':'Local Blender humanoid; procedural in-place clips'}
         report.append(item);print('UNIFIED_HERO_OK',json.dumps(item))
     (source/'build-report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
 

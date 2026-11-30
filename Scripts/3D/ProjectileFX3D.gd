@@ -1,30 +1,114 @@
-extends MeshInstance3D
+extends Node3D
 
 var arena: Node3D
 var target_id = 0
 var source_id = 0
 var color = Color.WHITE
-var remaining = 3.0
+var kind = "shadow_bolt"
+var duration = 0.3
+var token = 0
+var age = 0.0
+var origin = Vector3.ZERO
+var body: Node3D
+var trail: Array[MeshInstance3D] = []
+var history: Array[Vector3] = []
 
 func _ready() -> void:
-	var sphere = SphereMesh.new()
-	sphere.radius = 0.08
-	sphere.height = 0.16
-	mesh = sphere
-	var material = StandardMaterial3D.new()
-	material.albedo_color = color
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.emission_enabled = true
-	material.emission = color
-	material_override = material
+	add_to_group("combat_projectiles_3d")
+	origin = global_position
+	body = Node3D.new()
+	add_child(body)
+	var mat = StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.emission_enabled = true
+	mat.emission = color
+	mat.emission_energy_multiplier = 1.8
+	if kind in ["arrow", "aimed_shot", "poison_arrow", "multishot"]:
+		var shaft = CylinderMesh.new()
+		shaft.top_radius = 0.008
+		shaft.bottom_radius = 0.008
+		shaft.height = 0.55 if kind == "aimed_shot" else 0.40
+		var node = mesh_part(shaft, mat, body)
+		node.rotation.x = PI * 0.5
+		var head = PrismMesh.new()
+		head.size = Vector3(0.06, 0.06, 0.10)
+		mesh_part(head, mat, body).position.z = -0.23
+		var fin = BoxMesh.new()
+		fin.size = Vector3(0.08, 0.015, 0.10)
+		mesh_part(fin, mat, body).position.z = 0.15
+	elif kind == "rivet_shot":
+		var rivet = CapsuleMesh.new()
+		rivet.radius = 0.035
+		rivet.height = 0.16
+		mesh_part(rivet, mat, body).rotation.x = PI * 0.5
+	elif kind == "judgement":
+		var head = BoxMesh.new()
+		head.size = Vector3(0.20, 0.12, 0.12)
+		mesh_part(head, mat, body)
+		var handle = CylinderMesh.new()
+		handle.top_radius = 0.025
+		handle.bottom_radius = 0.025
+		handle.height = 0.25
+		mesh_part(handle, mat, body).position.y = -0.15
+	else:
+		var orb = SphereMesh.new()
+		orb.radius = 0.09
+		orb.height = 0.18
+		var core = StandardMaterial3D.new()
+		core.albedo_color = Color("50237d")
+		core.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		core.emission_enabled = true
+		core.emission = Color("642d9c")
+		core.emission_energy_multiplier = 0.8
+		mesh_part(orb, core, body)
+		for index in 2:
+			var ring = Tiagolas3D.torus(0.14, color)
+			ring.rotation.x = index * PI * 0.5
+			body.add_child(ring)
+	for index in 5:
+		var sphere = SphereMesh.new()
+		sphere.radius = 0.025 * (1 - index * 0.14)
+		sphere.height = sphere.radius * 2
+		var node = mesh_part(sphere, mat, self)
+		node.set_as_top_level(true)
+		node.visible = false
+		trail.append(node)
+
+func mesh_part(mesh: Mesh, mat: Material, parent: Node3D) -> MeshInstance3D:
+	var node = MeshInstance3D.new()
+	node.mesh = mesh
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.material_override = mat
+	parent.add_child(node)
+	return node
 
 func _process(delta: float) -> void:
-	remaining -= delta
 	var target = arena.actors.get(target_id)
-	if target == null or not target.alive() or remaining <= 0 or arena.phase != "active" or not arena.actors.has(source_id) or not arena.actors[source_id].alive():
+	if target == null or arena.round_id != token or arena.phase != "active" or not arena.actors.has(source_id) or not arena.actors[source_id].alive() or not target.alive():
 		queue_free()
 		return
-	var destination = target.position + Vector3.UP * target.effect_height()
-	position = position.move_toward(destination, delta * 8.5)
-	if position.distance_to(destination) < 0.12:
+	age += delta
+	var progress = minf(1, age / maxf(0.04, duration))
+	var destination = target.global_position + Vector3.UP * target.effect_height()
+	var previous = global_position
+	global_position = origin.lerp(destination, progress)
+	if kind in ["arrow", "aimed_shot", "multishot", "poison_arrow"]:
+		global_position.y += sin(progress * PI) * 0.18
+	if previous.distance_squared_to(global_position) > 0.000001:
+		var direction = global_position - previous
+		var up = Vector3.FORWARD if absf(direction.normalized().dot(Vector3.UP)) > 0.98 else Vector3.UP
+		body.look_at(body.global_position + direction, up)
+	if kind == "judgement":
+		body.rotate_z(age * 10)
+	elif kind == "shadow_bolt":
+		body.rotate_z(age * 5)
+	history.push_front(global_position)
+	if history.size() > 12:
+		history.pop_back()
+	for index in trail.size():
+		var at = mini(history.size() - 1, index * 2)
+		trail[index].visible = at > 0
+		trail[index].global_position = history[at]
+	if progress >= 1:
 		queue_free()

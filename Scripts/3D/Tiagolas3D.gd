@@ -36,6 +36,13 @@ var dance_time = 0.0
 var dance_tick = 0.0
 var pose = "idle"
 var pose_time = 0.0
+var pose_duration = 0.0
+var pose_serial = 0
+var presentation_serial = -1
+var movement_blend = 0.0
+var action_target = 0
+var action_point = Vector3(INF, INF, INF)
+var skeleton: Skeleton3D
 var total_damage = 0
 var total_absorbed = 0
 var visual: Node3D
@@ -66,6 +73,9 @@ func _ready() -> void:
 	else:
 		var model = HeroCatalog3D.instantiate_model(hero_id)
 		visual.add_child(model)
+		var skeletons = model.find_children("*", "Skeleton3D", true, false)
+		if not skeletons.is_empty():
+			skeleton = skeletons[0]
 		var players = model.find_children("*", "AnimationPlayer", true, false)
 		if not players.is_empty():
 			animation_player = players[0]
@@ -92,10 +102,12 @@ func _ready() -> void:
 	nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	nameplate.no_depth_test = true
 	add_child(nameplate)
-	if not enemy and hero_id != "Tiagolas":
-		kit = load("res://Scripts/3D/ClassKit3D.gd").new(self)
-		var presentation = load("res://Scripts/3D/ClassPresentation3D.gd").new()
-		add_child(presentation)
+	if not enemy:
+		if hero_id != "Tiagolas":
+			kit = load("res://Scripts/3D/ClassKit3D.gd").new(self)
+			var presentation = load("res://Scripts/3D/ClassPresentation3D.gd").new()
+			add_child(presentation)
+		add_child(load("res://Scripts/3D/CombatPresentation3D.gd").new())
 	net_position = position
 	net_yaw = visual.rotation.y
 	update_presentation(0)
@@ -103,15 +115,20 @@ func _ready() -> void:
 func setup_animation_tree() -> void:
 	var machine = AnimationNodeStateMachine.new()
 	var available: Array = []
-	for clip in ["idle", "run", "dual_attack", "cross", "dash", "guard", "spin", "hit", "death", "cast", "shoot"]:
-		if not animation_player.has_animation(clip):
+	for clip in animation_player.get_animation_list():
+		if clip == "RESET":
 			continue
 		available.append(clip)
 		var animation = animation_player.get_animation(clip)
-		animation.loop_mode = Animation.LOOP_LINEAR if clip in ["idle", "run", "dash", "spin"] else Animation.LOOP_NONE
+		animation.loop_mode = Animation.LOOP_LINEAR if looping_pose(clip) else Animation.LOOP_NONE
 		var node = AnimationNodeAnimation.new()
 		node.animation = clip
-		machine.add_node(clip, node)
+		var state = AnimationNodeBlendTree.new()
+		state.add_node("Clip", node)
+		state.add_node("Rate", AnimationNodeTimeScale.new())
+		state.connect_node("Rate", 0, "Clip")
+		state.connect_node("output", 0, "Rate")
+		machine.add_node(clip, state)
 	for from in available:
 		for to in available:
 			if from == to:
@@ -123,10 +140,64 @@ func setup_animation_tree() -> void:
 	animation_player.get_parent().add_child(animation_tree)
 	animation_tree.anim_player = animation_tree.get_path_to(animation_player)
 	animation_tree.root_node = animation_tree.get_path_to(animation_player.get_node(animation_player.root_node))
-	animation_tree.tree_root = machine
+	var root = AnimationNodeBlendTree.new()
+	root.add_node("Action", machine)
+	var running = AnimationNodeAnimation.new()
+	running.animation = "run"
+	root.add_node("Running", running)
+	var movement = AnimationNodeBlend2.new()
+	movement.filter_enabled = true
+	var run = animation_player.get_animation("run")
+	for track in run.get_track_count():
+		var path = run.track_get_path(track)
+		for bone in ["LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot"]:
+			if String(path).ends_with(":" + bone):
+				movement.set_filter_path(path, true)
+	root.add_node("Movement", movement)
+	root.connect_node("Movement", 0, "Action")
+	root.connect_node("Movement", 1, "Running")
+	root.connect_node("output", 0, "Movement")
+	animation_tree.tree_root = root
 	animation_tree.active = true
-	playback = animation_tree.get("parameters/playback")
+	playback = animation_tree.get("parameters/Action/playback")
 	playback.start("idle")
+
+func looping_pose(value: String) -> bool:
+	return value in ["idle", "run", "dash", "spin", "steel_step", "charge", "blade_dance", "bladestorm"]
+
+func weapon_position(left: bool = false) -> Vector3:
+	if skeleton:
+		var bone = skeleton.find_bone("WeaponL" if left else "WeaponR")
+		if bone >= 0:
+			return skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
+	return global_position + Vector3.UP * effect_height()
+
+func face_action(chosen: int, point: Vector3 = Vector3(INF, INF, INF)) -> void:
+	action_target = chosen
+	action_point = point
+	var target = arena.actors.get(chosen)
+	var destination: Vector3 = target.position if target != null else point
+	if destination.is_finite() and position.distance_squared_to(destination) > 0.001:
+		var aim = position.direction_to(destination)
+		visual.rotation.y = atan2(-aim.x, -aim.z)
+
+func play_action(value: String, duration: float = -1) -> void:
+	var length = 0.72
+	if animation_player and animation_player.has_animation(value):
+		length = animation_player.get_animation(value).length
+	play_pose(value, length if duration < 0 else duration)
+
+func start_pose_presentation() -> void:
+	if playback == null or not animation_player.has_animation(pose):
+		return
+	var length = animation_player.get_animation(pose).length
+	var rate = 1.0 if looping_pose(pose) or pose == "death" else length / maxf(0.01, pose_duration)
+	animation_tree.set("parameters/Action/" + pose + "/Rate/scale", rate)
+	playback.start(pose, true)
+	animation_tree.advance(0)
+	if pose_duration > pose_time:
+		animation_tree.advance(pose_duration - pose_time)
+	presentation_serial = pose_serial
 
 func effect_height() -> float:
 	return 1.0 if enemy else HeroCatalog3D.model_height(hero_id) * 0.56
@@ -190,6 +261,11 @@ func reset_combat() -> void:
 	auto_attack = false
 	pose = "idle"
 	pose_time = 0
+	pose_duration = 0
+	pose_serial += 1
+	presentation_serial = -1
+	action_target = 0
+	action_point = Vector3(INF, INF, INF)
 	total_damage = 0
 	total_absorbed = 0
 	if playback:
@@ -201,16 +277,17 @@ func alive() -> bool:
 func play_pose(value: String, duration: float) -> void:
 	pose = value
 	pose_time = duration
-	if playback and playback.get_current_node() == value:
-		playback.start(value, true)
+	pose_duration = duration
+	pose_serial += 1
+	start_pose_presentation()
 
 func server_tick(delta: float) -> void:
+	pose_time = maxf(0, pose_time - delta)
 	if not alive():
 		pending.clear()
 		dance_time = 0
 		dash_time = 0
 		return
-	pose_time = maxf(0, pose_time - delta)
 	attack_time = maxf(0, attack_time - delta)
 	cadence_time = maxf(0, cadence_time - delta)
 	if cadence_time == 0:
@@ -248,7 +325,9 @@ func server_tick(delta: float) -> void:
 	position.x = clampf(position.x, -10.5, 10.5)
 	position.z = clampf(position.z, -7.5, 7.5)
 	position.y = 0
-	if direction.length_squared() > 0.01:
+	if pose_time > 0 and (arena.actors.has(action_target) or action_point.is_finite()):
+		face_action(action_target, action_point)
+	elif direction.length_squared() > 0.01:
 		visual.rotation.y = atan2(-direction.x, -direction.z)
 	else:
 		var target = arena.actors.get(target_id)
@@ -264,7 +343,6 @@ func server_tick(delta: float) -> void:
 		var target = arena.actors.get(hit_data.target)
 		if target != null and target.alive() and position.distance_to(target.position) <= MELEE:
 			if arena.hit(self, target, int(hit_data.damage)):
-				arena.effect("basic_hit", actor_id)
 				gain_fury(int(hit_data.fury))
 				if hit_data.get("offhand", false):
 					cadence = mini(3, cadence + 1)
@@ -287,7 +365,8 @@ func basic_attack() -> bool:
 	if target == null or not target.alive() or not target.enemy or position.distance_to(target.position) > MELEE or attack_time > 0:
 		return false
 	attack_time = 1.0
-	play_pose("dual_attack", 0.72)
+	face_action(target_id)
+	play_action("attack", 0.72)
 	pending.append({"time": 0.12, "target": target_id, "damage": 5, "fury": 5})
 	pending.append({"time": 0.30, "target": target_id, "damage": 5, "fury": 5, "offhand": true})
 	return true
@@ -312,6 +391,7 @@ func cast(skill_id: String, chosen_target: int, aim: Vector3 = Vector3(INF, INF,
 			return "Fora de alcance"
 	fury -= int(skill.mana)
 	cooldowns[skill_id] = float(skill.cd)
+	face_action(chosen_target, aim)
 	match skill_id:
 		"twin_cross":
 			var stacks = cadence
@@ -319,21 +399,21 @@ func cast(skill_id: String, chosen_target: int, aim: Vector3 = Vector3(INF, INF,
 				cadence = 0
 				cadence_time = 0
 				gain_fury(10)
-			play_pose("cross", 0.68)
+			play_action(skill_id)
 		"steel_step":
 			dash_target = chosen_target
 			dash_time = 0.8
-			play_pose("dash", 0.8)
+			play_action(skill_id, 0.8)
 		"blade_guard":
 			shield = 24
 			guard_time = 3.0
 			riposte = true
-			play_pose("guard", 0.8)
+			play_action(skill_id)
 		"blade_dance":
 			dance_time = 4.0
 			dance_tick = 0.5
-			play_pose("spin", 4.0)
-	arena.effect(skill_id, actor_id)
+			play_action(skill_id, 4.0)
+	arena.effect(skill_id, actor_id, chosen_target, aim)
 	return ""
 
 func gain_fury(amount: int) -> void:
@@ -399,7 +479,7 @@ func snapshot() -> Dictionary:
 	return {"id": actor_id, "hero": hero_id, "kit": kit.pack() if kit else {}, "aux": aux_shield, "aux_time": aux_time, "healing": total_healing, "enemy": enemy, "p": position, "yaw": visual.rotation.y,
 		"hp": hp, "max_hp": max_hp, "fury": fury, "cadence": cadence, "cadence_time": cadence_time,
 		"shield": shield, "guard_time": guard_time, "cd": cooldowns.duplicate(), "pose": pose,
-		"pose_time": pose_time, "dance": dance_time, "damage": total_damage, "absorbed": total_absorbed,
+		"pose_time": pose_time, "pose_duration": pose_duration, "pose_serial": pose_serial, "dance": dance_time, "damage": total_damage, "absorbed": total_absorbed,
 		"moving": velocity.length() > 0.1, "target": target_id}
 
 func apply_snapshot(data: Dictionary, immediate: bool = false) -> void:
@@ -423,6 +503,8 @@ func apply_snapshot(data: Dictionary, immediate: bool = false) -> void:
 	cooldowns = data.cd
 	pose = data.pose
 	pose_time = data.pose_time
+	pose_duration = data.get("pose_duration", pose_time)
+	pose_serial = data.get("pose_serial", 0)
 	dance_time = data.dance
 	total_damage = data.damage
 	total_absorbed = data.absorbed
@@ -431,6 +513,7 @@ func apply_snapshot(data: Dictionary, immediate: bool = false) -> void:
 
 func update_presentation(delta: float) -> void:
 	if not multiplayer.is_server():
+		pose_time = maxf(0, pose_time - delta)
 		position = position.lerp(net_position, minf(1, delta * 18))
 		visual.rotation.y = lerp_angle(visual.rotation.y, net_yaw, minf(1, delta * 18))
 	guard_mesh.visible = shield + aux_shield > 0 and alive()
@@ -439,6 +522,13 @@ func update_presentation(delta: float) -> void:
 	nameplate.modulate = Color("efb1a1") if enemy else Color("dddfd8")
 	if playback:
 		var desired = "death" if not alive() else (pose if pose_time > 0 else ("run" if velocity.length() > 0.1 else "idle"))
+		var moving_action = velocity.length() > 0.1 and alive() and desired not in ["death", "spin", "blade_dance", "bladestorm", "dash", "charge", "steel_step"]
+		movement_blend = move_toward(movement_blend, 1.0 if moving_action else 0.0, delta * 12)
+		if not alive():
+			movement_blend = 0
+		animation_tree.set("parameters/Movement/blend_amount", movement_blend)
+		if pose_time > 0 and presentation_serial != pose_serial:
+			start_pose_presentation()
 		if playback.get_current_node() != desired:
 			playback.travel(desired)
 	elif enemy:

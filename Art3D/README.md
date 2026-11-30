@@ -11,13 +11,34 @@ capa vermelha e escudo com leão. Charger tem cabelo ruivo, martelo, capa verde
 azulada e escudo solar. Téo substitui o manequim inicial por um humano com
 cabelo cacheado, óculos, avental, tanques, arma de rebites e Baliza.
 
-Os seis rigs locais têm 16 ossos e onze ações: `idle`, `run`, `dual_attack`,
-`cross`, `dash`, `guard`, `spin`, `hit`, `death`, `cast`, `shoot`. O Blender
-produz todos os pesos e keyframes; não foram solicitadas novas operações de
-rig ou animação ao Tripo nesta revisão. As duas espadas do Tiagolas têm contatos
-separados; arqueira e engenheiro têm gestos próprios de disparo.
+Os rigs têm 16 ossos corporais e dois sockets de equipamento (`WeaponR` e
+`WeaponL`). Cada herói tem de 16 a 19 clipes: locomoção, reação, morte, um ataque
+básico próprio, suas quatro habilidades e preparações para as conjurações.
+Os aliases antigos (`cast`, `shoot`, `cross` etc.) continuam disponíveis para
+as ferramentas de poses. O Blender produz os pesos e keyframes localmente.
 
-Armas, arco, escudos e tanques recebem pesos rígidos. A seleção dos escudos
+- Tiagolas alterna as espadas nos contatos de 120 e 300 ms; Corte, Guarda,
+  Passo e Dança têm movimentos próprios e rastros que seguem as lâminas.
+- Aurora prepara o cajado, libera o projétil sombrio e usa gestos distintos
+  para as duas maldições e Soul Reap, com runas e partículas no alvo.
+- Sir Gura combina espada e escudo em ataque, Cleave, avanço e proteção,
+  com giro contínuo durante Bladestorm.
+- Charger usa o martelo nos golpes e Judgement; Holy Light, Consecration e
+  Divine Dawn têm preparações, gestos e efeitos sagrados separados.
+- Luluzinha prepara a mira, dispara flechas com recuo e ergue o arco para
+  Arrow Rain. A área recebe flechas que caem dentro do raio de dano real.
+- Téo aponta e recua a arma, instala a Baliza e opera pressão e Sobrecarga,
+  com preparações próprias de 350, 450 e 550 ms conforme o kit existente.
+
+A AnimationTree combina as pernas em corrida com o ataque do tronco. O estado
+replicado inclui duração, tempo restante e um contador que reinicia ataques
+consecutivos e permite retomar uma conjuração em andamento ao entrar na sala.
+Efeitos recebem alvo, ponto de chão e identificador da rodada; projéteis visuais
+chegam no tempo calculado pelo servidor e não causam dano por conta própria.
+
+O cajado e o escudo da Aurora, o arco e a arma de rebites são separados da
+malha da roupa antes de receberem pesos rígidos. O corpo do engenheiro usa
+transições suaves entre braço, avental e mochila. A seleção dos escudos
 usa o plano da face azul para incluir a borda dourada inteira. Cabeças e botas
 mantêm seus volumes. O fator metálico comum de 0,5 preserva a leitura da pintura
 na iluminação da arena, mantendo os mapas PBR e suas diferenças por material.
@@ -41,6 +62,7 @@ O comando lê as malhas decodificadas versionadas e reconstrói os seis projetos
 Blender e GLBs. Para um único personagem, acrescente `--heroes Aurora`, por
 exemplo. A reconstrução é local e não usa créditos do Tripo. `build-report.json`
 registra as alturas, ossos e clipes exportados. As fontes usam `.gdignore`.
+As curvas de combate ficam em `tools/blender/combat_animations.py`.
 
 Escala: uma unidade Godot equivale a um metro; frente local -Z, altura +Y,
 movimento XZ. Os clipes ficam no lugar; o servidor desloca o `CharacterBody3D`.
@@ -70,6 +92,7 @@ godot --path . res://tests/roster_3d_preview.tscn --resolution 1600x900 -- --out
 godot --path . res://tests/roster_3d_preview.tscn --resolution 1920x1080 -- --benchmark --output=C:/Temp/desempenho
 godot --path . res://tests/unified_poses_3d.tscn --resolution 1024x720 -- --output=C:/Temp/poses
 godot --path . res://tests/selection_3d_preview.tscn --resolution 1280x720 -- --output=C:/Temp/selecao
+godot --path . res://tests/combat_3d_showcase.tscn --resolution 1280x720 --write-movie C:/Temp/combate.avi --fixed-fps 30 -- --output=C:/Temp/combate-frames
 python tests/run_checks.py --godot <caminho-do-Godot> --network
 ```
 
@@ -80,3 +103,6 @@ movimento, seleção e multiplayer ENet, além das regressões do jogo 2D.
 O benchmark registra a resolução efetivamente obtida e os tempos de GPU
 mediano e p95; ele mede a cena de seis heróis, não o tempo total de um frame
 durante uma partida completa.
+`combat_animations_3d` verifica clipes, sockets, reinício de ataques, retomada
+de conjuração, caminhada durante ataques, tempos de contato, destinatário da
+cura, posição dos efeitos e rejeição de eventos de rodadas antigas.

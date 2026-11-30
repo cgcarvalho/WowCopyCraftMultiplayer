@@ -4,8 +4,8 @@ Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
 ## Protótipo 3D — seis heróis
 
-Os seis heróis usam a nova arte estilizada aprovada, com materiais PBR e onze
-animações esqueléticas por personagem. Aurora é menor, com expressão séria;
+Os seis heróis usam a nova arte estilizada aprovada, com materiais PBR, ataques
+próprios e animações dedicadas às 24 habilidades. Aurora é menor, com expressão séria;
 Sir Gura é careca; Téo tem um modelo humano completo com seus equipamentos.
 As referências, malhas de origem e fontes Blender ficam em `Art3D/Source/Unified`.
 
@@ -71,7 +71,7 @@ golpes pendentes e habilidades contínuas. O resultado permite reiniciar a rodad
 
 Este recorte contém os seis heróis jogáveis, uma arena com obstáculos e uma
 **sentinela com aparência provisória**, usando Ruptura, Lança e Cataclismo de Jefferson.
-Cada herói tem onze clipes esqueléticos com fontes editáveis no Blender. O visual
+Cada herói tem de 16 a 19 clipes esqueléticos com fontes editáveis no Blender. O visual
 definitivo dos bosses, talentos, maestrias e expedições permanecem na versão 2D
 enquanto a migração avança.
 Os arquivos originais da pasta de modelos são preservados. O projeto Blender editável

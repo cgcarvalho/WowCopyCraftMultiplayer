@@ -129,7 +129,8 @@ func basic_attack() -> bool:
 	if target == null or not target.alive() or not target.enemy or actor.position.distance_to(target.position) > float(data().reach) or not actor.arena.has_sight(actor, target):
 		return false
 	actor.attack_time = float(data().interval)
-	actor.play_pose("dual_attack" if actor.hero_id in ["SirGura", "Charger"] else "shoot", 0.7)
+	actor.face_action(actor.target_id)
+	actor.play_action("attack", 0.72)
 	launch("basic", target, int(data().damage))
 	return true
 
@@ -197,12 +198,13 @@ func cast(id: String, target_id: int, aim: Vector3) -> String:
 		return error
 	var skill = HeroCatalog3D.ability(id)
 	var duration = 0.0 if id == "shadow_bolt" and shadow_ready else float(skill.cast)
+	actor.face_action(target_id, aim)
 	if duration > 0:
 		cast_id = id
 		cast_target = target_id
 		cast_point = aim
 		cast_remaining = duration
-		actor.play_pose("cast", duration)
+		actor.play_action("prepare_" + id, duration)
 	else:
 		commit(id, target_id, aim)
 	return ""
@@ -211,7 +213,7 @@ func commit(id: String, target_id: int, aim: Vector3) -> void:
 	var skill = HeroCatalog3D.ability(id)
 	actor.fury -= int(skill.mana)
 	actor.cooldowns[id] = float(skill.cd)
-	actor.play_pose("shoot" if id in ["shadow_bolt", "aimed_shot", "poison_arrow", "multishot", "rivet_shot"] else "cast", 0.7)
+	actor.play_action(id)
 	var target = actor.arena.actors.get(target_id)
 	match id:
 		"shadow_bolt":
@@ -227,17 +229,15 @@ func commit(id: String, target_id: int, aim: Vector3) -> void:
 			actor.dash_time = 1.0
 			actor.dash_damage = 16
 			actor.dash_gain = 15
-			actor.play_pose("dash", 1.0)
+			actor.play_action(id, 1.0)
 		"cleave":
 			area_damage(target.position, 1.2, 24)
-			actor.play_pose("cross", 0.7)
 		"second_wind":
 			actor.arena.heal(actor, actor, 30)
 			actor.protect(15)
-			actor.play_pose("guard", 0.8)
 		"bladestorm":
 			add_field(id, actor.position, 1.4, 12, 6, 1)
-			actor.play_pose("spin", 6)
+			actor.play_action(id, 6)
 		"holy_light":
 			actor.arena.heal(actor, target, 32)
 		"judgement":
@@ -275,11 +275,18 @@ func commit(id: String, target_id: int, aim: Vector3) -> void:
 			area_damage(aim, 1.25, 31 if in_beacon(aim) else 23)
 		"overload":
 			add_field(id, beacon, 1.75, 12, 5, 1.25)
-	actor.arena.effect(id, actor.actor_id)
+	actor.arena.effect(id, actor.actor_id, target_id, aim)
 
 func launch(id: String, target, power: int) -> void:
-	projectiles.append({"id": id, "target": target.actor_id, "power": power, "time": maxf(0.12, actor.position.distance_to(target.position) / 8.5)})
-	actor.arena.projectile(actor.actor_id, target.actor_id, Color(data().color))
+	var travel = maxf(0.12, actor.position.distance_to(target.position) / 8.5)
+	projectiles.append({"id": id, "target": target.actor_id, "power": power, "time": travel})
+	if id == "basic" and actor.hero_id in ["SirGura", "Charger"]:
+		return
+	var style = id if id != "basic" else {"Aurora": "shadow_bolt", "Lulu": "arrow", "Teo": "rivet_shot"}.get(actor.hero_id, "arrow")
+	var tint = Color("73ef9d") if style == "poison_arrow" else Color(data().color)
+	if style in ["arrow", "aimed_shot", "multishot"]:
+		tint = Color("ffe8bd")
+	actor.arena.projectile(actor.actor_id, target.actor_id, tint, style, travel)
 
 func apply_dot(id: String, target: int, power: int, duration: float) -> void:
 	for dot in dots:

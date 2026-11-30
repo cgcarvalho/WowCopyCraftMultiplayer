@@ -88,7 +88,7 @@ func client_flow() -> void:
 	await request_stage(7)
 	arena.request_skill("blade_dance")
 	await get_tree().create_timer(0.3).timeout
-	check(arena.actors[own_id].fury == 35 and arena.actors[own_id].pose == "spin", "ultimate resource and animation state synchronize")
+	check(arena.actors[own_id].fury == 35 and arena.actors[own_id].pose == "blade_dance" and arena.actors[own_id].pose_serial > 0, "ultimate resource and dedicated animation state synchronize")
 	await get_tree().create_timer(4.0).timeout
 	check(arena.actors[-1].hp == 552, "network ultimate produces exactly eight pulses")
 	await request_stage(8)
