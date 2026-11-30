@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfb48oexde06h"
-path.bptc="res://.godot/imported/glacier_Stone.png-9eecf6dedd79eac5ce3a146250b8975b.bptc.ctex"
+uid="uid://cqgqcbrodnt77"
+path.bptc="res://.godot/imported/forge_forge-ground.png-e6cf2a1cbefc1fc7f1473b24e29f2fd3.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "39bb5813b090db754b4e47f8b46183a0"
+"md5": "e7e355ea3213fd676337d1ae73e8af4c"
 }
 
 [deps]
 
-source_file="res://Art3D/Arenas/glacier_Stone.png"
-dest_files=["res://.godot/imported/glacier_Stone.png-9eecf6dedd79eac5ce3a146250b8975b.bptc.ctex"]
+source_file="res://Art3D/Arenas/forge_forge-ground.png"
+dest_files=["res://.godot/imported/forge_forge-ground.png-e6cf2a1cbefc1fc7f1473b24e29f2fd3.bptc.ctex"]
 
 [params]
 

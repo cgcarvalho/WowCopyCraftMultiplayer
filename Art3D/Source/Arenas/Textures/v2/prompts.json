@@ -1,0 +1,43 @@
+{
+  "mode": "OpenAI built-in image_gen",
+  "common": "Use case: stylized-concept. Asset type: production game diffuse ALBEDO map for an actual 3D fantasy RPG arena ground, not an illustration of a scene. Create a high quality hand-painted sculpted fantasy game texture with rich large readable surface detail, matching polished stylized action RPG environment art. Exact orthographic straight-down view, no perspective, no horizon, no walls, no raised props, no characters, no text or letters or numbers, no shadows cast by absent objects, no UI. Fill the entire canvas edge to edge with the floor. Landscape rectangular composition aspect ratio 23:17, high resolution approximately 2K. It will map ONCE across a 23m x17m arena, so the whole layout must be continuous and never look like a tiny repeated tile. Broad quiet center for readable combat, richly worn edges, visible bevelled painted edges and shallow crevices with subtle ambient occlusion, believable microtexture but not photoreal noise. Diffuse neutral local lighting. ",
+  "specs": {
+    "ruins": "Ancient ARCANE RUINS floor. Cool desaturated blue-gray slate flagstones, irregular roughly rectangular paving slabs of varied sizes, chipped lavender-gray edges, slate fissures, broad scuffs and mineral patina. At center a refined thin antique gold circular astronomical compass engraved into the stone with 8 delicate points and concentric rings, spanning about 45% of canvas height. A very small cluster of moss, tiny pale leaves and dust in joints mostly in the outermost 12% of the rectangle. Dark violet-blue shadows only in shallow grout, warm worn stone edge highlights. Ornate but restrained high-end painted fantasy environment finish.",
+    "forge": "COPPER FORGE ground. Dark charcoal basalt square slabs and irregular cracked pavers, individually sculpted worn bevels, soot and dusty gray footprints and small rust-colored abrasion, subtle heat discoloration near edges. Thin hammered brass inlay perimeter about 6% inset from edges with corner plates and tiny rivets painted into the ground. Center stays broad and mostly clear dark stone, no center medallion, no lava, no glowing cracks, no vents or grates because 3D geometry provides them. Copper oxidization and blacksmith workshop history in the surface. Rich matte material and readable larger details.",
+    "garden": "MOON GARDEN floor. Ancient circular stone courtyard set in emerald moss and grass, outer rectangle is dense lush low moss, tiny fern leaves and scattered small white flowers. Large moon-gray irregular flagstones form a broad round courtyard covering almost the full height and about 77% of width of this landscape rectangle. Center large quiet gray flagstones with an elegant thin pale antique gold lunar compass ring, moss softly infiltrates outer stone joints. Broad center clean and low contrast, rich organic edge breakup, hand-painted beveled stone contours, cool teal and desaturated violet grays plus lush deep green. No raised flowers, trees or props, only flat ground vegetation.",
+    "glacier": "GLACIAL SANCTUARY ground. Pale cold blue-gray worn stone pavers, refined hand-painted fantasy sculpted bevels and crisp fractures filled with a thin frosty blue glaze. Ice collects along larger joints. Soft snow dust and powder encroach from outermost 12% of rectangle, leaving broad quiet walking center. Thin elegant antique gold perimeter inlay lines about 7% from edges and a restrained tiny gold four-point diamond star centered, spanning only 12% of height, no circles. Fine crystalline frost patterns sparsely clustered near perimeter. Material remains clearly blue-gray stone with ice, not featureless white snow; no glowing large ice cracks. No objects.",
+    "coliseum": "BLADE COLISEUM arena ground. Rich warm terracotta ochre compacted sand and dust, subtle overlapping curved scuff tracks from combat, shallow footprints and dragged blade traces distributed naturally, fine sand grains visible but broad center remains quiet. Flat irregular pale sandstone paving border around outermost 7% of rectangle, soft drifts of sand over the border inner edge, small rounded gravel in corners. Warm variation from golden tan to dusty sienna, rugged hand-painted fantasy game surface, matte, no directional cast shadows. No perfect concentric circles, no glyphs, no props.",
+    "dock": "STORM HARBOR dock floor. Dark aged oak plank deck, rich brown-gray weathered broad boards running horizontally left-right with naturally staggered ends at varied points. Each plank has sculpted hand-painted beveled uneven edges, visible detailed long fibers, knots, cracked wood ends, a few small iron nail heads, gray salt patina and modest damp dark patches. Some subdued warm amber variation and cool blue desaturated wet reflections in the painted material, no mirror reflections or water pools obscuring wood. Thin heavy riveted dark iron edging inside outermost 4% of rectangle. Center mostly quiet, planks vary naturally in length and tone; no cartoon outlines or grid of same length boards. No rope, barrels, ships or objects."
+  },
+  "masonry": "Use case: stylized-concept. Asset type: seamless square production diffuse albedo texture for fantasy RPG architecture. Create richly hand-painted sculpted WEATHERED NEUTRAL GRAY SANDSTONE, fully edge-to-edge, 2K square. Large broad soft chiseled facets, short hairline cracks, chipped edges, small mineral inclusions, broad stain patches and worn pitted grains; a few recessed hand carved shallow straight lines and small broken corners. Varied irregular stones fit tightly with restrained thin shallow grout, not a perfect repeating brick grid. The relief and texture must read from a 3D isometric camera without noisy microdetail. Neutral medium-light gray palette with subtle cool and warm variations, NOT washed-out white. Uniform diffuse flat local lighting, no cast shadows from objects, no perspective, no horizon, no frames, no text or glyphs, no props. Seamless on both axes. Painted fantasy game environment finish, no photorealism.",
+  "outputs": {
+    "ruins": {
+      "filename": "ruins-ground.png",
+      "original_filename": "exec-c203c571-3b78-419d-82e8-f822936106a4.png"
+    },
+    "forge": {
+      "filename": "forge-ground.png",
+      "original_filename": "exec-25fd22b1-5041-4681-baaa-e97c27dc49c2.png"
+    },
+    "garden": {
+      "filename": "garden-ground.png",
+      "original_filename": "exec-b7cd12d0-2950-4abd-8d56-a55cb0f14355.png"
+    },
+    "glacier": {
+      "filename": "glacier-ground.png",
+      "original_filename": "exec-b1b04f59-83db-4912-99dd-6c4f5a75fff0.png"
+    },
+    "coliseum": {
+      "filename": "coliseum-ground.png",
+      "original_filename": "exec-2023801d-d086-4f99-b99c-41069083b3e5.png"
+    },
+    "dock": {
+      "filename": "dock-ground.png",
+      "original_filename": "exec-fde2744c-8664-471c-9cf9-90b07d7f544d.png"
+    },
+    "masonry": {
+      "filename": "ArchitectureStone.png",
+      "original_filename": "exec-2988eef4-442f-4115-a719-6872c864dfc3.png"
+    }
+  }
+}

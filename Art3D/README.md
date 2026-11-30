@@ -14,11 +14,22 @@ regras de dano, calculadas exclusivamente no servidor.
 Os GLBs de runtime ficam em `Arenas`. `Source/Arenas` preserva os projetos
 Blender editáveis, texturas, prompts, referência aprovada, capturas reais do
 Godot e `provenance.json`. O construtor local produz arquitetura, esculturas,
-adereços e UVs; duas texturas de albedo foram geradas com a ferramenta integrada
-de imagens e são preservadas em `Source/Arenas/Textures`.
-Os cenários variam de 37 mil a 64 mil triângulos, com as superfícies estáticas
+adereços e UVs. `Source/Arenas/Textures/v2` contém seis pisos pintados exclusivos
+e uma textura de pedra trabalhada, criados com a ferramenta integrada de imagens.
+Os prompts completos e a origem de cada arquivo ficam em `v2/prompts.json`;
+as duas texturas da primeira versão também são preservadas em `Textures`.
+Os cenários variam de 21 mil a 55 mil triângulos, com as superfícies estáticas
 agrupadas por material. Os albedos usam mipmaps e compressão VRAM de alta qualidade.
-Mar e areia recebem shaders próprios; o movimento do mar é apenas visual.
+O piso usa uma composição contínua de 23 × 17 m, sem repetir a mesma pequena
+textura em cada quadrado. `PaintedGround` calcula um relevo visual a partir do
+albedo; `WeatheredSurface` acrescenta rugosidade, patina e detalhe de materiais.
+As folhas do Jardim possuem geometria individual curva e nervuras; pedra,
+madeira, neve, lanternas e ornamentos têm acabamento por cenário. O mar recebe
+ondas, normais e espuma procedurais; seu movimento é apenas visual.
+
+`Atmosphere` fornece os fundos de céu, com estrelas, nuvens ou aurora conforme
+o cenário. A neblina não cobre o céu, e a luz ambiente é controlada separadamente
+para preservar a leitura dos personagens e dos avisos de combate.
 
 O Gladiador de Bronze do Coliseu tem modelo próprio, elmo fechado, espada,
 escudo, rig de 18 ossos e clipes de combate e locomoção. Sua fonte fica em
@@ -26,7 +37,7 @@ escudo, rig de 18 ossos e clipes de combate e locomoção. Sua fonte fica em
 Reconstrução local, sem serviços externos:
 
 ```powershell
-blender --background --python tools/blender/build_arenas.py -- --source Art3D/Source/Arenas --output Art3D/Arenas
+blender --background --python-exit-code 1 --python tools/blender/build_arenas.py -- --source Art3D/Source/Arenas --output Art3D/Arenas
 blender --background --python tools/blender/build_gladiator.py -- --source Art3D/Source/Arenas --output Art3D/BronzeGladiator
 godot --headless --editor --path . --import
 godot --path . res://tests/arenas_3d_preview.tscn --resolution 1280x720 --write-movie C:/Temp/arenas.avi --fixed-fps 30 -- --demo --output=C:/Temp/arenas-frames
@@ -36,6 +47,9 @@ O exportador aplica os fatores de cor ao JSON dos materiais glTF depois da
 exportação, preservando geometria e imagens. Esse passo mantém no Godot as
 cores compostas dos materiais Blender. `--materials-only` reaplica apenas esse
 ajuste aos GLBs existentes. As fontes têm `.gdignore` e não entram no runtime.
+Os detalhes de cenário ficam em `tools/blender/arena_surface_detail.py`.
+Uma exportação parcial com `--arenas garden`, por exemplo, preserva os dados
+das outras arenas no relatório de construção.
 
 `ArenaCatalog3D` define cenários e objetos; `ArenaRules3D` executa perigos,
 interações e ondas; `ArenaMechanicsView3D` desenha esse estado. O anfitrião

@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dq37k5mu1x86"
-path.bptc="res://.godot/imported/ruins_Stone.png-e1001aa9258de61db12e29a218fd2b01.bptc.ctex"
+uid="uid://7m7f5iaymb7u"
+path.bptc="res://.godot/imported/coliseum_ArchitectureStone.png-f9d703d1c10258bc5cd1a7b530671f6c.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "39bb5813b090db754b4e47f8b46183a0"
+"md5": "e3e10573b244914c4c8c2b8236702f0e"
 }
 
 [deps]
 
-source_file="res://Art3D/Arenas/ruins_Stone.png"
-dest_files=["res://.godot/imported/ruins_Stone.png-e1001aa9258de61db12e29a218fd2b01.bptc.ctex"]
+source_file="res://Art3D/Arenas/coliseum_ArchitectureStone.png"
+dest_files=["res://.godot/imported/coliseum_ArchitectureStone.png-f9d703d1c10258bc5cd1a7b530671f6c.bptc.ctex"]
 
 [params]
 

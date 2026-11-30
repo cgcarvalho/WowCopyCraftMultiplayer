@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vsumu5nep8wm"
-path.bptc="res://.godot/imported/garden_Stone.png-6ab178d97d5b6a6c6b2a0026df5d7386.bptc.ctex"
+uid="uid://i33phmnprfy1"
+path.bptc="res://.godot/imported/ruins_ArchitectureStone.png-459c1cf54fc452de241dbcdefd3c94f9.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "39bb5813b090db754b4e47f8b46183a0"
+"md5": "e3e10573b244914c4c8c2b8236702f0e"
 }
 
 [deps]
 
-source_file="res://Art3D/Arenas/garden_Stone.png"
-dest_files=["res://.godot/imported/garden_Stone.png-6ab178d97d5b6a6c6b2a0026df5d7386.bptc.ctex"]
+source_file="res://Art3D/Arenas/ruins_ArchitectureStone.png"
+dest_files=["res://.godot/imported/ruins_ArchitectureStone.png-459c1cf54fc452de241dbcdefd3c94f9.bptc.ctex"]
 
 [params]
 

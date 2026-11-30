@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dv0natfr5jg0k"
-path.bptc="res://.godot/imported/forge_Stone.png-613616fda7644876fdf03e65f60d4ab3.bptc.ctex"
+uid="uid://228gsoa87qbn"
+path.bptc="res://.godot/imported/dock_ArchitectureStone.png-a03b53d78e918d5cc2fc4497f01e0e25.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "39bb5813b090db754b4e47f8b46183a0"
+"md5": "e3e10573b244914c4c8c2b8236702f0e"
 }
 
 [deps]
 
-source_file="res://Art3D/Arenas/forge_Stone.png"
-dest_files=["res://.godot/imported/forge_Stone.png-613616fda7644876fdf03e65f60d4ab3.bptc.ctex"]
+source_file="res://Art3D/Arenas/dock_ArchitectureStone.png"
+dest_files=["res://.godot/imported/dock_ArchitectureStone.png-a03b53d78e918d5cc2fc4497f01e0e25.bptc.ctex"]
 
 [params]
 

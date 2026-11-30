@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqnhj7s248l5e"
-path.bptc="res://.godot/imported/coliseum_Stone.png-b168506d4267579231c3a8f2f05e68ea.bptc.ctex"
+uid="uid://5h8b566oxko"
+path.bptc="res://.godot/imported/glacier_glacier-ground.png-e853facb134133abfaa0bd95a1bc021a.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "39bb5813b090db754b4e47f8b46183a0"
+"md5": "429cfca97e5f8883c5fb2590ecb45cb7"
 }
 
 [deps]
 
-source_file="res://Art3D/Arenas/coliseum_Stone.png"
-dest_files=["res://.godot/imported/coliseum_Stone.png-b168506d4267579231c3a8f2f05e68ea.bptc.ctex"]
+source_file="res://Art3D/Arenas/glacier_glacier-ground.png"
+dest_files=["res://.godot/imported/glacier_glacier-ground.png-e853facb134133abfaa0bd95a1bc021a.bptc.ctex"]
 
 [params]
 

@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dkds0qdt0hxo1"
-path.bptc="res://.godot/imported/dock_Stone.png-1f4488aeff616ae6d8bfae2d12aeab5f.bptc.ctex"
+uid="uid://xdhs8gtjy8oa"
+path.bptc="res://.godot/imported/glacier_ArchitectureStone.png-40c3280c245fb35e8ff5e2655b46a9a9.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "39bb5813b090db754b4e47f8b46183a0"
+"md5": "e3e10573b244914c4c8c2b8236702f0e"
 }
 
 [deps]
 
-source_file="res://Art3D/Arenas/dock_Stone.png"
-dest_files=["res://.godot/imported/dock_Stone.png-1f4488aeff616ae6d8bfae2d12aeab5f.bptc.ctex"]
+source_file="res://Art3D/Arenas/glacier_ArchitectureStone.png"
+dest_files=["res://.godot/imported/glacier_ArchitectureStone.png-40c3280c245fb35e8ff5e2655b46a9a9.bptc.ctex"]
 
 [params]
 

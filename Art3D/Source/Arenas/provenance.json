@@ -3,7 +3,7 @@
   "project": "https://github.com/cgcarvalho/WowCopyCraftMultiplayer",
   "branch": "feat/godot-3d",
   "tools": {
-    "geometry": "Blender 5.3 local deterministic Python builders",
+    "geometry": "Blender 5.3 local Python: build_arenas.py and arena_surface_detail.py",
     "textures": "OpenAI built-in image_gen, no API/CLI fallback",
     "rendering": "Godot 4.7.1 Forward+ native Vulkan capture"
   },
@@ -42,7 +42,7 @@
   "arenas": [
     {
       "arena": "ruins",
-      "triangles": 42238,
+      "triangles": 53666,
       "materials": 12,
       "floor_meters": [
         23,
@@ -50,77 +50,77 @@
       ],
       "runtime": "Art3D/Arenas/ruins.glb",
       "source": "ruins.blend",
-      "sha256": "8eec56561a0e856194ea945e129abed07ff5bf75365be163f3edf4398d035d3e",
+      "sha256": "df4076a4b2e9b1037bcc8a0b182888e6b6adb33dae3fe801fdb3fb72d7b85e05",
       "builder": "tools/blender/build_arenas.py",
       "preview": "Previews/ruins.png"
     },
     {
       "arena": "forge",
-      "triangles": 39424,
-      "materials": 14,
+      "triangles": 27842,
+      "materials": 10,
       "floor_meters": [
         23,
         17
       ],
       "runtime": "Art3D/Arenas/forge.glb",
       "source": "forge.blend",
-      "sha256": "85663c25add864c10876114b83669fe4737784fb08f963adcff5d8925a720ca0",
+      "sha256": "f66e9ba9266c65657b54dc801e2955f994ed4b02a5b06445c9dcdc32b88109a9",
       "builder": "tools/blender/build_arenas.py",
       "preview": "Previews/forge.png"
     },
     {
       "arena": "garden",
-      "triangles": 63784,
-      "materials": 14,
+      "triangles": 49694,
+      "materials": 13,
       "floor_meters": [
         23,
         17
       ],
       "runtime": "Art3D/Arenas/garden.glb",
       "source": "garden.blend",
-      "sha256": "f21111ddc5b952893b2973f059b20d8edfb5d33231c95db024bb2dcede23e4ee",
+      "sha256": "b8928b3d75a209fc65beb4e2b4a24002ba791951a633218af3b731669151f25c",
       "builder": "tools/blender/build_arenas.py",
       "preview": "Previews/garden.png"
     },
     {
       "arena": "glacier",
-      "triangles": 37488,
-      "materials": 14,
+      "triangles": 21414,
+      "materials": 12,
       "floor_meters": [
         23,
         17
       ],
       "runtime": "Art3D/Arenas/glacier.glb",
       "source": "glacier.blend",
-      "sha256": "2ada7106948ab05d021e0883df3d74a5791cedcabcfd35a2eda7730560cbe43d",
+      "sha256": "a1ffd65b3809462d76912912d579d3becd6961c700417e52be8c6424a1d7e047",
       "builder": "tools/blender/build_arenas.py",
       "preview": "Previews/glacier.png"
     },
     {
       "arena": "coliseum",
-      "triangles": 39016,
-      "materials": 12,
+      "triangles": 53758,
+      "materials": 9,
       "floor_meters": [
         23,
         17
       ],
       "runtime": "Art3D/Arenas/coliseum.glb",
       "source": "coliseum.blend",
-      "sha256": "1938e560c2f7432d4d9548d029d3d976d2d507e4d1744ab087e3a6181d52a043",
+      "sha256": "849827bc45bd65c0e74f535ccdba75edf9940190e403196ef67ee91ba9c95a43",
       "builder": "tools/blender/build_arenas.py",
       "preview": "Previews/coliseum.png"
     },
     {
       "arena": "dock",
-      "triangles": 42018,
-      "materials": 17,
+      "triangles": 37964,
+      "materials": 13,
       "floor_meters": [
         23,
         17
       ],
       "runtime": "Art3D/Arenas/dock.glb",
       "source": "dock.blend",
-      "sha256": "659793f0a19fca1d7968018928f169c62242519bb44c441d42812008eac0ec94",
+      "sha256": "760a21d8a6c29240f7e61b63210ac22ca97b2e513aef0c0e8694f35e105f6f08",
       "builder": "tools/blender/build_arenas.py",
       "preview": "Previews/dock.png"
     }
@@ -154,7 +154,95 @@
     ],
     "origin": "Original bronze construct built and rigged locally in Blender; closed helmet, no face reference."
   },
-  "material_export": "glTF baseColorFactor postprocess preserves authored material tints without changing image pixels.",
+  "material_export": "Architecture uses glTF baseColorFactor tint correction; painted ground is exported without tint. Runtime shaders compute approximate normal relief and roughness from albedo; no image pixels are modified.",
   "gameplay": "Authoritative server colliders, interactions and hazards are separate from visual GLBs.",
-  "runtime_dependencies": "All assets and inputs are versioned locally; no external service required to play or rebuild."
+  "runtime_dependencies": "All assets and inputs are versioned locally; no external service required to play or rebuild.",
+  "visual_revision": "v2: unique painted floors, weathered relief materials, detailed foliage and architecture, themed lighting and skies",
+  "textures_v2": [
+    {
+      "arena": "ruins",
+      "file": "Textures/v2/ruins-ground.png",
+      "sha256": "f2a86a1b62644c5ea9ff044ca9e39edfb6789189a44f4fe0dae20936a4828e5b",
+      "dimensions": [
+        1458,
+        1079
+      ],
+      "origin": "OpenAI built-in image_gen",
+      "original_filename": "exec-c203c571-3b78-419d-82e8-f822936106a4.png",
+      "prompts": "Textures/v2/prompts.json"
+    },
+    {
+      "arena": "forge",
+      "file": "Textures/v2/forge-ground.png",
+      "sha256": "8d7b5575b7a60972c4a517a531f3e09f4e7e9e0e2e6e216c5990079350e9d965",
+      "dimensions": [
+        1457,
+        1079
+      ],
+      "origin": "OpenAI built-in image_gen",
+      "original_filename": "exec-25fd22b1-5041-4681-baaa-e97c27dc49c2.png",
+      "prompts": "Textures/v2/prompts.json"
+    },
+    {
+      "arena": "garden",
+      "file": "Textures/v2/garden-ground.png",
+      "sha256": "5ed07786ccde2f216a16252e18bbc79f90c5d3662cdf697d3071725d054c08b7",
+      "dimensions": [
+        1457,
+        1080
+      ],
+      "origin": "OpenAI built-in image_gen",
+      "original_filename": "exec-b7cd12d0-2950-4abd-8d56-a55cb0f14355.png",
+      "prompts": "Textures/v2/prompts.json"
+    },
+    {
+      "arena": "glacier",
+      "file": "Textures/v2/glacier-ground.png",
+      "sha256": "fa2264bec6e833e9c89d6ef511b1d0feaf4c0ab952f273805daef9aa4e005a00",
+      "dimensions": [
+        1457,
+        1080
+      ],
+      "origin": "OpenAI built-in image_gen",
+      "original_filename": "exec-b1b04f59-83db-4912-99dd-6c4f5a75fff0.png",
+      "prompts": "Textures/v2/prompts.json"
+    },
+    {
+      "arena": "coliseum",
+      "file": "Textures/v2/coliseum-ground.png",
+      "sha256": "ebddf2805f8be660cdec5ced11f98d6c0dc76a797e4f634b72a332981269a6bd",
+      "dimensions": [
+        1457,
+        1080
+      ],
+      "origin": "OpenAI built-in image_gen",
+      "original_filename": "exec-2023801d-d086-4f99-b99c-41069083b3e5.png",
+      "prompts": "Textures/v2/prompts.json"
+    },
+    {
+      "arena": "dock",
+      "file": "Textures/v2/dock-ground.png",
+      "sha256": "29344f5c059462e4d9c80c6f1cd0cde5143213a94358afc6fe789eed5473b23e",
+      "dimensions": [
+        1458,
+        1079
+      ],
+      "origin": "OpenAI built-in image_gen",
+      "original_filename": "exec-fde2744c-8664-471c-9cf9-90b07d7f544d.png",
+      "prompts": "Textures/v2/prompts.json"
+    },
+    {
+      "arena": "masonry",
+      "file": "Textures/v2/ArchitectureStone.png",
+      "sha256": "d0b9637a46b05633a7718113233c42041eca0ffe57bd489bf2fb837f6de4b43d",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "origin": "OpenAI built-in image_gen",
+      "original_filename": "exec-2988eef4-442f-4115-a719-6872c864dfc3.png",
+      "prompts": "Textures/v2/prompts.json"
+    }
+  ],
+  "collision_scope": "Visual revision only: arena rules, colliders, 23x17m floors, interaction points and combat mechanics retain existing coordinates."
 }

@@ -9,9 +9,12 @@ import math
 import random
 import struct
 import sys
+import types
 from pathlib import Path
 import bpy
 from mathutils import Vector
+
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 
 TAU=math.tau
 M={}
@@ -126,7 +129,13 @@ def torch(x,z):
 
 def floor(kind):
     box((0,-.4,0),(23.4,.7,17.4),'base',.12,'Foundation')
-    if kind=='dock':
+    if 'floor_painted' in M:
+        mesh=bpy.data.meshes.new('Continuous painted arena ground')
+        mesh.from_pydata([tuple(v(p)) for p in [(-11.45,0,-8.45),(-11.45,0,8.45),(11.45,0,8.45),(11.45,0,-8.45)]],[],[(0,1,2,3)])
+        obj=bpy.data.objects.new('Painted arena ground',mesh);bpy.context.collection.objects.link(obj)
+        finish(obj,'Painted arena ground','floor_painted')
+        for index,uv in enumerate([(0,0),(0,1),(1,1),(1,0)]):mesh.uv_layers.active.data[index].uv=uv
+    elif kind=='dock':
         for z in range(35):
             zz=-8.25+z*.48
             for x in range(5):
@@ -280,7 +289,6 @@ def coliseum():
             column((x,0,z),1.5 if z>0 else 2.6)
             box((x*1.06,.5 if z>0 else 1,z),(1.2,1 if z>0 else 2,3.7),'stone')
     for x in [-5.6,5.6]:banner(x,-8.6,'cloth',3.6)
-    for x in [-7.5,7.5]:torch(x,-6)
     for x in [-3.8,3.8]:
         box((x,.25,-.3),(1.35,.5,1.35),'trim',.08,'Training plinth')
         cyl((x,.72,-.3),.37,.6,'stone',12)
@@ -356,7 +364,9 @@ def setup(kind):
     material('cloth',cloth,.93);material('root','554c3c');material('moss','4c6846',.95)
     material('leaf','3b6257',.95);material('petal','ad98cb',.7,0,.2);material('moon','f4d59b',.6,0,1.2)
     if TEXTURES:
-        stone=bpy.data.images.load(str(TEXTURES/'Stone.png'),check_existing=True);stone.pack()
+        stone_path=TEXTURES/'v2/ArchitectureStone.png'
+        if not stone_path.exists():stone_path=TEXTURES/'Stone.png'
+        stone=bpy.data.images.load(str(stone_path),check_existing=True);stone.pack()
         wood=bpy.data.images.load(str(TEXTURES/'Wood.png'),check_existing=True);wood.pack()
         names=['stone','trim']+(['floor'+str(i) for i in range(4)] if kind not in ['dock','coliseum'] else [])
         for name,image in [(name,stone) for name in names]+[(name,wood) for name in (['wood']+(['floor'+str(i) for i in range(4)] if kind=='dock' else []))]:
@@ -366,6 +376,12 @@ def setup(kind):
             mix=tree.nodes.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY';mix.inputs[0].default_value=1
             mix.inputs[1].default_value=tuple(min(1,c*2.2) for c in color[:3])+(1,)
             tree.links.new(texture.outputs['Color'],mix.inputs[2]);tree.links.new(mix.outputs[0],shader.inputs['Base Color'])
+        floor_path=TEXTURES/'v2'/(kind+'-ground.png')
+        if floor_path.exists():
+            mat=material('floor_painted','ffffff',.85)
+            image=bpy.data.images.load(str(floor_path),check_existing=True);image.name=kind+'_Ground_v2';image.pack()
+            texture=mat.node_tree.nodes.new('ShaderNodeTexImage');texture.image=image;texture.extension='EXTEND'
+            mat.node_tree.links.new(texture.outputs['Color'],mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'])
 
 def save(kind,source,output):
     objects=[o for o in bpy.context.scene.objects if o.type in ['MESH','CURVE']]
@@ -394,7 +410,7 @@ def tint_export(path,kind):
     for mat in document.get('materials',[]):
         pbr=mat.get('pbrMetallicRoughness',{})
         name=mat.get('name','')
-        if 'baseColorTexture' not in pbr or name not in M:continue
+        if 'baseColorTexture' not in pbr or name not in M or name=='floor_painted':continue
         shader=M[name].node_tree.nodes.get('Principled BSDF')
         color=list(shader.inputs['Base Color'].default_value)
         factor=2.4 if name=='wood' or (kind=='dock' and name.startswith('floor')) else 2.0
@@ -416,7 +432,14 @@ def main():
             tint_export(out/(kind+'.glb'),kind)
             print('MATERIAL_FACTORS_OK',kind)
         else:
-            globals()[kind]();report.append(save(kind,source,out))
-    if report:(source/'build-report.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
+            globals()[kind]()
+            from arena_surface_detail import decorate
+            decorate(types.SimpleNamespace(**globals()),kind)
+            report.append(save(kind,source,out))
+    if report:
+        path=source/'build-report.json'
+        previous={entry['arena']:entry for entry in json.loads(path.read_text())} if path.exists() else {}
+        previous.update({entry['arena']:entry for entry in report})
+        path.write_text(json.dumps([previous[kind] for kind in PALETTES if kind in previous],indent=2),encoding='utf-8')
 
 if __name__=='__main__':main()
