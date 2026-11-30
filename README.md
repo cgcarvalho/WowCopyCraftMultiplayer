@@ -81,6 +81,13 @@ mostra décimos e recebe destaque. Efeitos iguais de jogadores diferentes mantê
 timers separados, identificados por **EU** e **AL** quando necessário. Renovação,
 expiração e purificação são refletidas no alvo e no HUD.
 
+A barra de ações usa **24 ícones de skill com arte padronizada**, mais símbolos
+próprios para ataque e interrupção. Os atalhos ficam sobre a imagem; nome e custo
+aparecem abaixo. A recarga tem máscara radial e contagem, com décimos nos últimos
+três segundos. Falta de recurso e requisitos como a Baliza aparecem no botão.
+O proc de Dot Master libera visualmente Shadow Bolt durante sua recarga, mantendo
+o custo de Mana. Os seis botões cabem em uma linha, inclusive em 800 × 600.
+
 - **WASD:** movimento no plano XZ; **roda do mouse:** zoom da câmera elevada.
 - **Clique esquerdo:** selecionar inimigo ou aliado; **Tab:** selecionar um inimigo vivo.
   **Botão direito** ou **Ataque:** ligar/desligar os básicos, respeitando o alcance

@@ -195,6 +195,21 @@ acomodam mais efeitos, e a projeção também evita as áreas ocupadas pelo HUD.
 `dot_timers_3d` verifica essas regras de apresentação; `dot_timers_3d_network`
 testa entrada tardia, reaplicação e reconexão em dois processos ENet.
 
+`UI/Skills` contém sete atlas quadrados com quatro células cada: um para as
+skills de cada herói e outro para ações comuns. A arte foi criada com a ferramenta
+integrada de imagens; prompts completos, origem e hashes ficam em
+`Source/UI/SkillIcons`. `SkillIcons3D` calcula as regiões pela resolução real do
+atlas e segue a ordem das quatro habilidades em `HeroCatalog3D`. A barra e os DoTs
+usam os mesmos recursos, com mipmaps, compressão VRAM de alta qualidade e recorte
+de célula para preservar bordas e proporções.
+
+`SkillSlot3D` mantém o botão nativo e seus comandos; os elementos visuais ignoram
+o mouse. A máscara de recarga é desenhada sobre o ícone, preservando a tecla e
+os textos. Nome, custo, recarga, disponibilidade e mira são atualizados a partir
+do ator. Capturas do jogo e dos estados ficam em `Source/UI/SkillIcons/Previews`;
+`skill_icons_3d` verifica as 24 associações, cliques reais, Dot Master, Baliza,
+interrupção, consistência com DoTs e quatro tamanhos de janela.
+
 `Scripts/3D/RenderQuality3D.gd` aplica MSAA 4×, filtragem anisotrópica 16×,
 LOD menos agressivo, reflexos de céu procedural, SSAO discreto e tonemapping
 ACES. A luz principal é quase neutra e há preenchimento frio para melhorar a

@@ -1,9 +1,11 @@
 extends RefCounted
 
+const Icons=preload("res://Scripts/3D/SkillIcons3D.gd")
+
 const EFFECTS = {
-	"corruption": {"name":"Corruption","icon":preload("res://Art/Skills/Corruption Icon.png"),"color":Color("b99be6"),"order":0},
-	"curse_of_death": {"name":"Curse of Death","icon":preload("res://Art/Skills/Curse of Death Icon.png"),"color":Color("dc9ac5"),"order":1},
-	"poison_arrow": {"name":"Poison Arrow","icon":preload("res://Art/Skills/Classes/poison_arrow.tres"),"color":Color("97dca7"),"order":2},
+	"corruption": {"name":"Corruption","color":Color("b99be6"),"order":0},
+	"curse_of_death": {"name":"Curse of Death","color":Color("dc9ac5"),"order":1},
+	"poison_arrow": {"name":"Poison Arrow","color":Color("97dca7"),"order":2},
 	"moon_curse": {"name":"Maldição da Lua","icon":null,"color":Color("b8caff"),"order":3}
 }
 
@@ -29,6 +31,7 @@ static func for_actor(target: Node3D) -> Array:
 
 static func entry(id: String, source: int, seconds: float, target: Node3D) -> Dictionary:
 	var result = EFFECTS[id].duplicate()
+	result.icon=Icons.icon(id) if id!="moon_curse" else null
 	result.merge({"id":id,"source":source,"key":"%d:%s" % [source,id],"remaining":seconds,"own":source==target.multiplayer.get_unique_id()})
 	return result
 

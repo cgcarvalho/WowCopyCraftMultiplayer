@@ -1,0 +1,97 @@
+{
+  "date": "2026-11-30",
+  "project": "https://github.com/cgcarvalho/WowCopyCraftMultiplayer",
+  "branch": "feat/godot-3d",
+  "mode": "OpenAI built-in image_gen; no CLI/API fallback",
+  "assets": [
+    {
+      "sheet": "Tiagolas",
+      "file": "Art3D/UI/Skills/Tiagolas.png",
+      "original_filename": "exec-13966d3e-04e7-4b8a-9c1e-4bf144d1874d.png",
+      "sha256": "1acf68bf9c1c22b2464ef28960d608c7ff74d7e836e13b2505008b6bafecc7c8",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "layout": "2x2 equal cells, row-major",
+      "origin": "OpenAI built-in image_gen, original PNG copied without pixel modification"
+    },
+    {
+      "sheet": "Aurora",
+      "file": "Art3D/UI/Skills/Aurora.png",
+      "original_filename": "exec-4ab2fb6a-7578-4c16-9fd1-1314080c65da.png",
+      "sha256": "9b037becbc4cd01421f0b99821d31d1b71bc53a5b07bbb50e9c9342383dcefbf",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "layout": "2x2 equal cells, row-major",
+      "origin": "OpenAI built-in image_gen, original PNG copied without pixel modification"
+    },
+    {
+      "sheet": "SirGura",
+      "file": "Art3D/UI/Skills/SirGura.png",
+      "original_filename": "exec-4ac4df9f-4686-48e0-b751-793fe2d1c531.png",
+      "sha256": "17ad28691d08346a9f3ba55f002c119aad0705671b30cabd85318fd9618b33e2",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "layout": "2x2 equal cells, row-major",
+      "origin": "OpenAI built-in image_gen, original PNG copied without pixel modification"
+    },
+    {
+      "sheet": "Charger",
+      "file": "Art3D/UI/Skills/Charger.png",
+      "original_filename": "exec-21958c6c-3f6c-4170-9a3c-9b21012280ac.png",
+      "sha256": "3c36c1c3ce5d0026ea33ebbed75afac8e17e4df1de24f1e6f6ec680f99efeb1f",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "layout": "2x2 equal cells, row-major",
+      "origin": "OpenAI built-in image_gen, original PNG copied without pixel modification"
+    },
+    {
+      "sheet": "Lulu",
+      "file": "Art3D/UI/Skills/Lulu.png",
+      "original_filename": "exec-b37a6742-753d-4a0f-8a3c-2cdcca407c47.png",
+      "sha256": "95f1ab3c00e748ae31010d7769c13dde26b50b8c2ac37fae27a5d2007ab393c5",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "layout": "2x2 equal cells, row-major",
+      "origin": "OpenAI built-in image_gen, original PNG copied without pixel modification"
+    },
+    {
+      "sheet": "Teo",
+      "file": "Art3D/UI/Skills/Teo.png",
+      "original_filename": "exec-1e4fd10c-13d9-495e-8b25-397eb8735ed2.png",
+      "sha256": "8f8685838269a420cd020df518afd900ca1d270f9b0ff9f5bb10f1fcf4700e92",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "layout": "2x2 equal cells, row-major",
+      "origin": "OpenAI built-in image_gen, original PNG copied without pixel modification"
+    },
+    {
+      "sheet": "Actions",
+      "file": "Art3D/UI/Skills/Actions.png",
+      "original_filename": "exec-97b91700-4b7d-4651-b5ad-9d992d77b6d6.png",
+      "sha256": "8d7bf2cecea16c5e5b80a5f7b5276c6adde505dd3371670eb4b8f549612bba4b",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "layout": "2x2 equal cells, row-major",
+      "origin": "OpenAI built-in image_gen, original PNG copied without pixel modification"
+    }
+  ],
+  "prompts": "prompts.json",
+  "binding": "SkillIcons3D creates AtlasTexture regions using actual sheet dimensions and HeroCatalog3D skill order.",
+  "runtime": "SkillSlot3D native Button with icon, hotkey, name, cost, targeting state and cooldown overlay. DoT badges share the same icon resources.",
+  "preview": "Previews: native Godot 4.7.1 Forward+ Vulkan captures; no concept compositing.",
+  "inputs": "Original skill art remains preserved in Art; the new atlases depict fictional equipment and magic without personal photo references."
+}

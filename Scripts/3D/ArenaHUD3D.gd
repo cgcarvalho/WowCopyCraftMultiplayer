@@ -1,5 +1,8 @@
 extends CanvasLayer
 
+const Slot = preload("res://Scripts/3D/SkillSlot3D.gd")
+const Icons = preload("res://Scripts/3D/SkillIcons3D.gd")
+
 var arena: Node3D
 var root: Control
 var menu: PanelContainer
@@ -103,7 +106,7 @@ func _ready() -> void:
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom.offset_left = 24
 	bottom.offset_right = -24
-	bottom.offset_top = -184
+	bottom.offset_top = -232
 	bottom.offset_bottom = -16
 	bottom.alignment = BoxContainer.ALIGNMENT_END
 	bottom.add_theme_constant_override("separation", 7)
@@ -121,6 +124,7 @@ func _ready() -> void:
 	bottom.add_child(tips)
 	skill_bar = GridContainer.new()
 	skill_bar.columns = 6
+	skill_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	skill_bar.add_theme_constant_override("h_separation", 8)
 	skill_bar.add_theme_constant_override("v_separation", 6)
 	bottom.add_child(skill_bar)
@@ -129,18 +133,20 @@ func _ready() -> void:
 		var id = Tiagolas3D.SKILLS[index]
 		var skill: Dictionary = Tiagolas3D.MOVES[id]
 		var slot = index
-		var control = button(keys[index] + "  " + skill.name, func():
+		var control = Slot.new()
+		control.pressed.connect(func():
 			var actor = arena.actors.get(arena.multiplayer.get_unique_id())
 			if actor:
 				arena.request_skill(actor.skill_ids()[slot]))
-		control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		control.custom_minimum_size = Vector2(160, 78)
 		control.tooltip_text = skill.description.replace("360 unidades", "3,6 m").replace("150", "1,5 m").replace("180", "1,8 m") + "\nRecarga: %d s • Fúria: %d" % [skill.cd, skill.mana]
 		skill_buttons.append(control)
 		skill_bar.add_child(control)
-	attack_button = button("Ataque\nDesligado", func(): arena.local_attacking = not arena.local_attacking)
+		control.bind(id,skill.name,keys[index],Icons.icon(id),Color("e5bb85"))
+	attack_button = Slot.new()
+	attack_button.pressed.connect(func(): arena.local_attacking = not arena.local_attacking)
 	skill_bar.add_child(attack_button)
-	interrupt_button = button("F\nInterromper", func(): arena.request_skill("interrupt"))
+	interrupt_button = Slot.new()
+	interrupt_button.pressed.connect(func(): arena.request_skill("interrupt"))
 	skill_bar.add_child(interrupt_button)
 	result = label("", 28, Color("f0c98d"))
 	result.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -260,14 +266,13 @@ func cycle_hero(direction: int) -> void:
 
 func resize_layout() -> void:
 	var small = root.size.x < 1100
-	skill_bar.columns = 3 if small else 6
-	bottom.offset_top = -270 if small else -184
+	skill_bar.columns = 3 if root.size.x<760 else 6
+	bottom.offset_top = -366 if skill_bar.columns==3 else -232
 	player_status.add_theme_font_size_override("font_size", 14 if small else 18)
 	boss_status.add_theme_font_size_override("font_size", 14 if small else 19)
 	spell_status.add_theme_font_size_override("font_size", 13 if small else 17)
-	for control in skill_buttons:
-		control.custom_minimum_size.x = 125 if small else 160
-		control.add_theme_font_size_override("font_size", 12 if small else 16)
+	for control in skill_buttons+[attack_button,interrupt_button]:
+		control.set_compact(small)
 	player_status.custom_minimum_size.x = 190 if small else 240
 	player_vitals.custom_minimum_size.x = 190 if small else 240
 	result.add_theme_font_size_override("font_size",22 if small else 28)
@@ -342,13 +347,30 @@ func _process(delta: float) -> void:
 		var id = player.skill_ids()[index]
 		var skill: Dictionary = HeroCatalog3D.ability(id)
 		var cd = float(player.cooldowns.get(id, 0))
+		var instant_proc = id=="shadow_bolt" and player.kit!=null and player.kit.shadow_ready
+		if instant_proc:cd=0
 		var available = player.alive() and cd <= 0 and player.fury >= int(skill.mana)
-		skill_buttons[index].disabled = not available
+		var beacon_missing = id=="overload" and (player.kit.beacon_time<=0 or player.position.distance_to(player.kit.beacon)>4.8)
+		available=available and not beacon_missing
 		var key = ["1", "2", "3", "R"][index]
-		skill_buttons[index].text = key + "  " + skill.name + ("\n%.1f s" % cd if cd > 0 else "\n%d %s" % [skill.mana, hero.resource])
+		skill_buttons[index].bind(id,skill.name,key,Icons.icon(id),Color(hero.color))
+		var insufficient = player.fury<int(skill.mana)
+		var cost = ("%d %s" % [skill.mana,hero.resource]) if skill.mana>0 else "Sem custo"
+		if not player.alive():cost="Caído"
+		elif arena.aiming_skill==id:cost="Escolha o chão"
+		elif player.kit and player.kit.cast_id==id:cost="Conjurando…"
+		elif insufficient:cost="Sem "+hero.resource
+		elif beacon_missing:cost="Requer Baliza"
+		elif instant_proc:cost="10 Mana • Proc"
+		skill_buttons[index].state(available,cd,float(skill.cd),cost,insufficient,instant_proc or arena.aiming_skill==id or (player.kit!=null and player.kit.cast_id==id))
 		skill_buttons[index].tooltip_text = HeroCatalog3D.description(id) + "\nAlcance: %.2f m • Recarga: %.1f s • %d %s" % [float(skill.range) * 0.01, float(skill.cd), skill.mana, hero.resource]
-	attack_button.text = "Ataque\n" + ("Ativo" if arena.local_attacking else "Desligado")
-	interrupt_button.text = "F\n" + ("%.1f s" % arena.encounter.interrupts.get(player.actor_id, 0) if float(arena.encounter.interrupts.get(player.actor_id, 0)) > 0 else "Interromper")
+	attack_button.bind("basic","Ataque","DIR",Icons.basic(player.hero_id),Color("bfcad4"))
+	attack_button.state(player.alive(),0,1,"Ativo" if arena.local_attacking else "Desligado",false,arena.local_attacking)
+	attack_button.tooltip_text="Botão direito: ligar ou desligar os ataques básicos."
+	var interrupt_cd=float(arena.encounter.interrupts.get(player.actor_id,0))
+	interrupt_button.bind("interrupt","Interromper","F",Icons.icon("interrupt"),Color("e7bc91"))
+	interrupt_button.state(player.alive() and interrupt_cd<=0,interrupt_cd,16,"Pronto" if interrupt_cd<=0 else "Recarregando",false,arena.encounter.kind=="channel" and interrupt_cd<=0)
+	interrupt_button.tooltip_text="F: interrompe Cataclismo. Alcance: 2 m para guerreiros e 6,5 m para as demais classes. Recarga: 16 s."
 
 func label(text: String, font_size: int, color: Color = Color("e7e7e4")) -> Label:
 	var control = Label.new()

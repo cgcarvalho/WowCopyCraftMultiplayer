@@ -1,0 +1,44 @@
+{
+  "mode": "OpenAI built-in image_gen",
+  "layout": "2x2 equal cells; row-major order follows HeroCatalog3D.HEROES[hero].skills. Actions: basic_melee, interrupt, basic_ranged, ground_aim.",
+  "common": "Use case: stylized-concept. Asset type: ONE square production sprite atlas for a fantasy RPG ability action bar, exactly a 2x2 grid of FOUR equally sized SQUARE illustrated icons. All four cells touch at exact half-canvas boundaries, with no gutters, no labels, no text, no letters, no numbers, no logos, no watermark. Every cell has the SAME restrained thin worn antique-gold square bevel frame, dark midnight navy painted background, centered large readable symbol. Premium hand-painted stylized fantasy game UI: sculpted brushwork, strong simple silhouettes, carefully controlled luminous highlights, rich metal and magical materials, cohesive warm gold framing; NOT flat vector, NOT photoreal, NOT a portrait or scene. The silhouette of each skill must remain clearly different and readable at 56 pixels. Symbols fully inside their cell with safe space from the thin frame; no objects crossing the middle grid lines. High resolution square sheet. Use the following fixed row-major order (top-left, top-right, bottom-left, bottom-right): ",
+  "specs": {
+    "Tiagolas": "TOP LEFT: two silver short swords crossing with a bright orange impact spark, the crossed dual strike. TOP RIGHT: armored dark steel boot lunging right with a pale icy-blue speed arc. BOTTOM LEFT: a pair of crossed silver swords held defensively over a translucent blue shield shape. BOTTOM RIGHT: TWO silver swords orbiting in a circular amber blade whirlwind, energetic dual-wield ultimate. Bronze and slate blades, restrained orange and cool blue class accents. No hands or faces.",
+    "Aurora": "TOP LEFT: a dense violet shadow bolt like a pointed comet or magical lance with purple energy tail, flying diagonally. TOP RIGHT: a corrupted dark green heart-orb wrapped in violet thorny tendrils and poisonous green-black wisps, distinct corruption curse emblem, not a skull. BOTTOM LEFT: a large pale violet skull hovering over a small red-violet hourglass, death curse. BOTTOM RIGHT: an elegant violet spectral scythe reaping three small luminous soul wisps into a purple crescent burst. Dark witch magic, restrained green-violet corruption and rich purple accents, no human faces.",
+    "SirGura": "TOP LEFT: a broad armored shoulder guard and steel shield surging forward through a strong orange-red motion trail, charge, no face. TOP RIGHT: one heavy broad sword sweeping a wide flaming orange crescent, cleave. BOTTOM LEFT: armored gauntlet clutching a glowing restored green-gold heart within a subtle protective steel ring, second wind recovery. BOTTOM RIGHT: one large silver sword swirling through a fierce orange tornado of slash arcs, bladestorm. Strong warrior metal, amber/orange class accents, no faces.",
+    "Charger": "TOP LEFT: a gauntleted hand channeling soft warm golden light into a bright radiant healing heart. TOP RIGHT: one large gold-and-steel warhammer striking down in a powerful divine golden flash, judgement. BOTTOM LEFT: a circular gold runic seal engraved on stone, glowing upward with small holy flame wisps, consecrated ground. BOTTOM RIGHT: a brilliant golden rising sun over a winged round shield, wide radiant holy burst, divine dawn ultimate. Holy golden light, ivory highlights and deep blue shadows, no faces, no words or readable runes.",
+    "Lulu": "TOP LEFT: one drawn elegant wooden bow with a single precisely aimed silver arrow and a small focused gold aiming gleam. TOP RIGHT: a single arrowhead coated with vivid emerald poison, three large green droplets, clearly readable poison arrow. BOTTOM LEFT: three silver arrows fanning outward with pale teal trails, multi-shot. BOTTOM RIGHT: many descending emerald-lit arrows falling diagonally like a magical rain toward a small dark ground circle, arrow rain ultimate. Hunter emerald and teal accents with natural warm wood, no faces.",
+    "Teo": "TOP LEFT: one large copper threaded rivet projectile with steel tip flying forward with a bright short amber steam trail, unmistakably mechanical. TOP RIGHT: a brass and copper three-legged field beacon device with a round cyan glowing lamp, concentric faint cyan field ring around its base. BOTTOM LEFT: a detailed copper pressure valve wheel releasing a forceful orange-white cone of steam, mechanical blast. BOTTOM RIGHT: a copper Tesla coil with three thick rings and bright electric cyan arcs, orange pressure glow in the core, overload ultimate. Warm copper machinery, dark steel, cool cyan electricity, painterly fantasy engineer props rather than flat technical drawings.",
+    "Actions": "TOP LEFT: a pair of crossed simple steel weapons with restrained amber slash arcs, universal melee basic attack. TOP RIGHT: a heavy armored fist breaking a violet lightning bolt into two fragments, unmistakable interruption or canceling a spell. BOTTOM LEFT: a bright small gold targeting crosshair around a glowing silver arrowhead, universal ranged basic attack. BOTTOM RIGHT: a cyan circular targeting reticle on dark stone with a small central magical point, ground target aiming. Same antique-gold frame and dark navy painted style, no human figures or text."
+  },
+  "outputs": {
+    "Tiagolas": {
+      "file": "Art3D/UI/Skills/Tiagolas.png",
+      "original_filename": "exec-13966d3e-04e7-4b8a-9c1e-4bf144d1874d.png"
+    },
+    "Aurora": {
+      "file": "Art3D/UI/Skills/Aurora.png",
+      "original_filename": "exec-4ab2fb6a-7578-4c16-9fd1-1314080c65da.png"
+    },
+    "SirGura": {
+      "file": "Art3D/UI/Skills/SirGura.png",
+      "original_filename": "exec-4ac4df9f-4686-48e0-b751-793fe2d1c531.png"
+    },
+    "Charger": {
+      "file": "Art3D/UI/Skills/Charger.png",
+      "original_filename": "exec-21958c6c-3f6c-4170-9a3c-9b21012280ac.png"
+    },
+    "Lulu": {
+      "file": "Art3D/UI/Skills/Lulu.png",
+      "original_filename": "exec-b37a6742-753d-4a0f-8a3c-2cdcca407c47.png"
+    },
+    "Teo": {
+      "file": "Art3D/UI/Skills/Teo.png",
+      "original_filename": "exec-1e4fd10c-13d9-495e-8b25-397eb8735ed2.png"
+    },
+    "Actions": {
+      "file": "Art3D/UI/Skills/Actions.png",
+      "original_filename": "exec-97b91700-4b7d-4651-b5ad-9d992d77b6d6.png"
+    }
+  }
+}
