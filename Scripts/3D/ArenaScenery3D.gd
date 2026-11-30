@@ -2,19 +2,12 @@ extends Node3D
 
 func _ready() -> void:
 	var environment = WorldEnvironment.new()
-	var settings = Environment.new()
-	settings.background_mode = Environment.BG_COLOR
-	settings.background_color = Color("111a25")
-	settings.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	settings.ambient_light_color = Color("a5bbd7")
-	settings.ambient_light_energy = 0.45
-	settings.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	settings.glow_enabled = true
+	var settings = preload("res://Scripts/3D/RenderQuality3D.gd").environment()
 	environment.environment = settings
 	add_child(environment)
 	var sun = DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -30, 0)
-	sun.light_color = Color("ffe3bb")
+	sun.light_color = Color("fff0df")
 	sun.light_energy = 1.15
 	sun.shadow_enabled = true
 	# Meter-scale faces need a tighter shadow range and enough normal offset to
@@ -23,6 +16,12 @@ func _ready() -> void:
 	sun.shadow_normal_bias = 4.0
 	sun.shadow_bias = 0.5
 	add_child(sun)
+	var fill = DirectionalLight3D.new()
+	fill.rotation_degrees = Vector3(-30, 145, 0)
+	fill.light_color = Color("c0dbff")
+	fill.light_energy = 0.18
+	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	add_child(fill)
 	box(Vector3(0, -0.3, 0), Vector3(23, 0.55, 17), Color("27313b"), true)
 	var palette = [Color("3e494d"), Color("444e50"), Color("38464c"), Color("465155")]
 	for x in range(-11, 11):

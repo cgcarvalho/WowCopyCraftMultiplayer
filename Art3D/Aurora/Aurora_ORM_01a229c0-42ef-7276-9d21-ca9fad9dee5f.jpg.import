@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1c6a3wfmuvob"
-path="res://.godot/imported/Aurora_ORM_01a229c0-42ef-7276-9d21-ca9fad9dee5f.jpg-aeb21c5f69c8fd2ab367b5d89a76e400.ctex"
+path.bptc="res://.godot/imported/Aurora_ORM_01a229c0-42ef-7276-9d21-ca9fad9dee5f.jpg-aeb21c5f69c8fd2ab367b5d89a76e400.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f51a0fd17247c5565125d35c90cb3e5f"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://Art3D/Aurora/Aurora_ORM_01a229c0-42ef-7276-9d21-ca9fad9dee5f.jpg"
-dest_files=["res://.godot/imported/Aurora_ORM_01a229c0-42ef-7276-9d21-ca9fad9dee5f.jpg-aeb21c5f69c8fd2ab367b5d89a76e400.ctex"]
+dest_files=["res://.godot/imported/Aurora_ORM_01a229c0-42ef-7276-9d21-ca9fad9dee5f.jpg-aeb21c5f69c8fd2ab367b5d89a76e400.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

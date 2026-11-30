@@ -64,7 +64,7 @@ func _ready() -> void:
 	if enemy:
 		build_sentinel()
 	else:
-		var model = load(HeroCatalog3D.model_path(hero_id)).instantiate()
+		var model = HeroCatalog3D.instantiate_model(hero_id)
 		visual.add_child(model)
 		var players = model.find_children("*", "AnimationPlayer", true, false)
 		if not players.is_empty():

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://frmjh62gkr4f"
-path="res://.godot/imported/Charger_Color_01a229e5-67b1-7afe-a3b8-1919d07085a3.jpg-422c3c2938e0a17af8c4d72d09d24d65.ctex"
+path.bptc="res://.godot/imported/Charger_Color_01a229e5-67b1-7afe-a3b8-1919d07085a3.jpg-422c3c2938e0a17af8c4d72d09d24d65.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "326a39ec208126bc814d32f9176a515e"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://Art3D/Charger/Charger_Color_01a229e5-67b1-7afe-a3b8-1919d07085a3.jpg"
-dest_files=["res://.godot/imported/Charger_Color_01a229e5-67b1-7afe-a3b8-1919d07085a3.jpg-422c3c2938e0a17af8c4d72d09d24d65.ctex"]
+dest_files=["res://.godot/imported/Charger_Color_01a229e5-67b1-7afe-a3b8-1919d07085a3.jpg-422c3c2938e0a17af8c4d72d09d24d65.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

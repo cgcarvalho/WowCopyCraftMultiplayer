@@ -47,10 +47,27 @@ movimento XZ. Os clipes ficam no lugar; o servidor desloca o `CharacterBody3D`.
 O controlador e a `AnimationTree` ficam fora dos GLBs. A colisão vertical,
 nome e altura dos efeitos acompanham a escala, preservando os kits de combate.
 
+## Qualidade de renderização
+
+`Scripts/3D/RenderQuality3D.gd` aplica MSAA 4×, filtragem anisotrópica 16×,
+LOD menos agressivo, reflexos de céu procedural, SSAO discreto e tonemapping
+ACES. A luz principal é quase neutra e há preenchimento frio para melhorar a
+separação das peças. Os parâmetros do viewport são restaurados ao sair do 3D.
+Os materiais da seleção e dos atores usam a mesma filtragem; o servidor sem
+janela não cria esses overrides de renderização.
+
+As texturas continuam em 2K, com mipmaps e compressão VRAM de alta qualidade;
+os mapas normais têm a importação apropriada para esse tipo de textura. As
+malhas e suas identidades visuais permanecem as da prancha aprovada.
+
+Referências: [antialiasing no Godot](https://docs.godotengine.org/en/stable/tutorials/3d/3d_antialiasing.html)
+e [iluminação de ambiente](https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html).
+
 ## Verificação
 
 ```powershell
 godot --path . res://tests/roster_3d_preview.tscn --resolution 1600x900 -- --output=C:/Temp/elenco
+godot --path . res://tests/roster_3d_preview.tscn --resolution 1920x1080 -- --benchmark --output=C:/Temp/desempenho
 godot --path . res://tests/unified_poses_3d.tscn --resolution 1024x720 -- --output=C:/Temp/poses
 godot --path . res://tests/selection_3d_preview.tscn --resolution 1280x720 -- --output=C:/Temp/selecao
 python tests/run_checks.py --godot <caminho-do-Godot> --network
@@ -60,3 +77,6 @@ As capturas exigem janela e usam o renderizador real do Godot. O teste de poses
 aceita `--hero=<id>` para conferir um único modelo. A suíte automática verifica
 os skins ligados aos esqueletos, animação dos ossos, altura infantil, habilidades,
 movimento, seleção e multiplayer ENet, além das regressões do jogo 2D.
+O benchmark registra a resolução efetivamente obtida e os tempos de GPU
+mediano e p95; ele mede a cena de seis heróis, não o tempo total de um frame
+durante uma partida completa.

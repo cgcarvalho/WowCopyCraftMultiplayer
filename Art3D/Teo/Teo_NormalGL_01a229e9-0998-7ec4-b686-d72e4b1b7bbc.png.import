@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnd4nu1mrk7nt"
-path="res://.godot/imported/Teo_NormalGL_01a229e9-0998-7ec4-b686-d72e4b1b7bbc.png-d77bad1d4126f478a8b6bc452aafe155.ctex"
+path.bptc="res://.godot/imported/Teo_NormalGL_01a229e9-0998-7ec4-b686-d72e4b1b7bbc.png-d77bad1d4126f478a8b6bc452aafe155.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ba69e04bb2e03fc5ca5de654752de918"
@@ -14,17 +15,17 @@ generator_parameters={
 [deps]
 
 source_file="res://Art3D/Teo/Teo_NormalGL_01a229e9-0998-7ec4-b686-d72e4b1b7bbc.png"
-dest_files=["res://.godot/imported/Teo_NormalGL_01a229e9-0998-7ec4-b686-d72e4b1b7bbc.png-d77bad1d4126f478a8b6bc452aafe155.ctex"]
+dest_files=["res://.godot/imported/Teo_NormalGL_01a229e9-0998-7ec4-b686-d72e4b1b7bbc.png-d77bad1d4126f478a8b6bc452aafe155.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

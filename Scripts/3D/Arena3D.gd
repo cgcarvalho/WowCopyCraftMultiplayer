@@ -6,6 +6,7 @@ const Interface = preload("res://Scripts/3D/ArenaHUD3D.gd")
 const Encounter = preload("res://Scripts/3D/Encounter3D.gd")
 const SkillFX = preload("res://Scripts/3D/SkillFX3D.gd")
 const ProjectileFX = preload("res://Scripts/3D/ProjectileFX3D.gd")
+const RenderQuality = preload("res://Scripts/3D/RenderQuality3D.gd")
 var selected_hero = "Tiagolas"
 var pending_hero: Dictionary = {}
 var aiming_skill = ""
@@ -35,10 +36,12 @@ var status_message = ""
 var status_time = 0.0
 var training = false
 var previous_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+var previous_graphics: Dictionary = {}
 
 func _ready() -> void:
 	name = "Arena3D"
 	previous_scale_mode = get_window().content_scale_mode
+	previous_graphics = RenderQuality.apply(get_viewport())
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	add_child(Scenery.new())
 	encounter = Encounter.new()
@@ -100,7 +103,7 @@ func apply_hero(sender: int, id: String) -> bool:
 func show_preview() -> void:
 	if is_instance_valid(selection_preview):
 		selection_preview.queue_free()
-	selection_preview = load(HeroCatalog3D.model_path(selected_hero)).instantiate()
+	selection_preview = HeroCatalog3D.instantiate_model(selected_hero)
 	selection_preview.position = Vector3(3.1, 0, 1)
 	selection_preview.rotation.y = PI - 0.35
 	selection_preview.scale = Vector3.ONE * 1.8
@@ -604,6 +607,7 @@ func return_to_2d() -> void:
 	get_tree().change_scene_to_file("res://Main.tscn")
 
 func _exit_tree() -> void:
+	RenderQuality.restore(get_viewport(), previous_graphics)
 	get_window().content_scale_mode = previous_scale_mode
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
 		multiplayer.multiplayer_peer.close()

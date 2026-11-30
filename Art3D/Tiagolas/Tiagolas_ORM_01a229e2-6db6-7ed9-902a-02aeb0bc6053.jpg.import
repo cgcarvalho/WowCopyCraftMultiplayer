@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctoaaa2b5oj51"
-path="res://.godot/imported/Tiagolas_ORM_01a229e2-6db6-7ed9-902a-02aeb0bc6053.jpg-ff5bb5b039b6ba5a76c565a5a174db50.ctex"
+path.bptc="res://.godot/imported/Tiagolas_ORM_01a229e2-6db6-7ed9-902a-02aeb0bc6053.jpg-ff5bb5b039b6ba5a76c565a5a174db50.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "23a75464df8228601df9ad586a77da90"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://Art3D/Tiagolas/Tiagolas_ORM_01a229e2-6db6-7ed9-902a-02aeb0bc6053.jpg"
-dest_files=["res://.godot/imported/Tiagolas_ORM_01a229e2-6db6-7ed9-902a-02aeb0bc6053.jpg-ff5bb5b039b6ba5a76c565a5a174db50.ctex"]
+dest_files=["res://.godot/imported/Tiagolas_ORM_01a229e2-6db6-7ed9-902a-02aeb0bc6053.jpg-ff5bb5b039b6ba5a76c565a5a174db50.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

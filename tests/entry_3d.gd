@@ -21,6 +21,14 @@ func _ready() -> void:
 	get_tree().current_scene = main
 	await frames()
 	var original_scale = get_window().content_scale_mode
+	# Exercise a caller with non-default preferences, not only the arena's preset.
+	get_viewport().msaa_3d = Viewport.MSAA_2X
+	get_viewport().use_taa = true
+	get_viewport().mesh_lod_threshold = 1.75
+	var graphics_properties = ["msaa_3d", "screen_space_aa", "use_taa", "anisotropic_filtering_level", "mesh_lod_threshold"]
+	var original_graphics = {}
+	for property in graphics_properties:
+		original_graphics[property] = get_viewport().get(property)
 	var button = main.menu.get_node("Screen/SafeArea/Scroll/Center/Panel/VBoxContainer/Prototype3D")
 	check(button is Button, "2D menu exposes playable 3D entry")
 	button.pressed.emit()
@@ -36,5 +44,9 @@ func _ready() -> void:
 	arena.hud.menu_box.find_child("Return2D", true, false).pressed.emit()
 	await frames()
 	check(get_tree().current_scene.scene_file_path == "res://Main.tscn" and get_window().content_scale_mode == original_scale, "return restores 2D menu and its window scaling")
+	var restored_graphics = true
+	for property in graphics_properties:
+		restored_graphics = restored_graphics and get_viewport().get(property) == original_graphics[property]
+	check(restored_graphics, "return restores viewport quality settings after leaving 3D")
 	print("3D entry failures: ", failures)
 	get_tree().quit(1 if failures else 0)

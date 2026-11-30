@@ -30,6 +30,21 @@ static func model_path(id: String) -> String:
 static func model_height(id: String) -> float:
 	return MODEL_HEIGHTS.get(id, 1.8)
 
+static func instantiate_model(id: String) -> Node3D:
+	var model = load(model_path(id)).instantiate()
+	# Dedicated servers use the dummy renderer and need no texture sampling overrides.
+	if DisplayServer.get_name() == "headless":
+		return model
+	for mesh in model.find_children("*", "MeshInstance3D", true, false):
+		for surface in mesh.mesh.get_surface_count():
+			var source = mesh.get_active_material(surface) as BaseMaterial3D
+			if source == null:
+				continue
+			var material = source.duplicate() as BaseMaterial3D
+			material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			mesh.set_surface_override_material(surface, material)
+	return model
+
 static func passive(id: String) -> Dictionary:
 	var result = ClassPassives.definition(HEROES[id]["class"])
 	if id == "Charger":

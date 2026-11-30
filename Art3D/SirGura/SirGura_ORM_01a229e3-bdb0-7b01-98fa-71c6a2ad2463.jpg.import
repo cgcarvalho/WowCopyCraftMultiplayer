@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://i2k6ov4pgjnw"
-path="res://.godot/imported/SirGura_ORM_01a229e3-bdb0-7b01-98fa-71c6a2ad2463.jpg-08f65fa6effe4ef610c6768fb6f76a46.ctex"
+path.bptc="res://.godot/imported/SirGura_ORM_01a229e3-bdb0-7b01-98fa-71c6a2ad2463.jpg-08f65fa6effe4ef610c6768fb6f76a46.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "962fdf668fa47563b25e11a7bdb043c4"
@@ -14,12 +15,12 @@ generator_parameters={
 [deps]
 
 source_file="res://Art3D/SirGura/SirGura_ORM_01a229e3-bdb0-7b01-98fa-71c6a2ad2463.jpg"
-dest_files=["res://.godot/imported/SirGura_ORM_01a229e3-bdb0-7b01-98fa-71c6a2ad2463.jpg-08f65fa6effe4ef610c6768fb6f76a46.ctex"]
+dest_files=["res://.godot/imported/SirGura_ORM_01a229e3-bdb0-7b01-98fa-71c6a2ad2463.jpg-08f65fa6effe4ef610c6768fb6f76a46.bptc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
