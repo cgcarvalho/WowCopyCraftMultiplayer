@@ -1,0 +1,55 @@
+{
+  "art_direction": "User-approved stylized fantasy RPG lineup; sculpted hair, matte skin/leather, brushed metal, hand-painted PBR",
+  "approved_lineup": "approved-lineup.png",
+  "references": [
+    {
+      "hero": "Tiagolas",
+      "file": "References/Tiagolas.png"
+    },
+    {
+      "hero": "Aurora",
+      "file": "References/Aurora.png"
+    },
+    {
+      "hero": "SirGura",
+      "file": "References/SirGura.png"
+    },
+    {
+      "hero": "Charger",
+      "file": "References/Charger.png"
+    },
+    {
+      "hero": "Lulu",
+      "file": "References/Lulu.png"
+    },
+    {
+      "hero": "Teo",
+      "file": "References/Teo.png"
+    }
+  ],
+  "integrated": [
+    {
+      "hero": "Aurora",
+      "creation_tool": "tripo_image_to_model",
+      "idempotency_key": "wow-unified-aurora-model-v2-20261129",
+      "task_id": "01a229c0-42ef-7276-9d21-ca9fad9dee5f",
+      "model_id": "01a229c1-86b8-7a72-85d5-fff38a392571",
+      "model_version": "v3.1-20260211",
+      "requested_face_limit": 30000,
+      "actual_triangles": 29378,
+      "texture_quality": "standard (2K)",
+      "pbr": true,
+      "rig": "Local Blender humanoid, 16 bones",
+      "animation_clips": 11,
+      "height_meters": 1.18
+    }
+  ],
+  "pending": [
+    "Tiagolas",
+    "SirGura",
+    "Charger",
+    "Lulu",
+    "Teo"
+  ],
+  "pending_reason": "Awaiting user authorization for reference uploads; no model tasks submitted for these five in this revision."
+}

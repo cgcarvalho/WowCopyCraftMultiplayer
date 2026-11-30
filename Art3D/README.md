@@ -4,7 +4,30 @@ O elenco inclui Tiagolas, Aurora, Sir Gura, Charger, Luluzinha (`Lulu`) e Téo (
 Os GLBs de runtime ficam em uma pasta por personagem. Há uma fonte `.blend`
 editável para cada um em `Source`, com malha, materiais, pesos e ações.
 
-Aurora reaproveita seu rig Tripo concluído (65 ossos); Sir Gura, Charger e Lulu
+Aurora usa a nova arte estilizada aprovada, com proporções infantis, expressão
+séria e 1,18 m de altura incluindo o chapéu. Sua nova malha foi gerada no Tripo
+HD v3.1, com PBR 2K, e recebeu um rig local de 16 ossos no Blender. Cajado e
+escudo acompanham as mãos; o chapéu acompanha a cabeça. Colisão vertical,
+nome e altura dos projéteis respeitam sua escala. Dano, alcance e recursos
+continuam definidos pelo kit de combate.
+
+As referências individuais dos seis heróis e a prancha aprovada ficam em
+`Source/Unified`. Nesta etapa, somente o novo modelo da Aurora está integrado;
+as referências dos outros cinco ainda não foram enviadas ao Tripo. A autorização
+para esse envio permanece pendente. Não há fotos pessoais na pasta de fontes.
+
+Para reconstruir a Aurora atual a partir da malha decodificada versionada:
+
+```powershell
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/blender/build_unified_roster.py -- --source Art3D/Source/Unified --output Art3D --heroes Aurora
+```
+
+`Source/Unified/Aurora-animado.blend` contém a malha, materiais, pesos e onze
+ações editáveis. O script de reconstrução não faz chamadas ao Tripo. As fontes
+anteriores permanecem em `Source`; os comandos antigos abaixo reproduzem a
+primeira versão do protótipo, substituindo os GLBs de destino.
+
+Na primeira versão, Aurora reaproveitava seu rig Tripo (65 ossos); Sir Gura, Charger e Lulu
 usam os modelos originais do usuário com rigs locais de 16 ossos. Téo usa um
 modelo inicial feito localmente, com camisa ocre, avental, óculos, tanques,
 arma de rebites e Baliza, inspirado na arte 2D existente. Os rigs locais e todas
@@ -51,7 +74,8 @@ edite uma cópia do `.blend` e exporte os mesmos nomes de ações, com NLA Track
 skinning e somente os objetos selecionados do personagem. Não inclua o estúdio
 nem os objetos usados para desenhar os controles do rig.
 
-Escala: 1 unidade Godot = 1 metro; altura do modelo 1,8 m. Frente local: -Z;
+Escala: 1 unidade Godot = 1 metro; Tiagolas tem 1,8 m e a Aurora atual, 1,18 m.
+Frente local: -Z;
 altura: +Y; movimento: XZ. Animações ficam no lugar; o servidor desloca o
 CharacterBody3D, inclusive durante a investida. Os raios antigos são convertidos
 por 0,01 (155 unidades → 1,55 m). Não há root motion de deslocamento.
@@ -68,6 +92,7 @@ godot --path . res://tests/preview_3d.tscn --resolution 1280x720 -- --output=C:/
 godot --path . res://tests/poses_3d.tscn --resolution 512x512 -- --output=C:/Temp/tiagolas-poses
 godot --path . res://tests/roster_3d_preview.tscn --resolution 1600x900 -- --output=C:/Temp/elenco
 godot --path . res://tests/selection_3d_preview.tscn --resolution 1280x720 -- --output=C:/Temp/selecao-3d
+godot --path . res://tests/unified_poses_3d.tscn --resolution 1024x720 -- --hero=Aurora --output=C:/Temp/aurora-poses
 ```
 
 As capturas usam o renderizador real do Godot e exigem janela/renderização, sem

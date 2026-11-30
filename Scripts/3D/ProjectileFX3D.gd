@@ -24,7 +24,7 @@ func _process(delta: float) -> void:
 	if target == null or not target.alive() or remaining <= 0 or arena.phase != "active" or not arena.actors.has(source_id) or not arena.actors[source_id].alive():
 		queue_free()
 		return
-	var destination = target.position + Vector3.UP
+	var destination = target.position + Vector3.UP * target.effect_height()
 	position = position.move_toward(destination, delta * 8.5)
 	if position.distance_to(destination) < 0.12:
 		queue_free()

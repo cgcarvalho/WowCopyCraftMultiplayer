@@ -41,6 +41,9 @@ func _ready() -> void:
 			check(not hero.cast("twin_cross", -1).is_empty(), id + " cannot use another class kit")
 	var hero = fresh("Aurora")
 	var boss = arena.actors[-1]
+	var collision = hero.get_child(0) as CollisionShape3D
+	check(is_equal_approx(collision.shape.height, 1.18) and is_equal_approx(hero.nameplate.position.y, 1.53), "Aurora child height aligns collision and nameplate")
+	check(hero.effect_height() < 0.7, "Aurora spell presentation originates at child height")
 	check(hero.cast("shadow_bolt", -1).is_empty() and hero.kit.cast_remaining == 1, "Aurora begins one-second Shadow Bolt cast")
 	hero.move_input = Vector2.RIGHT
 	advance(hero, 0.1)

@@ -1,0 +1,22 @@
+[
+  {
+    "hero": "Aurora",
+    "height": 1.18,
+    "bones": 16,
+    "clips": [
+      "idle",
+      "run",
+      "dual_attack",
+      "cross",
+      "dash",
+      "guard",
+      "spin",
+      "hit",
+      "death",
+      "cast",
+      "shoot"
+    ],
+    "source": "Aurora-decoded.glb",
+    "rig": "Local Blender humanoid; procedural in-place clips"
+  }
+]

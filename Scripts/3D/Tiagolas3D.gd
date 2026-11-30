@@ -53,10 +53,11 @@ func _ready() -> void:
 	collision_mask = 1
 	var shape = CollisionShape3D.new()
 	var capsule = CapsuleShape3D.new()
+	var model_height = 1.8 if enemy else HeroCatalog3D.model_height(hero_id)
 	capsule.radius = 0.3 if not enemy else 0.5
-	capsule.height = 1.8
+	capsule.height = model_height
 	shape.shape = capsule
-	shape.position.y = 0.9
+	shape.position.y = model_height * 0.5
 	add_child(shape)
 	visual = Node3D.new()
 	add_child(visual)
@@ -75,19 +76,19 @@ func _ready() -> void:
 	guard_mesh = MeshInstance3D.new()
 	var sphere = SphereMesh.new()
 	sphere.radius = 0.85
-	sphere.height = 1.9
+	sphere.height = model_height + 0.1
 	guard_mesh.mesh = sphere
 	var material = StandardMaterial3D.new()
 	material.albedo_color = Color(0.35, 0.75, 1.0, 0.14)
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	guard_mesh.material_override = material
-	guard_mesh.position.y = 0.9
+	guard_mesh.position.y = model_height * 0.5
 	add_child(guard_mesh)
 	nameplate = Label3D.new()
 	nameplate.font_size = 32
 	nameplate.pixel_size = 0.007
-	nameplate.position.y = 2.15 if not enemy else 2.6
+	nameplate.position.y = model_height + 0.35 if not enemy else 2.6
 	nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	nameplate.no_depth_test = true
 	add_child(nameplate)
@@ -126,6 +127,9 @@ func setup_animation_tree() -> void:
 	animation_tree.active = true
 	playback = animation_tree.get("parameters/playback")
 	playback.start("idle")
+
+func effect_height() -> float:
+	return 1.0 if enemy else HeroCatalog3D.model_height(hero_id) * 0.56
 
 func build_sentinel() -> void:
 	for part in [Vector4(0, 1.1, 0, 0.7), Vector4(0, 2.0, 0, 0.4), Vector4(-0.65, 1.3, 0, 0.3), Vector4(0.65, 1.3, 0, 0.3)]:

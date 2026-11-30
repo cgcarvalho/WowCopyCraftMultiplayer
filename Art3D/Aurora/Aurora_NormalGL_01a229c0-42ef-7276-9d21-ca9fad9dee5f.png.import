@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dgqehra8seqao"
-path="res://.godot/imported/Aurora_NormalGL_01a22746-8eb8-75d7-878a-b7b236a553bc.png-3a205e8563cd00073a5ab92bd67d5643.ctex"
+uid="uid://5ncuyuxoklxb"
+path="res://.godot/imported/Aurora_NormalGL_01a229c0-42ef-7276-9d21-ca9fad9dee5f.png-af7e98d9346f861163ae97d479772e7d.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "f064c5967c52c6a8afacfa9581d44af6"
+"md5": "9dbd58cbc11e0c00ea30883b47da82d6"
 }
 
 [deps]
 
-source_file="res://Art3D/Aurora/Aurora_NormalGL_01a22746-8eb8-75d7-878a-b7b236a553bc.png"
-dest_files=["res://.godot/imported/Aurora_NormalGL_01a22746-8eb8-75d7-878a-b7b236a553bc.png-3a205e8563cd00073a5ab92bd67d5643.ctex"]
+source_file="res://Art3D/Aurora/Aurora_NormalGL_01a229c0-42ef-7276-9d21-ca9fad9dee5f.png"
+dest_files=["res://.godot/imported/Aurora_NormalGL_01a229c0-42ef-7276-9d21-ca9fad9dee5f.png-af7e98d9346f861163ae97d479772e7d.ctex"]
 
 [params]
 

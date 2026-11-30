@@ -418,7 +418,7 @@ func projectile_event(source: int, target: int, color: Color) -> void:
 	effect.arena = self
 	effect.source_id = source
 	effect.target_id = target
-	effect.position = actors[source].position + Vector3.UP
+	effect.position = actors[source].position + Vector3.UP * actors[source].effect_height()
 	effect.color = color
 	add_child(effect)
 

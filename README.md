@@ -4,6 +4,11 @@ Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
 ## Protótipo 3D — seis heróis
 
+A Aurora já usa a nova arte estilizada aprovada: menor, com expressão séria,
+modelo PBR e onze animações esqueléticas. As seis referências do estilo unificado
+estão em `Art3D/Source/Unified`; a troca dos outros cinco modelos aguarda a
+autorização para enviar suas referências ao Tripo.
+
 Na branch `feat/godot-3d`, execute o projeto e escolha **Jogar protótipo 3D • 6 heróis**
 no menu inicial. Também é possível abrir `Scenes/3D/Arena3D.tscn` e executar com F6.
 Escolha **Jogar solo**, **Criar sala para dois** ou **Entrar na sala**. Para testar
