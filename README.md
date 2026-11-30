@@ -75,6 +75,11 @@ conjuração e DoTs próprios. As barras acima dos personagens mantêm tamanho l
 ao mudar o zoom, acompanham a altura de cada modelo e se afastam para não se
 sobrepor. Você, aliados e inimigos têm identificação própria; a borda dourada marca
 o alvo selecionado e a proteção azul é mostrada separadamente da vida.
+Os **DoTs aparecem acima do HP**, com ícone e tempo restante: Corruption, Curse
+of Death, Poison Arrow e Maldição da Lua. Nos últimos três segundos, a contagem
+mostra décimos e recebe destaque. Efeitos iguais de jogadores diferentes mantêm
+timers separados, identificados por **EU** e **AL** quando necessário. Renovação,
+expiração e purificação são refletidas no alvo e no HUD.
 
 - **WASD:** movimento no plano XZ; **roda do mouse:** zoom da câmera elevada.
 - **Clique esquerdo:** selecionar inimigo ou aliado; **Tab:** selecionar um inimigo vivo.

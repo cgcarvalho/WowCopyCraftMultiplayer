@@ -185,6 +185,16 @@ Todos os controles ignoram o mouse para preservar a seleção e a mira do combat
 As capturas ficam em `Source/UI/HealthBars`; `health_bars_3d` verifica projeção,
 zoom, sobreposição, dano, cura, escudo, snapshots e remoção de atores.
 
+`DotStatus3D` reúne os DoTs ativos de todos os autores para o alvo correspondente,
+além da Maldição da Lua da arena. `DotBadge3D` reaproveita os ícones das habilidades
+e mostra a duração acima do preenchimento de HP. Efeitos de autores diferentes
+usam chaves separadas; a marca EU/AL distingue duplicatas. A contagem vem da
+simulação ou dos snapshots, com décimos nos últimos três segundos, remoção ao
+expirar, morrer ou purificar e renovação sem duplicar ícones. Linhas extras
+acomodam mais efeitos, e a projeção também evita as áreas ocupadas pelo HUD.
+`dot_timers_3d` verifica essas regras de apresentação; `dot_timers_3d_network`
+testa entrada tardia, reaplicação e reconexão em dois processos ENet.
+
 `Scripts/3D/RenderQuality3D.gd` aplica MSAA 4×, filtragem anisotrópica 16×,
 LOD menos agressivo, reflexos de céu procedural, SSAO discreto e tonemapping
 ACES. A luz principal é quase neutra e há preenchimento frio para melhorar a

@@ -14,7 +14,7 @@ func refresh(delta: float = 0) -> void:
 	if not is_instance_valid(camera):return
 	var viewport = get_viewport().get_visible_rect()
 	var safe = viewport.grow(-8)
-	var placed: Array[Rect2] = []
+	var placed: Array[Rect2] = hud_rects()
 	var actors: Array = arena.actors.values()
 	actors.sort_custom(func(a,b):
 		var priority_a = priority(a)
@@ -24,15 +24,16 @@ func refresh(delta: float = 0) -> void:
 		if not is_instance_valid(actor.nameplate):continue
 		var plate = actor.nameplate
 		var card = plate.card
+		var width = 204 if actor.enemy and actor.enemy_kind=="boss" else (142 if actor.enemy else 152)
+		card.size.x=width
+		card.set_actor(actor,plate.display_name)
 		var point: Vector3 = plate.global_position
 		var visible = arena.phase!="menu" and actor.is_visible_in_tree() and plate.is_visible_in_tree() and not actor.dormant and not camera.is_position_behind(point)
 		var anchor = camera.unproject_position(point) if visible else Vector2(-10000,-10000)
 		visible = visible and viewport.has_point(anchor)
 		card.visible = visible
 		if not visible:continue
-		card.set_actor(actor,plate.display_name)
 		card.advance(delta)
-		var width = 204 if actor.enemy and actor.enemy_kind=="boss" else (142 if actor.enemy else 152)
 		card.size = Vector2(width,card.custom_minimum_size.y)
 		var desired = anchor-Vector2(width*.5,card.size.y+7)
 		var position_ = place_card(desired,card.size,safe,placed)
@@ -46,12 +47,26 @@ func priority(actor: Node3D) -> int:
 	if actor.actor_id==arena.local_target:return 1
 	return 2
 
+func hud_rects() -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	if not is_instance_valid(arena.hud) or not arena.hud.visible or not arena.hud.header.visible:return result
+	for control in [arena.hud.player_vitals.get_parent(),arena.hud.boss_vitals,arena.hud.boss_status,arena.hud.spell_status,arena.hud.room_status.get_parent()]:
+		if control.is_visible_in_tree():result.append(control.get_global_rect())
+	return result
+
 func place_card(desired: Vector2, size_: Vector2, bounds: Rect2, placed: Array[Rect2]) -> Vector2:
 	var offsets = [Vector2.ZERO]
+	for rect in placed:
+		if not Rect2(desired,size_).grow(3).intersects(rect):continue
+		offsets.append(Vector2(0,rect.position.y-desired.y-size_.y-6))
+		offsets.append(Vector2(0,rect.end.y-desired.y+6))
+		offsets.append(Vector2(rect.position.x-desired.x-size_.x-6,0))
+		offsets.append(Vector2(rect.end.x-desired.x+6,0))
 	for row in range(1,7):
 		offsets.append(Vector2(0,-row*(size_.y+5)))
 		offsets.append(Vector2(-size_.x-6,-(row-1)*(size_.y+5)))
 		offsets.append(Vector2(size_.x+6,-(row-1)*(size_.y+5)))
+	offsets.sort_custom(func(a,b):return a.length_squared()<b.length_squared())
 	var best = bounds.position
 	var least_overlap = INF
 	for offset in offsets:

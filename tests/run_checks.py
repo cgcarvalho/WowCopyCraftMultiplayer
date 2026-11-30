@@ -11,6 +11,7 @@ import time
 
 PROJECT = Path(__file__).resolve().parents[1]
 OFFLINE = [
+    ('dot_timers_3d', 'DoT timers 3D failures: 0'),
     ('health_bars_3d', 'Health bars 3D failures: 0'),
     ('arenas_3d', 'Arenas 3D failures: 0'),
     ('locomotion_3d', 'Locomotion 3D failures: 0'),
@@ -40,6 +41,7 @@ OFFLINE = [
     ('dual_warrior', 'Dual warrior failures: 0'),
 ]
 NETWORK = [
+    ('dot_timers_3d_network', 'DOT_TIMERS3D_NETWORK'),
     ('arenas_3d_network', 'ARENAS3D_NETWORK'),
     ('roster_3d_network', 'ROSTER3D_NETWORK'),
     ('arena_3d_network', 'ARENA3D_NETWORK'),

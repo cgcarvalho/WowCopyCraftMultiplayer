@@ -337,12 +337,7 @@ func _process(delta: float) -> void:
 	spell_status.text = ""
 	if not arena.encounter.kind.is_empty():
 		spell_status.text = arena.encounter.NAMES[arena.encounter.kind] + "  %.1f s" % arena.encounter.remaining
-	elif player.kit:
-		var statuses: Array[String] = []
-		for dot in player.kit.dots:
-			if dot.target == arena.local_target:
-				statuses.append(HeroCatalog3D.ability(dot.id).name + " %.0f s" % ceilf(dot.time))
-		spell_status.text = " • ".join(statuses)
+	spell_status.visible = not spell_status.text.is_empty()
 	for index in 4:
 		var id = player.skill_ids()[index]
 		var skill: Dictionary = HeroCatalog3D.ability(id)
