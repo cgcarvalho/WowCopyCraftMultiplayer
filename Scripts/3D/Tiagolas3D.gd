@@ -40,6 +40,8 @@ var pose_duration = 0.0
 var pose_serial = 0
 var presentation_serial = -1
 var movement_blend = 0.0
+var gait_direction = Vector2(0, 1)
+var was_moving = false
 var action_target = 0
 var action_point = Vector3(INF, INF, INF)
 var skeleton: Skeleton3D
@@ -133,7 +135,7 @@ func setup_animation_tree() -> void:
 			if from == to:
 				continue
 			var transition = AnimationNodeStateMachineTransition.new()
-			transition.xfade_time = 0.07
+			transition.xfade_time = 0.10 if to in ["idle", "run"] else 0.06
 			machine.add_transition(from, to, transition)
 	animation_tree = AnimationTree.new()
 	animation_player.get_parent().add_child(animation_tree)
@@ -141,20 +143,28 @@ func setup_animation_tree() -> void:
 	animation_tree.root_node = animation_tree.get_path_to(animation_player.get_node(animation_player.root_node))
 	var root = AnimationNodeBlendTree.new()
 	root.add_node("Action", machine)
-	var running = AnimationNodeAnimation.new()
-	running.animation = "run"
+	var running = AnimationNodeBlendSpace2D.new()
+	running.sync = true
+	for item in [["run", Vector2(0, 1)], ["backpedal", Vector2(0, -1)], ["strafe_left", Vector2(-1, 0)], ["strafe_right", Vector2(1, 0)]]:
+		var direction_clip = AnimationNodeAnimation.new()
+		direction_clip.animation = item[0]
+		running.add_blend_point(direction_clip, item[1], -1, item[0])
 	root.add_node("Running", running)
+	root.add_node("GaitRate", AnimationNodeTimeScale.new())
+	root.add_node("GaitSeek", AnimationNodeTimeSeek.new())
+	root.connect_node("GaitRate", 0, "Running")
+	root.connect_node("GaitSeek", 0, "GaitRate")
 	var movement = AnimationNodeBlend2.new()
 	movement.filter_enabled = true
 	var run = animation_player.get_animation("run")
 	for track in run.get_track_count():
 		var path = run.track_get_path(track)
-		for bone in ["LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot"]:
+		for bone in ["Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot"]:
 			if String(path).ends_with(":" + bone):
 				movement.set_filter_path(path, true)
 	root.add_node("Movement", movement)
 	root.connect_node("Movement", 0, "Action")
-	root.connect_node("Movement", 1, "Running")
+	root.connect_node("Movement", 1, "GaitSeek")
 	root.connect_node("output", 0, "Movement")
 	animation_tree.tree_root = root
 	animation_tree.active = true
@@ -162,7 +172,7 @@ func setup_animation_tree() -> void:
 	playback.start("idle")
 
 func looping_pose(value: String) -> bool:
-	return value in ["idle", "run", "dash", "spin", "steel_step", "charge", "blade_dance", "bladestorm"]
+	return value in ["idle", "run", "backpedal", "strafe_left", "strafe_right", "dash", "spin", "steel_step", "charge", "blade_dance", "bladestorm"]
 
 func weapon_position(left: bool = false) -> Vector3:
 	if skeleton:
@@ -192,7 +202,13 @@ func start_pose_presentation() -> void:
 	var length = animation_player.get_animation(pose).length
 	var rate = 1.0 if looping_pose(pose) or pose == "death" else length / maxf(0.01, pose_duration)
 	animation_tree.set("parameters/Action/" + pose + "/Rate/scale", rate)
-	playback.start(pose, true)
+	var elapsed = maxf(0, pose_duration - pose_time)
+	if elapsed > 0.05 or presentation_serial < 0 or playback.get_current_node() == pose or pose == "death":
+		playback.start(pose, true)
+	else:
+		playback.travel(pose, true)
+	animation_tree.advance(0)
+	# Prime the target blend tree after a state-machine crossfade starts.
 	animation_tree.advance(0)
 	if pose_duration > pose_time:
 		animation_tree.advance(pose_duration - pose_time)
@@ -239,6 +255,13 @@ func reset_combat() -> void:
 	dance_tick = 0
 	attack_time = 0
 	move_input = Vector2.ZERO
+	velocity = Vector3.ZERO
+	was_moving = false
+	movement_blend = 0
+	gait_direction = Vector2(0, 1)
+	if animation_tree:
+		animation_tree.set("parameters/Movement/blend_amount", 0.0)
+		animation_tree.set("parameters/GaitSeek/seek_request", 0.0)
 	auto_attack = false
 	pose = "idle"
 	pose_time = 0
@@ -461,7 +484,7 @@ func snapshot() -> Dictionary:
 		"hp": hp, "max_hp": max_hp, "fury": fury, "cadence": cadence, "cadence_time": cadence_time,
 		"shield": shield, "guard_time": guard_time, "cd": cooldowns.duplicate(), "pose": pose,
 		"pose_time": pose_time, "pose_duration": pose_duration, "pose_serial": pose_serial, "dance": dance_time, "damage": total_damage, "absorbed": total_absorbed,
-		"moving": velocity.length() > 0.1, "target": target_id}
+		"moving": velocity.length() > 0.1, "v": velocity, "target": target_id}
 
 func apply_snapshot(data: Dictionary, immediate: bool = false) -> void:
 	aux_shield = data.get("aux", 0)
@@ -489,7 +512,7 @@ func apply_snapshot(data: Dictionary, immediate: bool = false) -> void:
 	dance_time = data.dance
 	total_damage = data.damage
 	total_absorbed = data.absorbed
-	velocity = Vector3.FORWARD if data.moving else Vector3.ZERO
+	velocity = data.get("v", Vector3.FORWARD * (1.35 if enemy else SPEED) if data.moving else Vector3.ZERO)
 	target_id = data.target
 
 func update_presentation(delta: float) -> void:
@@ -503,6 +526,24 @@ func update_presentation(delta: float) -> void:
 	nameplate.modulate = Color("efb1a1") if enemy else Color("dddfd8")
 	if playback:
 		var desired = "death" if not alive() else (pose if pose_time > 0 else ("run" if velocity.length() > 0.1 else "idle"))
+		var moving = velocity.length() > 0.1 and alive()
+		var speed_ratio = velocity.length() / (1.35 if enemy else SPEED)
+		if moving:
+			var local_motion = visual.global_basis.inverse() * velocity
+			var direction = Vector2(local_motion.x, -local_motion.z).normalized()
+			gait_direction = gait_direction.lerp(direction, minf(1, delta * 16))
+			if not was_moving:
+				animation_tree.set("parameters/GaitSeek/seek_request", 0.0)
+				gait_direction = direction
+		var direction_length = maxf(0.001, gait_direction.length())
+		var normalized_direction = gait_direction / direction_length
+		var diagonal = maxf(1, absf(normalized_direction.x) + absf(normalized_direction.y))
+		animation_tree.set("parameters/Running/blend_position", normalized_direction / diagonal)
+		animation_tree.set("parameters/GaitRate/scale", maxf(0.1, speed_ratio * diagonal))
+		animation_tree.set("parameters/Action/run/Rate/scale", maxf(0.1, speed_ratio * diagonal))
+		if desired in ["dash", "steel_step", "charge"]:
+			animation_tree.set("parameters/Action/" + desired + "/Rate/scale", maxf(1, speed_ratio))
+		was_moving = moving
 		var moving_action = velocity.length() > 0.1 and alive() and desired not in ["death", "spin", "blade_dance", "bladestorm", "dash", "charge", "steel_step"]
 		movement_blend = move_toward(movement_blend, 1.0 if moving_action else 0.0, delta * 12)
 		if not alive():

@@ -56,6 +56,7 @@ func client_flow() -> void:
 	var start = arena.actors[own_id].position
 	Input.action_press("move_right")
 	await get_tree().create_timer(0.35).timeout
+	check(arena.actors[own_id].velocity.x > 2.5 and absf(arena.actors[own_id].velocity.z) < 0.1, "client receives the real movement vector for directional footwork")
 	Input.action_release("move_right")
 	await get_tree().create_timer(0.25).timeout
 	var moved = arena.actors[own_id].position.x - start.x

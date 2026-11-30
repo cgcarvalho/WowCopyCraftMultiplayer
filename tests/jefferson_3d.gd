@@ -46,9 +46,12 @@ func _ready() -> void:
 	replica.apply_snapshot(boss.snapshot(), true)
 	replica.update_presentation(0)
 	var arm = boss.skeleton.find_bone("RightArm")
-	boss.animation_tree.advance(1)
+	# Advance through the normal crossfade before comparing a late join's seek.
+	for frame in 100:
+		boss.animation_tree.advance(0.01)
 	check(replica.pose == "prepare_rupture" and replica.pose_duration == 2 and replica.pose_time == 1, "late-join snapshot retains the boss cast duration and elapsed time")
 	var reference = boss.skeleton.get_bone_pose_rotation(arm)
+	check(is_equal_approx(boss.playback.get_current_play_position(), 1.0), "cast crossfade preserves the authoritative animation clock")
 	check(reference.is_equal_approx(replica.skeleton.get_bone_pose_rotation(arm)), "late arrival seeks to the existing boss bone pose")
 	arena.remove_actor(-99)
 	encounter.server_tick(1)

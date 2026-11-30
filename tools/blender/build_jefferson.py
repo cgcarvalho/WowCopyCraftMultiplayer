@@ -14,6 +14,7 @@ from mathutils import Vector, Quaternion
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_unified_roster as shared
 from combat_animations import curve
+from locomotion import CYCLES, DIRECTIONS, gait, planted
 
 HEIGHT = 2.65
 PROFILE = dict(height=HEIGHT, hip=.37, shoulder=.645, neck=.705,
@@ -24,6 +25,7 @@ CLIPS = {'idle':2.4, 'run':1.2, 'attack':.62,
          'prepare_lance':1.6, 'lance':.65,
          'prepare_channel':4.0, 'channel':.9,
          'interrupted':.65, 'hit':.3, 'death':1.3}
+CLIPS.update({key:CYCLES['Jefferson'] for key in DIRECTIONS})
 
 
 def colors_for_faces(mesh):
@@ -128,16 +130,14 @@ def animate(rig):
             if clip=='idle':
                 rotate('Spine2',(1,0,0),wave*.7);rotate('Head',(0,0,1),wave*.8)
                 rotate('CapeL',(1,0,0),wave*2);rotate('CapeR',(1,0,0),-wave*2);bob=wave*.002
-            elif clip=='run':
+            elif clip in DIRECTIONS:
                 for side,sign in [('Left',1),('Right',-1)]:
-                    rotate(side+'UpLeg',(1,0,0),wave*sign*13)
-                    rotate(side+'Leg',(1,0,0),max(0,-wave*sign)*18)
                     rotate(side+'Arm',(1,0,0),-wave*sign*3)
                 rotate('CapeL',(1,0,0),wave*5);rotate('CapeR',(1,0,0),-wave*5)
-                rotate('Spine2',(1,0,0),3);bob=.004*(1-math.cos(t*math.tau*2))
+                rotate('Spine2',(1,0,0),3)
             elif clip=='attack':
-                x('RightArm',[(0,-12),(.09,-30),(.22,12),(.4,5),(.62,0)])
-                z('Spine2',[(0,-4),(.09,-8),(.22,9),(.62,0)])
+                x('RightArm',[(0,0),(.07,-22),(.16,12),(.32,5),(.62,0)])
+                z('Spine2',[(0,0),(.07,-6),(.16,9),(.62,0)])
                 x('LeftArm',[(0,0),(.22,-6),(.62,0)])
             elif clip.startswith('prepare_'):
                 kind=clip.removeprefix('prepare_')
@@ -167,6 +167,11 @@ def animate(rig):
                 rotate('Hips',(1,0,0),-72*f);rotate('Spine2',(1,0,0),-8*f)
                 rotate('LeftLeg',(1,0,0),25*f);rotate('RightLeg',(1,0,0),18*f)
                 bob=-.21*f
+            if clip in DIRECTIONS:
+                bob=gait(rig,'Jefferson',HEIGHT,t,clip)
+            elif clip!='death':
+                bob=min(0,bob)-.006*math.sin(t*math.pi)**2
+                planted(rig,HEIGHT,bob)
             hips=rig.pose.bones['Hips']
             hips.location=hips.bone.matrix_local.to_quaternion().inverted() @ Vector((0,0,bob*HEIGHT))
             for bone in rig.pose.bones:

@@ -41,7 +41,7 @@
       "pbr": true,
       "metallic_factor": 0.5,
       "rig": "Local Blender humanoid, 16 body bones and 2 equipment sockets",
-      "animation_clips": 16,
+      "animation_clips": 19,
       "height_meters": 1.8,
       "animation_names": [
         "idle",
@@ -56,6 +56,9 @@
         "hit",
         "death",
         "attack",
+        "backpedal",
+        "strafe_left",
+        "strafe_right",
         "twin_cross",
         "steel_step",
         "blade_guard",
@@ -75,7 +78,7 @@
       "pbr": true,
       "metallic_factor": 0.5,
       "rig": "Local Blender humanoid, 16 body bones and 2 equipment sockets",
-      "animation_clips": 18,
+      "animation_clips": 21,
       "height_meters": 1.18,
       "animation_names": [
         "idle",
@@ -90,6 +93,9 @@
         "hit",
         "death",
         "attack",
+        "backpedal",
+        "strafe_left",
+        "strafe_right",
         "shadow_bolt",
         "corruption",
         "curse_of_death",
@@ -111,7 +117,7 @@
       "pbr": true,
       "metallic_factor": 0.5,
       "rig": "Local Blender humanoid, 16 body bones and 2 equipment sockets",
-      "animation_clips": 16,
+      "animation_clips": 19,
       "height_meters": 1.8,
       "animation_names": [
         "idle",
@@ -126,6 +132,9 @@
         "hit",
         "death",
         "attack",
+        "backpedal",
+        "strafe_left",
+        "strafe_right",
         "charge",
         "cleave",
         "second_wind",
@@ -145,7 +154,7 @@
       "pbr": true,
       "metallic_factor": 0.5,
       "rig": "Local Blender humanoid, 16 body bones and 2 equipment sockets",
-      "animation_clips": 18,
+      "animation_clips": 21,
       "height_meters": 1.85,
       "animation_names": [
         "idle",
@@ -160,6 +169,9 @@
         "hit",
         "death",
         "attack",
+        "backpedal",
+        "strafe_left",
+        "strafe_right",
         "holy_light",
         "judgement",
         "consecration",
@@ -181,7 +193,7 @@
       "pbr": true,
       "metallic_factor": 0.5,
       "rig": "Local Blender humanoid, 16 body bones and 2 equipment sockets",
-      "animation_clips": 18,
+      "animation_clips": 21,
       "height_meters": 1.75,
       "animation_names": [
         "idle",
@@ -196,6 +208,9 @@
         "hit",
         "death",
         "attack",
+        "backpedal",
+        "strafe_left",
+        "strafe_right",
         "aimed_shot",
         "poison_arrow",
         "multishot",
@@ -217,7 +232,7 @@
       "pbr": true,
       "metallic_factor": 0.5,
       "rig": "Local Blender humanoid, 16 body bones and 2 equipment sockets",
-      "animation_clips": 19,
+      "animation_clips": 22,
       "height_meters": 1.78,
       "animation_names": [
         "idle",
@@ -232,6 +247,9 @@
         "hit",
         "death",
         "attack",
+        "backpedal",
+        "strafe_left",
+        "strafe_right",
         "rivet_shot",
         "field_beacon",
         "valve_burst",
@@ -243,5 +261,17 @@
     }
   ],
   "pending": [],
-  "animation_pipeline": "tools/blender/combat_animations.py; class-specific clips and runtime leg blending"
+  "animation_pipeline": "tools/blender/combat_animations.py; class-specific clips and runtime leg blending",
+  "locomotion_pipeline": {
+    "authoring": "tools/blender/locomotion.py",
+    "method": "two-bone leg IK; planted support, swing clearance and pelvis compensation",
+    "clips": [
+      "run",
+      "backpedal",
+      "strafe_left",
+      "strafe_right"
+    ],
+    "speed_meters_per_second": 3.0,
+    "runtime": "Directional BlendSpace2D, velocity-based TimeScale, pelvis and leg filter, real replicated velocity"
+  }
 }

@@ -28,9 +28,14 @@
   "editable_source": "Jefferson-animado.blend",
   "build_script": "tools/blender/build_jefferson.py",
   "rig": "Local Blender: 16 humanoid bones, 2 equipment sockets and 2 cape controls",
-  "animation_count": 12,
+  "animation_count": 15,
   "animation_authoring": "Local Blender 5.3, sampled skeletal keyframes at 30 Hz, in place",
   "height_meters": 2.65,
   "game_model": "Art3D/Jefferson/Jefferson.glb",
-  "integration": "Existing 3D encounter: melee, Rupture, Lance and Cataclysm; server owns damage and movement"
+  "integration": "Existing 3D encounter: melee, Rupture, Lance and Cataclysm; server owns damage and movement",
+  "locomotion_pipeline": {
+    "authoring": "tools/blender/locomotion.py",
+    "method": "two-bone leg IK; four directional gaits and grounded attacks",
+    "speed_meters_per_second": 1.35
+  }
 }

@@ -2,6 +2,7 @@
 import math
 import bpy
 from mathutils import Quaternion, Vector
+from locomotion import CYCLES, DIRECTIONS, gait, planted
 
 SKILLS = {
     'Tiagolas':['twin_cross','steel_step','blade_guard','blade_dance'],
@@ -26,8 +27,12 @@ def curve(seconds, keys):
 
 def author(rig,hero,height):
     clips=dict(BASE)
+    clips.update({key:CYCLES[hero] for key in DIRECTIONS})
+    clips['dash']=CYCLES[hero]
     clips.update({key:(.8 if key in ['blade_dance','bladestorm','steel_step','charge'] else .72) for key in SKILLS[hero]})
     clips.update({'prepare_'+key:1.0 for key in PREPARES.get(hero,[])})
+    for key in ['steel_step','charge']:
+        if key in clips:clips[key]=CYCLES[hero]
     rig.animation_data_create()
     def rotate(key,axis,value):
         b=rig.pose.bones.get(key)
@@ -51,16 +56,13 @@ def author(rig,hero,height):
             def z(key,keys):p(key,(0,0,1),keys)
             if clip=='idle':
                 rotate('Spine2',(1,0,0),wave*.8);rotate('Head',(0,0,1),wave*.6);bob=wave*.0015
-            elif clip=='run' or motion in ['steel_step','charge']:
+            elif clip in DIRECTIONS or motion in ['steel_step','charge']:
                 for side,sign in [('Left',1),('Right',-1)]:
                     stride=wave*sign
-                    rotate(side+'UpLeg',(1,0,0),stride*(18 if hero=='Aurora' else 27))
-                    rotate(side+'Leg',(1,0,0),max(0,-stride)*34)
-                    rotate(side+'Foot',(1,0,0),-max(0,stride)*8)
-                    rotate(side+'Arm',(1,0,0),-stride*7)
-                rotate('Spine2',(1,0,0),16 if motion in ['steel_step','charge'] else 3)
-                if motion in ['steel_step','charge']:rotate('LeftArm',(1,0,0),-22)
-                bob=.006*(1-math.cos(t*math.tau*2))
+                    swing={'Tiagolas':8,'Aurora':3,'SirGura':5,'Charger':4,'Lulu':3,'Teo':3}[hero]
+                    rotate(side+'Arm',(1,0,0),-stride*swing)
+                rotate('Spine2',(1,0,0),9 if motion in ['steel_step','charge'] else (1 if clip=='backpedal' else 4))
+                rotate('Spine2',(0,0,1),wave*(1.5 if hero in ['Aurora','Lulu','Teo'] else 2.5))
             elif clip=='hit':
                 rotate('Spine2',(1,0,0),-math.sin(t*math.pi)*12)
                 rotate('Head',(1,0,0),math.sin(t*math.pi)*5)
@@ -110,23 +112,29 @@ def author(rig,hero,height):
                     z('Spine2',[(0,-4),(.12,13),(.25,2),(.30,-13),(.6,0)])
                     z('RightForeArm',[(0,0),(.12,-16),(.45,0)])
                     z('LeftForeArm',[(0,0),(.30,16),(.65,0)])
+                    x('Spine',[(0,0),(.065,-3),(.12,6),(.23,1),(.30,5),(.6,0)])
+                    x('RightHand',[(0,0),(.12,-7),(.25,4),(.52,0)])
+                    x('LeftHand',[(0,0),(.30,-7),(.43,4),(.65,0)])
                 elif hero in ['SirGura','Charger']:
-                    x('RightArm',[(0,8),(.06,20),(.14,-66),(.24,-45),(.62,0)])
-                    x('RightForeArm',[(0,0),(.14,-12 if hero=='Charger' else 0),(.6,0)])
-                    x('LeftArm',[(0,-8),(.16,-18),(.62,0)])
-                    z('Spine2',[(0,-8),(.14,16),(.30,9),(.65,0)])
-                    rotate('RightLeg',(1,0,0),math.sin(t*math.pi)*8)
+                    x('RightArm',[(0,0),(.07,22),(.14,-55),(.24,-40),(.42,-10),(.66,0)])
+                    x('RightForeArm',[(0,0),(.07,-24),(.14,-6),(.26,6),(.6,0)])
+                    x('LeftArm',[(0,0),(.10,-16),(.26,-12),(.62,0)])
+                    x('LeftForeArm',[(0,0),(.12,-10),(.62,0)])
+                    z('Spine2',[(0,0),(.075,-8),(.16,12),(.32,6),(.65,0)])
+                    x('Spine',[(0,0),(.14,5),(.38,2),(.65,0)])
                 elif hero=='Lulu':
-                    for side in ['Left','Right']:x(side+'Arm',[(0,-55),(.055,-47),(.16,-55),(.40,-40),(.72,0)])
-                    z('Spine2',[(0,-8),(.10,1),(.4,0)])
+                    x('LeftArm',[(0,0),(.065,-55),(.22,-54),(.40,-38),(.72,0)])
+                    x('RightArm',[(0,0),(.065,-55),(.105,-45),(.24,-50),(.72,0)])
+                    z('RightForeArm',[(0,0),(.065,-13),(.105,5),(.32,0)])
+                    z('Spine2',[(0,0),(.065,-6),(.15,2),(.5,0)])
                 elif hero=='Teo':
-                    x('RightArm',[(0,-56),(.055,-48),(.16,-54),(.4,-38),(.72,0)])
-                    x('RightForeArm',[(0,-12),(.055,1),(.16,-10),(.55,0)])
-                    x('Spine2',[(0,1),(.06,-4),(.2,0)])
+                    x('RightArm',[(0,0),(.065,-56),(.105,-46),(.2,-52),(.4,-34),(.72,0)])
+                    x('RightForeArm',[(0,0),(.065,-12),(.105,2),(.22,-10),(.55,0)])
+                    x('Spine2',[(0,0),(.065,1),(.11,-4),(.3,0)])
                 else:
-                    x('RightArm',[(0,-44),(.08,-62),(.25,-36),(.65,0)])
-                    x('LeftArm',[(0,-10),(.15,-18),(.65,0)])
-                    z('Spine2',[(0,-4),(.12,6),(.6,0)])
+                    x('RightArm',[(0,0),(.065,-44),(.12,-57),(.28,-32),(.65,0)])
+                    x('LeftArm',[(0,0),(.1,-12),(.25,-17),(.65,0)])
+                    z('Spine2',[(0,0),(.065,-4),(.15,6),(.6,0)])
             elif motion in ['twin_cross','cleave']:
                 x('RightArm',[(0,-46),(.08,-65),(.25,-36),(.7,0)])
                 z('RightForeArm',[(0,-20),(.12,-30),(.7,0)])
@@ -183,6 +191,13 @@ def author(rig,hero,height):
                     x('LeftArm',[(0,-30),(.14,-46),(.4,-34),(.72,0)])
                     x('RightArm',[(0,-22),(.12,-40),(.72,0)])
                     rotate('Spine2',(0,0,1),math.sin(t*math.tau*3)*3*(1-t))
+            moving=clip in DIRECTIONS or motion in ['steel_step','charge']
+            if moving:
+                bob=gait(rig,hero,height,t,clip if clip in DIRECTIONS else 'run')
+            elif clip not in ['death'] and motion not in ['blade_dance','bladestorm']:
+                # A little knee flexion gives planted poses room to shift weight.
+                bob=min(0,bob)-.009*math.sin(t*math.pi)**2
+                planted(rig,height,bob)
             hips=rig.pose.bones['Hips']
             hips.location=hips.bone.matrix_local.to_quaternion().inverted() @ Vector((0,0,bob*height))
             for b in rig.pose.bones:

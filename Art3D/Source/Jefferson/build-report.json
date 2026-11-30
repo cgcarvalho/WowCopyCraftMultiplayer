@@ -13,7 +13,10 @@
     "channel",
     "interrupted",
     "hit",
-    "death"
+    "death",
+    "backpedal",
+    "strafe_left",
+    "strafe_right"
   ],
   "triangles": 33638,
   "source": "Jefferson-decoded.glb"

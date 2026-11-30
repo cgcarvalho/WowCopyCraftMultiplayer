@@ -18,9 +18,9 @@ encoberto, armadura escura, manto violeta e cajado. O modelo Tripo HD v3.1 tem
 O cajado é separado da roupa antes da aplicação de pesos. O rig possui 20 ossos:
 16 corporais, dois sockets de magia e dois controles do manto.
 
-Seus 12 clipes são `idle`, `run`, `attack`, `prepare_rupture`, `rupture`,
+Seus 15 clipes são `idle`, `run`, `attack`, `prepare_rupture`, `rupture`,
 `prepare_lance`, `lance`, `prepare_channel`, `channel`, `interrupted`, `hit` e
-`death`. Preparações acompanham os tempos de 2,0 / 1,6 / 4,0 s do servidor;
+`death`, `backpedal`, `strafe_left` e `strafe_right`. Preparações acompanham os tempos de 2,0 / 1,6 / 4,0 s do servidor;
 cancelar Cataclismo troca imediatamente para a reação de interrupção.
 Os avisos respeitam a área real de Ruptura e Lança. A runa pequena do
 Cataclismo indica a conjuração; a habilidade causa dano global, como informa o HUD.
@@ -38,7 +38,7 @@ godot --path . res://tests/jefferson_3d_showcase.tscn --resolution 1280x720 --wr
 ```
 
 Os rigs têm 16 ossos corporais e dois sockets de equipamento (`WeaponR` e
-`WeaponL`). Cada herói tem de 16 a 19 clipes: locomoção, reação, morte, um ataque
+`WeaponL`). Cada herói tem de 19 a 22 clipes: locomoção, reação, morte, um ataque
 básico próprio, suas quatro habilidades e preparações para as conjurações.
 Os aliases antigos (`cast`, `shoot`, `cross` etc.) continuam disponíveis para
 as ferramentas de poses. O Blender produz os pesos e keyframes localmente.
@@ -56,7 +56,21 @@ as ferramentas de poses. O Blender produz os pesos e keyframes localmente.
 - Téo aponta e recua a arma, instala a Baliza e opera pressão e Sobrecarga,
   com preparações próprias de 350, 450 e 550 ms conforme o kit existente.
 
-A AnimationTree combina as pernas em corrida com o ataque do tronco. O estado
+A locomoção é gerada por IK de duas articulações no Blender. A fase de apoio
+compensa o deslocamento real do corpo; a fase de balanço levanta o pé e prepara
+a próxima passada. Os ciclos usam a altura de cada rig, com cadência própria da
+Aurora e caminhada de 1,35 m/s do Jefferson. Corrida, recuo e deslocamentos
+laterais usam as mesmas fases para permitir mistura entre direções.
+
+A AnimationTree combina pernas e pelve direcionais com o ataque do tronco.
+Um BlendSpace2D usa a velocidade real no espaço local do personagem, replicada
+nos snapshots. TimeScale acompanha a velocidade, incluindo as investidas;
+na diagonal, a cadência compensa o encurtamento da passada na mistura dos clipes.
+TimeSeek reinicia a primeira passada ao sair do repouso. Transições de 60 ms
+para ações e 100 ms para locomoção suavizam a mudança de postura. A preparação
+visual dos básicos de Aurora, Luluzinha e Téo dura 65 ms; o projétil nasce na
+arma já levantada e mantém o prazo de chegada do dano calculado no servidor.
+O estado
 replicado inclui duração, tempo restante e um contador que reinicia ataques
 consecutivos e permite retomar uma conjuração em andamento ao entrar na sala.
 Efeitos recebem alvo, ponto de chão e identificador da rodada; projéteis visuais
@@ -88,7 +102,8 @@ O comando lê as malhas decodificadas versionadas e reconstrói os seis projetos
 Blender e GLBs. Para um único personagem, acrescente `--heroes Aurora`, por
 exemplo. A reconstrução é local e não usa créditos do Tripo. `build-report.json`
 registra as alturas, ossos e clipes exportados. As fontes usam `.gdignore`.
-As curvas de combate ficam em `tools/blender/combat_animations.py`.
+As curvas de combate ficam em `tools/blender/combat_animations.py`; os apoios,
+o balanço dos pés e a solução de IK ficam em `tools/blender/locomotion.py`.
 
 Escala: uma unidade Godot equivale a um metro; frente local -Z, altura +Y,
 movimento XZ. Os clipes ficam no lugar; o servidor desloca o `CharacterBody3D`.
@@ -119,6 +134,7 @@ godot --path . res://tests/roster_3d_preview.tscn --resolution 1920x1080 -- --be
 godot --path . res://tests/unified_poses_3d.tscn --resolution 1024x720 -- --output=C:/Temp/poses
 godot --path . res://tests/selection_3d_preview.tscn --resolution 1280x720 -- --output=C:/Temp/selecao
 godot --path . res://tests/combat_3d_showcase.tscn --resolution 1280x720 --write-movie C:/Temp/combate.avi --fixed-fps 30 -- --output=C:/Temp/combate-frames
+godot --path . res://tests/movement_3d_showcase.tscn --resolution 1280x720 --write-movie C:/Temp/movimentos.avi --fixed-fps 30 -- --output=C:/Temp/movimentos-frames
 python tests/run_checks.py --godot <caminho-do-Godot> --network
 ```
 
@@ -132,3 +148,7 @@ durante uma partida completa.
 `combat_animations_3d` verifica clipes, sockets, reinício de ataques, retomada
 de conjuração, caminhada durante ataques, tempos de contato, destinatário da
 cura, posição dos efeitos e rejeição de eventos de rodadas antigas.
+`locomotion_3d` verifica os sete rigs: apoio no mundo nas quatro direções,
+altura dos pés durante ataques, recuo e passos laterais, cadência da investida,
+limpeza de velocidade na rodada e preparação visual dos projéteis. O teste
+ENet verifica a velocidade recebida pelo cliente e as transições do boss.

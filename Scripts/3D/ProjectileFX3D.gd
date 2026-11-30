@@ -6,6 +6,8 @@ var source_id = 0
 var color = Color.WHITE
 var kind = "shadow_bolt"
 var duration = 0.3
+var windup = 0.0
+var released = false
 var token = 0
 var age = 0.0
 var origin = Vector3.ZERO
@@ -18,6 +20,7 @@ func _ready() -> void:
 	origin = global_position
 	body = Node3D.new()
 	add_child(body)
+	body.visible = windup <= 0
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -89,7 +92,15 @@ func _process(delta: float) -> void:
 		queue_free()
 		return
 	age += delta
-	var progress = minf(1, age / maxf(0.04, duration))
+	if age < windup:
+		return
+	if not released:
+		if windup > 0:
+			origin = arena.actors[source_id].weapon_position()
+			global_position = origin
+		body.visible = true
+		released = true
+	var progress = minf(1, (age - windup) / maxf(0.01, duration - windup))
 	var destination = target.global_position + Vector3.UP * target.effect_height()
 	var previous = global_position
 	global_position = origin.lerp(destination, progress)

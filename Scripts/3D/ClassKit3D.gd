@@ -286,7 +286,7 @@ func launch(id: String, target, power: int) -> void:
 	var tint = Color("73ef9d") if style == "poison_arrow" else Color(data().color)
 	if style in ["arrow", "aimed_shot", "multishot"]:
 		tint = Color("ffe8bd")
-	actor.arena.projectile(actor.actor_id, target.actor_id, tint, style, travel)
+	actor.arena.projectile(actor.actor_id, target.actor_id, tint, style, travel, 0.065 if id == "basic" else 0.0)
 
 func apply_dot(id: String, target: int, power: int, duration: float) -> void:
 	for dot in dots:

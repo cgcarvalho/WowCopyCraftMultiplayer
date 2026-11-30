@@ -71,7 +71,7 @@ golpes pendentes e habilidades contínuas. O resultado permite reiniciar a rodad
 
 Este recorte contém seis heróis jogáveis e **Jefferson, o Arcanista**, com modelo
 3D próprio: chapéu pontudo, rosto encoberto, olhos vermelhos, manto e cajado
-violeta. Ele tem 2,65 m, 20 ossos e 12 clipes esqueléticos, incluindo preparações
+violeta. Ele tem 2,65 m, 20 ossos e 15 clipes esqueléticos, incluindo preparações
 e lançamentos próprios de Ruptura, Lança e Cataclismo, interrupção e morte.
 O círculo da Ruptura marca 1,15 m e a faixa da Lança tem 7 × 0,64 m. O Cataclismo
 atinge todo o grupo; sua runa sob o boss indica a conjuração e **F** a interrompe.
@@ -79,7 +79,10 @@ O boss mantém 600 PV no solo e 1.000 PV com dois jogadores.
 
 ![Jefferson 3D no Godot](Art3D/Source/Jefferson/arena-preview.png)
 
-Cada herói tem de 16 a 19 clipes esqueléticos com fontes editáveis no Blender.
+Cada herói tem de 19 a 22 clipes esqueléticos com fontes editáveis no Blender.
+Os sete personagens têm corrida, passos laterais e recuo com apoio dos pés;
+a cadência acompanha a velocidade e as investidas. O tronco mantém o ataque
+voltado ao alvo enquanto as pernas seguem a direção real do movimento.
 Os demais bosses, talentos, maestrias e expedições permanecem na versão 2D
 enquanto a migração avança.
 Os arquivos originais da pasta de modelos são preservados. O projeto Blender editável

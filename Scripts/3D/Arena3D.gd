@@ -409,14 +409,14 @@ func has_sight(source: Tiagolas3D, target: Tiagolas3D) -> bool:
 	var query = PhysicsRayQueryParameters3D.create(source.position + Vector3.UP, target.position + Vector3.UP, 1)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
-func projectile(source: int, target: int, color: Color, kind: String = "shadow_bolt", duration: float = 0.3) -> void:
+func projectile(source: int, target: int, color: Color, kind: String = "shadow_bolt", duration: float = 0.3, windup: float = 0.0) -> void:
 	var origin: Vector3 = actors[source].weapon_position()
-	projectile_event(source, target, color, kind, duration, origin, round_id)
+	projectile_event(source, target, color, kind, duration, origin, round_id, windup)
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
-		projectile_event.rpc(source, target, color, kind, duration, origin, round_id)
+		projectile_event.rpc(source, target, color, kind, duration, origin, round_id, windup)
 
 @rpc("authority", "call_remote", "unreliable")
-func projectile_event(source: int, target: int, color: Color, kind: String = "shadow_bolt", duration: float = 0.3, origin: Vector3 = Vector3(INF, INF, INF), token: int = -1) -> void:
+func projectile_event(source: int, target: int, color: Color, kind: String = "shadow_bolt", duration: float = 0.3, origin: Vector3 = Vector3(INF, INF, INF), token: int = -1, windup: float = 0.0) -> void:
 	if DisplayServer.get_name() == "headless" or phase != "active" or (token >= 0 and token != round_id) or not actors.has(source) or not actors.has(target):
 		return
 	var effect = ProjectileFX.new()
@@ -426,6 +426,7 @@ func projectile_event(source: int, target: int, color: Color, kind: String = "sh
 	effect.color = color
 	effect.kind = kind
 	effect.duration = duration
+	effect.windup = minf(windup, duration * 0.6)
 	effect.token = round_id
 	effect.position = origin if origin.is_finite() else actors[source].weapon_position()
 	add_child(effect)
