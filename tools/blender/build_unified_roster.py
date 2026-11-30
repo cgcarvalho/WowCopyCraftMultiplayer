@@ -9,21 +9,23 @@ import math
 import sys
 from pathlib import Path
 import bpy
+import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 PROFILES = {
-    'Tiagolas': dict(height=1.80, hip=.45, shoulder=.72, neck=.80,
-                    right=(-.23,-.07,.48), left=(.23,-.07,.48)),
+    'Tiagolas': dict(height=1.80, hip=.46, shoulder=.74, neck=.79,
+                    right=(-.175,-.16,.53), left=(.175,-.16,.53)),
     'Aurora': dict(height=1.18, hip=.29, shoulder=.50, neck=.56,
                   right=(-.17,-.12,.405), left=(.17,-.12,.39)),
-    'SirGura': dict(height=1.80, hip=.42, shoulder=.68, neck=.76,
-                   right=(-.25,-.10,.46), left=(.25,-.10,.48)),
-    'Charger': dict(height=1.85, hip=.39, shoulder=.63, neck=.71,
-                   right=(-.25,-.10,.45), left=(.25,-.10,.47)),
-    'Lulu': dict(height=1.75, hip=.46, shoulder=.73, neck=.81,
-                right=(-.03,-.16,.46), left=(.20,-.15,.40)),
-    'Teo': dict(height=1.78, hip=.40, shoulder=.66, neck=.76,
-               right=(-.24,-.12,.37), left=(.23,-.12,.59)),
+    'SirGura': dict(height=1.80, hip=.42, shoulder=.73, neck=.79,
+                   right=(-.22,-.16,.56), left=(.18,-.14,.56)),
+    'Charger': dict(height=1.85, hip=.42, shoulder=.71, neck=.77,
+                   right=(-.20,-.16,.56), left=(.18,-.14,.54)),
+    'Lulu': dict(height=1.75, hip=.46, shoulder=.75, neck=.78,
+                right=(-.015,-.14,.60), left=(.15,-.14,.53),
+                right_elbow=(-.14,-.04,.65), left_elbow=(.12,-.02,.64)),
+    'Teo': dict(height=1.78, hip=.42, shoulder=.71, neck=.78,
+               right=(-.20,-.16,.43), left=(.22,-.10,.66)),
 }
 CLIPS = {'idle':2.0, 'run':.8, 'dual_attack':.7, 'cross':.7,
          'dash':.7, 'guard':.8, 'spin':.8, 'hit':.3, 'death':1.1,
@@ -42,6 +44,23 @@ def normalize(meshes, height):
         obj.data.transform(transform @ world)
         obj.data.update()
 
+def harmonize_materials(meshes):
+    """Keep painted metal readable under the same arena lighting as skin/leather."""
+    materials={slot.material for mesh in meshes for slot in mesh.material_slots if slot.material}
+    for material in materials:
+        if not material.use_nodes:continue
+        tree=material.node_tree
+        shader=next((n for n in tree.nodes if n.type=='BSDF_PRINCIPLED'),None)
+        if not shader:continue
+        metallic=shader.inputs['Metallic']
+        if metallic.is_linked:
+            previous=metallic.links[0].from_socket
+            multiply=tree.nodes.new('ShaderNodeMath');multiply.operation='MULTIPLY'
+            multiply.inputs[1].default_value=.50
+            tree.links.new(previous,multiply.inputs[0])
+            tree.links.new(multiply.outputs[0],metallic)
+        else:metallic.default_value*=.50
+
 def skeleton(name, p):
     h=p['height']; hip=p['hip']; shoulder=p['shoulder']; neck=p['neck']
     bpy.ops.object.armature_add()
@@ -57,7 +76,7 @@ def skeleton(name, p):
     for side,sign in [('Left',1),('Right',-1)]:
         wrist=p[side.lower()]
         arm=(sign*(.135 if name!='Aurora' else .115),0,shoulder)
-        elbow=((arm[0]+wrist[0])*.5,-.035,(shoulder+wrist[2])*.5)
+        elbow=p.get(side.lower()+'_elbow',((arm[0]+wrist[0])*.5,-.035,(shoulder+wrist[2])*.5))
         coordinates.update({
             side+'UpLeg':((sign*.078,0,hip),(sign*.09,0,hip*.51), 'Hips'),
             side+'Leg':((sign*.09,0,hip*.51),(sign*.10,0,.065),side+'UpLeg'),
@@ -77,6 +96,60 @@ def distance(p,a,b):
     ab=b-a; t=max(0,min(1,(p-a).dot(ab)/max(ab.length_squared,1e-9)))
     return (p-a-ab*t).length
 
+def planar_selection(points, seeds, margin, thickness):
+    """Select a rigid prop inside its planar convex hull, including its rim."""
+    center=seeds.mean(axis=0)
+    _,_,axes=np.linalg.svd(seeds-center,full_matrices=False)
+    flat=(seeds-center) @ axes[:2].T
+    ordered=sorted(set(map(tuple,flat)))
+    def cross(o,a,b):return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])
+    lower=[];upper=[]
+    for p in ordered:
+        while len(lower)>1 and cross(lower[-2],lower[-1],p)<=0:lower.pop()
+        lower.append(p)
+    for p in reversed(ordered):
+        while len(upper)>1 and cross(upper[-2],upper[-1],p)<=0:upper.pop()
+        upper.append(p)
+    hull=np.array(lower[:-1]+upper[:-1])
+    projected=(points-center) @ axes[:2].T
+    inside=np.abs((points-center) @ axes[2])<thickness
+    for a,b in zip(hull,np.roll(hull,-1,axis=0)):
+        edge=b-a
+        signed=(edge[0]*(projected[:,1]-a[1])-edge[1]*(projected[:,0]-a[0]))/np.linalg.norm(edge)
+        inside &= signed>=-margin
+    return np.flatnonzero(inside)
+
+def prop_bindings(mesh,name,height):
+    points=np.array([v.co[:] for v in mesh.data.vertices])/height
+    if name=='Lulu':
+        seeds=np.array([(-.008,-.056,.31),(.10,-.075,.40),(.158,-.11,.53),(.185,-.105,.64),(.122,-.075,.847)])
+        indices=planar_selection(points,seeds,.028,.040)
+        return {int(i):'LeftHand' for i in indices}
+    if name not in ('SirGura','Charger'):return {}
+    # The blue shield face provides a stable plane; the hull expansion includes
+    # the gold rim and back. Color is only read to locate the prop, never edited.
+    shader=next(n for n in mesh.data.materials[0].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+    image=shader.inputs['Base Color'].links[0].from_node.image
+    pixels=np.empty(len(image.pixels),dtype=np.float32);image.pixels.foreach_get(pixels)
+    pixels=pixels.reshape(image.size[1],image.size[0],4)
+    colors=np.zeros((len(points),3));uv=mesh.data.uv_layers.active.data
+    for loop in mesh.data.loops:
+        u,v=uv[loop.index].uv
+        colors[loop.vertex_index]=pixels[int(v*image.size[1])%image.size[1],int(u*image.size[0])%image.size[0],:3]
+    x,y,z=points.T;r,g,b=colors.T
+    blue=points[(b>r*1.15)&(b>g*1.03)&(x>.07)&(y<.04)&(z>.28)&(z<.76)]
+    if len(blue)<30:raise RuntimeError(name+': shield plane not found')
+    rng=np.random.default_rng(42);best=np.zeros(len(blue),dtype=bool)
+    for _ in range(120):
+        a,b,c=blue[rng.choice(len(blue),3,replace=False)]
+        normal=np.cross(b-a,c-a);length=np.linalg.norm(normal)
+        if length<1e-8:continue
+        inliers=np.abs((blue-a) @ (normal/length))<.008
+        if inliers.sum()>best.sum():best=inliers
+    indices=planar_selection(points,blue[best],.040,.045)
+    print('RIGID_SHIELD',name,'seeds',int(best.sum()),'vertices',len(indices))
+    return {int(i):'LeftHand' for i in indices}
+
 def rigid_gear(name, p):
     x,y,z=p
     # Compact geometric masks in authoring space. Hand, weapon, shield and tank
@@ -86,30 +159,43 @@ def rigid_gear(name, p):
         if distance(p,staff,top)<.031 or (p-top).length<.071:
             return 'RightHand'
         if x>.105 and y<-.085 and .27<z<.48:return 'LeftHand'
-    if name in ('SirGura','Charger'):
-        if x>.16 and y<-.04 and .25<z<.62:return 'LeftHand'
-        if x<-.20 and z<.53:return 'RightHand'
-    if name=='Tiagolas' and abs(x)>.19 and z<.48:
+    if name=='SirGura':
+        if x<-.16 and y<-.10 and z>.47:return 'RightHand'
+        if y>.09 and .16<z<.80:return 'Spine2'
+    if name=='Charger':
+        if x<-.13 and y<-.10 and z>.43:return 'RightHand'
+        if y>.09 and .16<z<.80:return 'Spine2'
+    if name=='Tiagolas' and abs(x)>.145 and y<-.11 and z>.47:
         return 'LeftHand' if x>0 else 'RightHand'
     if name=='Lulu':
-        if x>.18 and y<-.07:return 'LeftHand'
         if y>.095 and z>.45:return 'Spine2' # quiver
+        if z>.79 and abs(x)<.095:return 'Head'
+        arrow_a=Vector((-.02,-.15,.61));arrow_b=Vector((.23,-.15,.49))
+        if distance(p,arrow_a,arrow_b)<.018:return 'RightHand'
+        bow=[Vector(c) for c in [(-.008,-.056,.31),(.10,-.075,.40),(.158,-.11,.53),(.185,-.105,.64),(.122,-.075,.847)]]
+        if min(distance(p,a,b) for a,b in zip(bow,bow[1:]))<.026:return 'LeftHand'
+        if distance(p,bow[0],bow[-1])<.018:return 'LeftHand' # bowstring
     if name=='Teo':
         if y>.07 and z>.40:return 'Spine2' # rigid backpack
-        if x<-.18 and z<.43:return 'RightHand'
-        if x>.17 and z>.49:return 'LeftHand'
+        if x<-.15 and y<-.06 and .25<z<.50:return 'RightHand'
+        if x>.145 and y<.01 and .58<z<.85:return 'LeftHand'
+        if abs(x)<.16 and y<-.03 and .29<z<.55:return 'Spine'
     return None
 
 def skin(mesh, rig, name, profile):
     height=profile['height']; neck=profile['neck']; hip=profile['hip']; shoulder=profile['shoulder']
+    bindings=prop_bindings(mesh,name,height)
     for bone in rig.data.bones:mesh.vertex_groups.new(name=bone.name)
     for v in mesh.data.vertices:
         p=v.co/height; x,y,z=p; side='Left' if x>0 else 'Right'
-        rigid=rigid_gear(name,p)
+        rigid=bindings.get(v.index) or rigid_gear(name,p)
         if rigid: choices=[(rigid,1)]
         elif z>neck-.012: choices=[('Head',1)]
         elif z<.115: choices=[(side+'Foot',1)]
-        elif z<hip and abs(x)<.18 and (name!='Aurora' or z<.17):
+        elif name=='Lulu' and y<-.085 and .53<z<.66 and x<.12:
+            keys=['RightForeArm','RightHand']
+            choices=[(key,1/(distance(v.co,rig.data.bones[key].head_local,rig.data.bones[key].tail_local)+height*.025)**5) for key in keys]
+        elif z<hip and (name!='Aurora' or z<.17):
             keys=[side+'UpLeg',side+'Leg']
             choices=[(key,1/(distance(v.co,rig.data.bones[key].head_local,rig.data.bones[key].tail_local)+height*.028)**4) for key in keys]
         elif abs(x)<.12 or (name=='Aurora' and z<.32):
@@ -158,8 +244,12 @@ def animate(rig,name,height):
                     pose('Spine2',(0,0,1),math.sin(t*math.tau)*7)
                 elif name in ('Aurora','Charger'):
                     pose('RightArm',(1,0,0),-pulse*25);pose('Spine2',(0,0,1),pulse*5)
-                elif name in ('Lulu','Teo'):
-                    pose('RightForeArm',(1,0,0),-pulse*9);pose('Spine2',(1,0,0),pulse*4)
+                elif name=='Lulu':
+                    pose('LeftArm',(1,0,0),-pulse*35);pose('RightArm',(1,0,0),-pulse*35)
+                    pose('Spine2',(0,0,1),pulse*5)
+                elif name=='Teo':
+                    pose('RightArm',(1,0,0),-pulse*45)
+                    pose('RightForeArm',(1,0,0),-pulse*15);pose('Spine2',(1,0,0),pulse*4)
                 else:
                     pose('RightArm',(1,0,0),-swing(t,.16));pose('Spine2',(0,0,1),pulse*9)
             elif clip=='cross':
@@ -171,8 +261,14 @@ def animate(rig,name,height):
                 pose('RightArm',(1,0,0),-pulse*(22 if clip=='cast' else 15))
                 pose('Spine2',(0,0,1),pulse*4);pose('Head',(1,0,0),pulse*-3)
             elif clip=='shoot':
-                pose('RightForeArm',(1,0,0),-pulse*12)
-                pose('LeftArm',(1,0,0),-pulse*4);pose('Spine2',(1,0,0),pulse*4)
+                if name=='Lulu':
+                    pose('LeftArm',(1,0,0),-pulse*35);pose('RightArm',(1,0,0),-pulse*35)
+                elif name=='Teo':
+                    pose('RightArm',(1,0,0),-pulse*45);pose('RightForeArm',(1,0,0),-pulse*15)
+                else:
+                    pose('RightForeArm',(1,0,0),-pulse*12)
+                    pose('LeftArm',(1,0,0),-pulse*4)
+                pose('Spine2',(1,0,0),pulse*4)
             elif clip=='spin':
                 pose('Hips',(0,0,1),t*360);pose('RightArm',(0,1,0),-12);pose('LeftArm',(0,1,0),12)
             elif clip=='hit':pose('Spine2',(1,0,0),pulse*-10)
@@ -205,6 +301,7 @@ def main():
         bpy.ops.import_scene.gltf(filepath=str(source/(name+'-decoded.glb')))
         meshes=[o for o in bpy.context.scene.objects if o.type=='MESH']
         normalize(meshes,height)
+        harmonize_materials(meshes)
         rig=skeleton(name,profile)
         for mesh in meshes:skin(mesh,rig,name,profile)
         animate(rig,name,height)

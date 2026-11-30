@@ -17,17 +17,23 @@ func _ready() -> void:
 	arena.remove_actor(1)
 	for index in HeroCatalog3D.ORDER.size():
 		var id = HeroCatalog3D.ORDER[index]
-		var hero = arena.spawn_actor(index + 1, false, Vector3((index - 2.5) * 2.0, 0, 3), id)
+		var hero = arena.spawn_actor(index + 1, false, Vector3((index - 2.5) * 1.65, 0, 3), id)
 		hero.visual.rotation.y = PI
 		hero.nameplate.text = HeroCatalog3D.HEROES[id].name
 		hero.nameplate.font_size = 40
 		hero.ring.hide()
+		for child in hero.get_children():
+			if child.get_script() == preload("res://Scripts/3D/ClassPresentation3D.gd"):
+				child.hide()
 		if hero.animation_player:
 			hero.animation_tree.active = false
 			hero.animation_player.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
 			hero.animation_player.play("idle")
-	arena.camera.position = Vector3(0, 4.3, 13.5)
-	arena.camera.look_at(Vector3(0, 0.9, 3))
+	arena.camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	var viewport_size = get_viewport().get_visible_rect().size
+	arena.camera.size = maxf(3.6, 9.6 / (viewport_size.x / viewport_size.y))
+	arena.camera.position = Vector3(0, 2.65, 10)
+	arena.camera.look_at(Vector3(0, 0.95, 3))
 	await get_tree().create_timer(0.8).timeout
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(directory.path_join("roster-idle.png"))

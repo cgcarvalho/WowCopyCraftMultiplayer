@@ -35,6 +35,11 @@ func _ready() -> void:
 		check(hero.max_hp == HeroCatalog3D.HEROES[id].hp and hero.fury == HeroCatalog3D.HEROES[id].start, id + " starts with class health and resource")
 		var skeletons = hero.visual.find_children("*", "Skeleton3D", true, false)
 		check(not skeletons.is_empty() and skeletons[0].get_bone_count() >= 16, id + " has a genuine skinned skeleton")
+		var skinned = false
+		for mesh in hero.visual.find_children("*", "MeshInstance3D", true, false):
+			if mesh.skin != null and mesh.skin.get_bind_count() >= 16:
+				skinned = true
+		check(skinned, id + " mesh is bound to the humanoid skeleton")
 		check(hero.animation_player.has_animation("run") and hero.animation_player.has_animation("death") and hero.animation_tree.active, id + " has movement and combat animation")
 		check(hero.skill_ids().size() == 4 and hero.snapshot().hero == id, id + " owns four skills and includes class in snapshot")
 		if id != "Tiagolas":

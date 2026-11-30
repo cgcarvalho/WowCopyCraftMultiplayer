@@ -1,5 +1,25 @@
 [
   {
+    "hero": "Tiagolas",
+    "height": 1.8,
+    "bones": 16,
+    "clips": [
+      "idle",
+      "run",
+      "dual_attack",
+      "cross",
+      "dash",
+      "guard",
+      "spin",
+      "hit",
+      "death",
+      "cast",
+      "shoot"
+    ],
+    "source": "Tiagolas-decoded.glb",
+    "rig": "Local Blender humanoid; procedural in-place clips"
+  },
+  {
     "hero": "Aurora",
     "height": 1.18,
     "bones": 16,
@@ -17,6 +37,86 @@
       "shoot"
     ],
     "source": "Aurora-decoded.glb",
+    "rig": "Local Blender humanoid; procedural in-place clips"
+  },
+  {
+    "hero": "SirGura",
+    "height": 1.8,
+    "bones": 16,
+    "clips": [
+      "idle",
+      "run",
+      "dual_attack",
+      "cross",
+      "dash",
+      "guard",
+      "spin",
+      "hit",
+      "death",
+      "cast",
+      "shoot"
+    ],
+    "source": "SirGura-decoded.glb",
+    "rig": "Local Blender humanoid; procedural in-place clips"
+  },
+  {
+    "hero": "Charger",
+    "height": 1.85,
+    "bones": 16,
+    "clips": [
+      "idle",
+      "run",
+      "dual_attack",
+      "cross",
+      "dash",
+      "guard",
+      "spin",
+      "hit",
+      "death",
+      "cast",
+      "shoot"
+    ],
+    "source": "Charger-decoded.glb",
+    "rig": "Local Blender humanoid; procedural in-place clips"
+  },
+  {
+    "hero": "Lulu",
+    "height": 1.75,
+    "bones": 16,
+    "clips": [
+      "idle",
+      "run",
+      "dual_attack",
+      "cross",
+      "dash",
+      "guard",
+      "spin",
+      "hit",
+      "death",
+      "cast",
+      "shoot"
+    ],
+    "source": "Lulu-decoded.glb",
+    "rig": "Local Blender humanoid; procedural in-place clips"
+  },
+  {
+    "hero": "Teo",
+    "height": 1.78,
+    "bones": 16,
+    "clips": [
+      "idle",
+      "run",
+      "dual_attack",
+      "cross",
+      "dash",
+      "guard",
+      "spin",
+      "hit",
+      "death",
+      "cast",
+      "shoot"
+    ],
+    "source": "Teo-decoded.glb",
     "rig": "Local Blender humanoid; procedural in-place clips"
   }
 ]

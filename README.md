@@ -4,10 +4,12 @@ Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
 ## Protótipo 3D — seis heróis
 
-A Aurora já usa a nova arte estilizada aprovada: menor, com expressão séria,
-modelo PBR e onze animações esqueléticas. As seis referências do estilo unificado
-estão em `Art3D/Source/Unified`; a troca dos outros cinco modelos aguarda a
-autorização para enviar suas referências ao Tripo.
+Os seis heróis usam a nova arte estilizada aprovada, com materiais PBR e onze
+animações esqueléticas por personagem. Aurora é menor, com expressão séria;
+Sir Gura é careca; Téo tem um modelo humano completo com seus equipamentos.
+As referências, malhas de origem e fontes Blender ficam em `Art3D/Source/Unified`.
+
+![Elenco 3D no Godot com a arte unificada](Art3D/Source/Unified/roster-preview.png)
 
 Na branch `feat/godot-3d`, execute o projeto e escolha **Jogar protótipo 3D • 6 heróis**
 no menu inicial. Também é possível abrir `Scenes/3D/Arena3D.tscn` e executar com F6.
@@ -38,8 +40,8 @@ Cada jogador pode escolher uma classe diferente ou repetir a classe do aliado.
 - **Téo:** Pressão (começa com 20), Tiro de Rebite, Baliza de Campo, Estouro de
   Válvula e Sobrecarga. Três básicos em inimigos dentro da sua Baliza ativam Circuito
   Fechado. Estouro causa dano ampliado dentro dela; Sobrecarga requer uma Baliza
-  próxima e aplica quatro pulsos. Sua aparência usa um modelo inicial editável
-  feito localmente no Blender, baseado na arte do engenheiro.
+  próxima e aplica quatro pulsos. Seu modelo inclui cabelo cacheado, óculos,
+  avental com ferramentas, tanques de cobre, arma de rebites e Baliza.
 
 Habilidades de chão (**Arrow Rain, Baliza, Estouro**): pressione a tecla ou botão,
 mire e confirme com clique esquerdo; Esc ou botão direito cancela sem gasto.
@@ -69,7 +71,7 @@ golpes pendentes e habilidades contínuas. O resultado permite reiniciar a rodad
 
 Este recorte contém os seis heróis jogáveis, uma arena com obstáculos e uma
 **sentinela com aparência provisória**, usando Ruptura, Lança e Cataclismo de Jefferson.
-Tiagolas tem nove animações; cada novo herói tem onze clipes esqueléticos. O visual
+Cada herói tem onze clipes esqueléticos com fontes editáveis no Blender. O visual
 definitivo dos bosses, talentos, maestrias e expedições permanecem na versão 2D
 enquanto a migração avança.
 Os arquivos originais da pasta de modelos são preservados. O projeto Blender editável

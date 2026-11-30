@@ -29,6 +29,22 @@
   ],
   "integrated": [
     {
+      "hero": "Tiagolas",
+      "creation_tool": "tripo_image_to_model",
+      "idempotency_key": "wow-unified-tiagolas-model-v2-20261129",
+      "task_id": "01a229e2-6db6-7ed9-902a-02aeb0bc6053",
+      "model_id": "01a229e3-397d-7a94-beb4-e66ea4e275d1",
+      "model_version": "v3.1-20260211",
+      "requested_face_limit": 30000,
+      "actual_triangles": 29212,
+      "texture_quality": "standard (2K)",
+      "pbr": true,
+      "metallic_factor": 0.5,
+      "rig": "Local Blender humanoid, 16 bones",
+      "animation_clips": 11,
+      "height_meters": 1.8
+    },
+    {
       "hero": "Aurora",
       "creation_tool": "tripo_image_to_model",
       "idempotency_key": "wow-unified-aurora-model-v2-20261129",
@@ -39,17 +55,75 @@
       "actual_triangles": 29378,
       "texture_quality": "standard (2K)",
       "pbr": true,
+      "metallic_factor": 0.5,
       "rig": "Local Blender humanoid, 16 bones",
       "animation_clips": 11,
       "height_meters": 1.18
+    },
+    {
+      "hero": "SirGura",
+      "creation_tool": "tripo_image_to_model",
+      "idempotency_key": "wow-unified-sirgura-model-v2-20261129",
+      "task_id": "01a229e3-bdb0-7b01-98fa-71c6a2ad2463",
+      "model_id": "01a229e4-d420-7a35-bacc-6d0cc6ec57a6",
+      "model_version": "v3.1-20260211",
+      "requested_face_limit": 30000,
+      "actual_triangles": 29680,
+      "texture_quality": "standard (2K)",
+      "pbr": true,
+      "metallic_factor": 0.5,
+      "rig": "Local Blender humanoid, 16 bones",
+      "animation_clips": 11,
+      "height_meters": 1.8
+    },
+    {
+      "hero": "Charger",
+      "creation_tool": "tripo_image_to_model",
+      "idempotency_key": "wow-unified-charger-model-v2-20261129",
+      "task_id": "01a229e5-67b1-7afe-a3b8-1919d07085a3",
+      "model_id": "01a229e6-ab21-729a-9697-3753e1e35273",
+      "model_version": "v3.1-20260211",
+      "requested_face_limit": 30000,
+      "actual_triangles": 28998,
+      "texture_quality": "standard (2K)",
+      "pbr": true,
+      "metallic_factor": 0.5,
+      "rig": "Local Blender humanoid, 16 bones",
+      "animation_clips": 11,
+      "height_meters": 1.85
+    },
+    {
+      "hero": "Lulu",
+      "creation_tool": "tripo_image_to_model",
+      "idempotency_key": "wow-unified-lulu-model-v2-20261129",
+      "task_id": "01a229e7-30d7-70a5-b65c-5eaf60248f76",
+      "model_id": "01a229e8-2d42-736f-bdab-467e4465aea4",
+      "model_version": "v3.1-20260211",
+      "requested_face_limit": 30000,
+      "actual_triangles": 29536,
+      "texture_quality": "standard (2K)",
+      "pbr": true,
+      "metallic_factor": 0.5,
+      "rig": "Local Blender humanoid, 16 bones",
+      "animation_clips": 11,
+      "height_meters": 1.75
+    },
+    {
+      "hero": "Teo",
+      "creation_tool": "tripo_image_to_model",
+      "idempotency_key": "wow-unified-teo-model-v2-20261129",
+      "task_id": "01a229e9-0998-7ec4-b686-d72e4b1b7bbc",
+      "model_id": "01a229ea-0b4c-7d63-8e89-57b70450fafa",
+      "model_version": "v3.1-20260211",
+      "requested_face_limit": 30000,
+      "actual_triangles": 29818,
+      "texture_quality": "standard (2K)",
+      "pbr": true,
+      "metallic_factor": 0.5,
+      "rig": "Local Blender humanoid, 16 bones",
+      "animation_clips": 11,
+      "height_meters": 1.78
     }
   ],
-  "pending": [
-    "Tiagolas",
-    "SirGura",
-    "Charger",
-    "Lulu",
-    "Teo"
-  ],
-  "pending_reason": "Awaiting user authorization for reference uploads; no model tasks submitted for these five in this revision."
+  "pending": []
 }

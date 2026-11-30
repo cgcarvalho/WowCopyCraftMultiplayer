@@ -4,11 +4,20 @@ extends Node
 func _ready() -> void:
 	var directory = ProjectSettings.globalize_path("user://unified-poses")
 	var ids = HeroCatalog3D.ORDER.duplicate()
+	var shadows = true
+	var lods = true
+	var rest = false
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--output="):
 			directory = arg.trim_prefix("--output=")
 		if arg.begins_with("--hero="):
 			ids = [arg.trim_prefix("--hero=")]
+		if arg == "--no-shadows":
+			shadows = false
+		if arg == "--no-lods":
+			lods = false
+		if arg == "--rest":
+			rest = true
 	DirAccess.make_dir_recursive_absolute(directory)
 	var arena = preload("res://Scenes/3D/Arena3D.tscn").instantiate()
 	add_child(arena)
@@ -18,6 +27,9 @@ func _ready() -> void:
 	arena.hud.hide()
 	arena.selection_preview.hide()
 	arena.actors[-1].hide()
+	if not shadows:
+		for light in arena.find_children("*", "DirectionalLight3D", true, false):
+			light.shadow_enabled = false
 	arena.remove_actor(1)
 	arena.camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	arena.camera.size = 2.4
@@ -30,9 +42,12 @@ func _ready() -> void:
 		hero.ring.hide()
 		hero.nameplate.hide()
 		hero.animation_tree.active = false
+		if not lods:
+			for mesh in hero.visual.find_children("*", "MeshInstance3D", true, false):
+				mesh.lod_bias = 128
 		for clip in ["idle", "run", "dual_attack", "cast", "guard", "death"]:
 			hero.animation_player.play(clip)
-			hero.animation_player.seek(1.05 if clip == "death" else 0.30, true)
+			hero.animation_player.seek(0.0 if rest else (1.05 if clip == "death" else 0.30), true)
 			hero.animation_player.pause()
 			await get_tree().process_frame
 			await get_tree().process_frame

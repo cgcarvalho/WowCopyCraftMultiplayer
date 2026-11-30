@@ -17,6 +17,11 @@ func _ready() -> void:
 	sun.light_color = Color("ffe3bb")
 	sun.light_energy = 1.15
 	sun.shadow_enabled = true
+	# Meter-scale faces need a tighter shadow range and enough normal offset to
+	# avoid self-shadow speckling on the painted skin and hair.
+	sun.directional_shadow_max_distance = 30.0
+	sun.shadow_normal_bias = 4.0
+	sun.shadow_bias = 0.5
 	add_child(sun)
 	box(Vector3(0, -0.3, 0), Vector3(23, 0.55, 17), Color("27313b"), true)
 	var palette = [Color("3e494d"), Color("444e50"), Color("38464c"), Color("465155")]

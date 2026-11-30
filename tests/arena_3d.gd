@@ -19,7 +19,7 @@ func _ready() -> void:
 	var hero: Tiagolas3D = arena.actors[1]
 	var boss: Tiagolas3D = arena.actors[-1]
 	var skeletons = hero.visual.find_children("*", "Skeleton3D", true, false)
-	check(skeletons.size() == 1 and skeletons[0].get_bone_count() == 65, "real skinned 65-bone skeleton imported")
+	check(skeletons.size() == 1 and skeletons[0].get_bone_count() >= 16, "authored humanoid skeleton imported")
 	check(hero.animation_player.get_animation_list().size() >= 9 and hero.animation_tree.active, "nine skeletal clips driven by AnimationTree")
 	for clip in ["idle", "run", "dual_attack", "cross", "dash", "guard", "spin", "hit", "death"]:
 		var animation = hero.animation_player.get_animation(clip)
@@ -31,6 +31,8 @@ func _ready() -> void:
 	var bone = skeletons[0].find_bone("mixamorig_LeftArm")
 	if bone < 0:
 		bone = skeletons[0].find_bone("mixamorig:LeftArm")
+	if bone < 0:
+		bone = skeletons[0].find_bone("LeftArm")
 	check(bone >= 0, "arm bone is addressable")
 	if bone >= 0:
 		hero.playback.start("dual_attack", true)
