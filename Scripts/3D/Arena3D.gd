@@ -265,7 +265,7 @@ func start_round() -> void:
 	encounter.reset()
 	clear_effects()
 	broadcast_roster()
-	message("Derrote a sentinela. Clique no alvo e use o botão direito para atacar.")
+	message("Derrote Jefferson. Clique no alvo e use o botão direito para atacar.")
 
 func finish_round(result: String) -> void:
 	if phase != "active" or not multiplayer.is_server():
@@ -470,7 +470,9 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 		return
 	var actor = actors[id]
 	var color = Color("ff8473") if actor.enemy else Color(HeroCatalog3D.HEROES[actor.hero_id].color)
-	if skill == "second_wind":
+	if skill.begins_with("jefferson_"):
+		color = Color("7ddcff") if skill == "jefferson_lance" else Color("bc73ff")
+	elif skill == "second_wind":
 		color = Color("a1efb5")
 	elif actor.hero_id == "Charger":
 		color = Color("ffe6a1")
@@ -481,7 +483,12 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 		recipient.add_child(node)
 		if skill == "impact":
 			node.position.y = recipient.effect_height()
-	elif skill in ["field_beacon", "valve_burst", "arrow_rain"] and point.is_finite():
+	elif skill == "jefferson_lance" and point.is_finite():
+		add_child(node)
+		node.position = actor.position
+		var direction = actor.position.direction_to(point)
+		node.rotation.y = atan2(-direction.x, -direction.z)
+	elif skill in ["field_beacon", "valve_burst", "arrow_rain", "jefferson_rupture"] and point.is_finite():
 		add_child(node)
 		node.position = point
 	elif skill == "overload" and actor.kit:

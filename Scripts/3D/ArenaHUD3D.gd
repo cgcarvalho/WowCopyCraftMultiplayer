@@ -247,7 +247,7 @@ func _process(_delta: float) -> void:
 	room_status.text = "SOLO" if arena.training else ("ANFITRIÃO • %d / 2" % [arena.actors.size() - 1] if arena.multiplayer.is_server() else "CONECTADO • COOPERATIVO")
 	var boss = arena.actors.get(-1)
 	if boss != null:
-		boss_status.text = "SENTINELA • MECÂNICAS DE JEFFERSON\n%d / %d" % [boss.hp, boss.max_hp]
+		boss_status.text = "JEFFERSON, O ARCANISTA\n%d / %d" % [boss.hp, boss.max_hp]
 	var selected_target = arena.actors.get(arena.local_target)
 	if selected_target != null and not selected_target.enemy:
 		boss_status.text += "\nAlvo: %s • %d/%d" % [HeroCatalog3D.HEROES[selected_target.hero_id].name, selected_target.hp, selected_target.max_hp]

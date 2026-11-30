@@ -1,0 +1,36 @@
+{
+  "character": "Jefferson, o Arcanista",
+  "date": "2026-11-30",
+  "reference": "References/Jefferson.png",
+  "reference_generation": {
+    "tool": "built-in image_gen",
+    "prompt_file": "References/prompt.txt",
+    "design_reference": "Art/Chars/Jefferson - The Wizard/Jefferson.png",
+    "style_reference": "Art3D/Source/Unified/References/SirGura.png",
+    "background": "transparent"
+  },
+  "model_generation": {
+    "tool": "tripo_image_to_model",
+    "idempotency_key": "wow-jefferson-stylized-boss-v1-20261130",
+    "task_id": "01a22a67-df6b-7256-a179-64aa5dba2754",
+    "model_id": "01a22a69-2342-7c39-8785-ac425f257bf5",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "requested_face_limit": 35000,
+    "actual_triangles": 33638,
+    "texture_quality": "standard (2K)",
+    "pbr": true,
+    "quad": false
+  },
+  "preserved_original": "Jefferson-meshopt.glb",
+  "blender_input": "Jefferson-decoded.glb",
+  "decoding": "glTF Transform 4.5.1 dequantize; original preserved",
+  "editable_source": "Jefferson-animado.blend",
+  "build_script": "tools/blender/build_jefferson.py",
+  "rig": "Local Blender: 16 humanoid bones, 2 equipment sockets and 2 cape controls",
+  "animation_count": 12,
+  "animation_authoring": "Local Blender 5.3, sampled skeletal keyframes at 30 Hz, in place",
+  "height_meters": 2.65,
+  "game_model": "Art3D/Jefferson/Jefferson.glb",
+  "integration": "Existing 3D encounter: melee, Rupture, Lance and Cataclysm; server owns damage and movement"
+}

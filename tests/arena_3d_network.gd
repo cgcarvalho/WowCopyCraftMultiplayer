@@ -93,9 +93,11 @@ func client_flow() -> void:
 	check(arena.actors[-1].hp == 552, "network ultimate produces exactly eight pulses")
 	await request_stage(8)
 	check(arena.encounter.kind == "channel", "boss telegraph and cast timer reach client")
+	check(arena.actors[-1].pose == "prepare_channel" and arena.actors[-1].skeleton.get_bone_count() == 20, "Jefferson model and Cataclysm preparation synchronize")
 	arena.request_skill("interrupt")
 	await get_tree().create_timer(0.25).timeout
 	check(arena.encounter.kind.is_empty() and float(arena.encounter.interrupts.get(own_id, 0)) > 15, "client F interrupts channel on server")
+	check(arena.actors[-1].pose == "interrupted", "boss interruption animation reaches client")
 	var old_round = arena.round_id
 	await request_stage(9)
 	check(arena.round_id == old_round + 1 and arena.actors[own_id].hp == 140 and arena.actors[own_id].fury == 0 and arena.actors[own_id].cooldowns.is_empty(), "reset is synchronized to client")
@@ -146,10 +148,7 @@ func prepare(number: int) -> void:
 		arena.hit(boss, hero, 8)
 	elif number == 8:
 		check(boss.hp == 552 and hero.fury == 35, "server confirms eight-pulse ultimate")
-		arena.encounter.kind = "channel"
-		arena.encounter.remaining = 4
-		arena.encounter.duration = 4
-		arena.encounter.origin = boss.position
+		arena.encounter.begin_cast("channel", boss, hero)
 	elif number == 9:
 		check(arena.encounter.kind.is_empty() and arena.encounter.interrupts.has(remote_id), "server confirms interruption")
 		arena.finish_round("defeat")

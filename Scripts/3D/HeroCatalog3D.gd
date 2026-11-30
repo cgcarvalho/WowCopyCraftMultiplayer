@@ -2,7 +2,7 @@ class_name HeroCatalog3D
 extends RefCounted
 
 const ORDER = ["Tiagolas", "Aurora", "SirGura", "Charger", "Lulu", "Teo"]
-const MODEL_HEIGHTS = {"Tiagolas": 1.80, "Aurora": 1.18, "SirGura": 1.80, "Charger": 1.85, "Lulu": 1.75, "Teo": 1.78}
+const MODEL_HEIGHTS = {"Tiagolas": 1.80, "Aurora": 1.18, "SirGura": 1.80, "Charger": 1.85, "Lulu": 1.75, "Teo": 1.78, "Jefferson": 2.65}
 const HEROES = {
 	"Tiagolas": {"name": "Tiagolas", "class": "DualWarrior", "role": "Guerreiro • duas espadas", "hp": 140, "damage": 5, "reach": 1.55, "interval": 1.0, "resource": "Fúria", "cap": 100, "start": 0, "regen": 0, "color": "e5bb85", "skills": ["twin_cross", "steel_step", "blade_guard", "blade_dance"]},
 	"Aurora": {"name": "Aurora", "class": "Warlock", "role": "Bruxa • maldições e dano contínuo", "hp": 100, "damage": 6, "reach": 6.5, "interval": 1.3, "resource": "Mana", "cap": 100, "start": 100, "regen": 3, "color": "b979ff", "skills": ["shadow_bolt", "corruption", "curse_of_death", "soul_reap"]},

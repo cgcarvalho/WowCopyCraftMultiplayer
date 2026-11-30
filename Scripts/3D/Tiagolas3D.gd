@@ -60,7 +60,7 @@ func _ready() -> void:
 	collision_mask = 1
 	var shape = CollisionShape3D.new()
 	var capsule = CapsuleShape3D.new()
-	var model_height = 1.8 if enemy else HeroCatalog3D.model_height(hero_id)
+	var model_height = HeroCatalog3D.model_height("Jefferson" if enemy else hero_id)
 	capsule.radius = 0.3 if not enemy else 0.5
 	capsule.height = model_height
 	shape.shape = capsule
@@ -68,18 +68,15 @@ func _ready() -> void:
 	add_child(shape)
 	visual = Node3D.new()
 	add_child(visual)
-	if enemy:
-		build_sentinel()
-	else:
-		var model = HeroCatalog3D.instantiate_model(hero_id)
-		visual.add_child(model)
-		var skeletons = model.find_children("*", "Skeleton3D", true, false)
-		if not skeletons.is_empty():
-			skeleton = skeletons[0]
-		var players = model.find_children("*", "AnimationPlayer", true, false)
-		if not players.is_empty():
-			animation_player = players[0]
-			setup_animation_tree()
+	var model = HeroCatalog3D.instantiate_model("Jefferson" if enemy else hero_id)
+	visual.add_child(model)
+	var skeletons = model.find_children("*", "Skeleton3D", true, false)
+	if not skeletons.is_empty():
+		skeleton = skeletons[0]
+	var players = model.find_children("*", "AnimationPlayer", true, false)
+	if not players.is_empty():
+		animation_player = players[0]
+		setup_animation_tree()
 	ring = torus(0.48 if not enemy else 0.7, Color("eecc83"))
 	ring.position.y = 0.035
 	add_child(ring)
@@ -98,7 +95,7 @@ func _ready() -> void:
 	nameplate = Label3D.new()
 	nameplate.font_size = 32
 	nameplate.pixel_size = 0.007
-	nameplate.position.y = model_height + 0.35 if not enemy else 2.6
+	nameplate.position.y = model_height + 0.35
 	nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	nameplate.no_depth_test = true
 	add_child(nameplate)
@@ -108,6 +105,8 @@ func _ready() -> void:
 			var presentation = load("res://Scripts/3D/ClassPresentation3D.gd").new()
 			add_child(presentation)
 		add_child(load("res://Scripts/3D/CombatPresentation3D.gd").new())
+	else:
+		add_child(load("res://Scripts/3D/JeffersonPresentation3D.gd").new())
 	net_position = position
 	net_yaw = visual.rotation.y
 	update_presentation(0)
@@ -200,25 +199,7 @@ func start_pose_presentation() -> void:
 	presentation_serial = pose_serial
 
 func effect_height() -> float:
-	return 1.0 if enemy else HeroCatalog3D.model_height(hero_id) * 0.56
-
-func build_sentinel() -> void:
-	for part in [Vector4(0, 1.1, 0, 0.7), Vector4(0, 2.0, 0, 0.4), Vector4(-0.65, 1.3, 0, 0.3), Vector4(0.65, 1.3, 0, 0.3)]:
-		var mesh = MeshInstance3D.new()
-		var box = BoxMesh.new()
-		box.size = Vector3(part.w, part.w * 1.3, part.w)
-		mesh.mesh = box
-		mesh.position = Vector3(part.x, part.y, part.z)
-		var material = StandardMaterial3D.new()
-		material.albedo_color = Color("535972")
-		material.metallic = 0.65
-		material.roughness = 0.35
-		mesh.material_override = material
-		visual.add_child(mesh)
-	var core = torus(0.24, Color("be90ff"))
-	core.position = Vector3(0, 1.35, -0.4)
-	core.rotation.x = PI / 2
-	visual.add_child(core)
+	return HeroCatalog3D.model_height("Jefferson" if enemy else hero_id) * 0.56
 
 static func torus(radius: float, color: Color) -> MeshInstance3D:
 	var instance = MeshInstance3D.new()
@@ -518,7 +499,7 @@ func update_presentation(delta: float) -> void:
 		visual.rotation.y = lerp_angle(visual.rotation.y, net_yaw, minf(1, delta * 18))
 	guard_mesh.visible = shield + aux_shield > 0 and alive()
 	ring.visible = arena.local_target == actor_id or (not enemy and actor_id == multiplayer.get_unique_id())
-	nameplate.text = ("Sentinela • Jefferson" if enemy else HeroCatalog3D.HEROES[hero_id].name + " • " + ("Você" if actor_id == multiplayer.get_unique_id() else "Aliado")) + "\n%d / %d" % [hp, max_hp]
+	nameplate.text = ("Jefferson, o Arcanista" if enemy else HeroCatalog3D.HEROES[hero_id].name + " • " + ("Você" if actor_id == multiplayer.get_unique_id() else "Aliado")) + "\n%d / %d" % [hp, max_hp]
 	nameplate.modulate = Color("efb1a1") if enemy else Color("dddfd8")
 	if playback:
 		var desired = "death" if not alive() else (pose if pose_time > 0 else ("run" if velocity.length() > 0.1 else "idle"))

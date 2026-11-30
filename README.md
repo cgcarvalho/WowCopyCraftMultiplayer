@@ -2,7 +2,7 @@
 
 Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
-## Protótipo 3D — seis heróis
+## Protótipo 3D — seis heróis e Jefferson
 
 Os seis heróis usam a nova arte estilizada aprovada, com materiais PBR, ataques
 próprios e animações dedicadas às 24 habilidades. Aurora é menor, com expressão séria;
@@ -49,7 +49,7 @@ Mover durante uma conjuração cancela o lançamento antes de consumir recurso e
 recarga. O HUD apresenta o recurso, passiva, alvo aliado, conjuração e DoTs próprios.
 
 - **WASD:** movimento no plano XZ; **roda do mouse:** zoom da câmera elevada.
-- **Clique esquerdo:** selecionar inimigo ou aliado; **Tab:** selecionar a sentinela.
+- **Clique esquerdo:** selecionar inimigo ou aliado; **Tab:** selecionar Jefferson.
   **Botão direito** ou **Ataque:** ligar/desligar os básicos, respeitando o alcance
   e o intervalo da classe. As quatro habilidades abaixo são as de **Tiagolas**.
 - **1 — Corte Cruzado:** 18 + 4 por Cadência consumida; gera 10 Fúria; recarga 6 s.
@@ -69,10 +69,18 @@ vida, posição, animação, escudo, Cadência, recursos, boss e rodada; comando
 rodadas antigas e vetores inválidos são recusados. Morte e fim da luta cancelam
 golpes pendentes e habilidades contínuas. O resultado permite reiniciar a rodada.
 
-Este recorte contém os seis heróis jogáveis, uma arena com obstáculos e uma
-**sentinela com aparência provisória**, usando Ruptura, Lança e Cataclismo de Jefferson.
-Cada herói tem de 16 a 19 clipes esqueléticos com fontes editáveis no Blender. O visual
-definitivo dos bosses, talentos, maestrias e expedições permanecem na versão 2D
+Este recorte contém seis heróis jogáveis e **Jefferson, o Arcanista**, com modelo
+3D próprio: chapéu pontudo, rosto encoberto, olhos vermelhos, manto e cajado
+violeta. Ele tem 2,65 m, 20 ossos e 12 clipes esqueléticos, incluindo preparações
+e lançamentos próprios de Ruptura, Lança e Cataclismo, interrupção e morte.
+O círculo da Ruptura marca 1,15 m e a faixa da Lança tem 7 × 0,64 m. O Cataclismo
+atinge todo o grupo; sua runa sob o boss indica a conjuração e **F** a interrompe.
+O boss mantém 600 PV no solo e 1.000 PV com dois jogadores.
+
+![Jefferson 3D no Godot](Art3D/Source/Jefferson/arena-preview.png)
+
+Cada herói tem de 16 a 19 clipes esqueléticos com fontes editáveis no Blender.
+Os demais bosses, talentos, maestrias e expedições permanecem na versão 2D
 enquanto a migração avança.
 Os arquivos originais da pasta de modelos são preservados. O projeto Blender editável
 e o pipeline de reexportação estão em [Art3D](Art3D/README.md).

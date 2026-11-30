@@ -42,7 +42,35 @@ func sparks(color: Color, count: int = 10, y: float = 0.6) -> void:
 		part(mesh, Vector3(0, y, 0), color, "spark", 0.8, Vector3(cos(angle) * 1.6, 0.5 + float(index % 3) * 0.3, sin(angle) * 1.6))
 
 func build(kind: String, color: Color = Color("ffe5b3")) -> void:
-	if kind == "impact":
+	if kind == "jefferson_rupture":
+		lifetime = 0.7
+		ring(1.15, 0.06, color)
+		sparks(color, 16, 0.12)
+		for index in 8:
+			var angle = TAU * index / 8
+			var shard = PrismMesh.new()
+			shard.size = Vector3(0.12, 0.65, 0.12)
+			part(shard, Vector3(cos(angle) * 0.6, 0.2, sin(angle) * 0.6), color, "rise", 0.65)
+	elif kind == "jefferson_lance":
+		lifetime = 0.38
+		var beam = BoxMesh.new()
+		beam.size = Vector3(0.12, 0.12, 7)
+		part(beam, Vector3(0, 0.7, -3.5), color, "beam", 0.7)
+		for index in 12:
+			var segment = BoxMesh.new()
+			segment.size = Vector3(0.035, 0.035, 0.7)
+			var node = part(segment, Vector3(sin(index * 2.4) * 0.16, 0.7, -0.3 - index * 0.56), color, "beam", 0.85)
+			node.rotation.y = sin(index * 2.4) * 0.45
+	elif kind == "jefferson_channel":
+		lifetime = 0.95
+		ring(2.7, 0.08, color)
+		ring(1.7, 0.12, color)
+		sparks(color, 24, 0.45)
+	elif kind == "jefferson_interrupted":
+		lifetime = 0.55
+		ring(0.65, 1.3, color, "collapse")
+		sparks(color, 10, 1.5)
+	elif kind == "impact":
 		lifetime = 0.24
 		sparks(color, 7, 0)
 		var flash = ring(0.12, 0, color)
@@ -96,6 +124,8 @@ func advance(delta: float) -> void:
 	for item in parts:
 		var node: MeshInstance3D = item.node
 		match item.mode:
+			"collapse":
+				node.scale = Vector3.ONE * maxf(0.01, 1 - progress)
 			"pulse":
 				node.scale = Vector3.ONE * (0.6 + progress * 0.8)
 			"rise":

@@ -11,6 +11,32 @@ capa vermelha e escudo com leão. Charger tem cabelo ruivo, martelo, capa verde
 azulada e escudo solar. Téo substitui o manequim inicial por um humano com
 cabelo cacheado, óculos, avental, tanques, arma de rebites e Baliza.
 
+Jefferson substitui a sentinela provisória. A referência preserva o desenho do
+mago 2D e usa o acabamento do elenco: chapéu torto, olhos vermelhos, rosto
+encoberto, armadura escura, manto violeta e cajado. O modelo Tripo HD v3.1 tem
+33.638 triângulos, PBR 2K, tecidos foscos, olhos e cristal emissivos e 2,65 m.
+O cajado é separado da roupa antes da aplicação de pesos. O rig possui 20 ossos:
+16 corporais, dois sockets de magia e dois controles do manto.
+
+Seus 12 clipes são `idle`, `run`, `attack`, `prepare_rupture`, `rupture`,
+`prepare_lance`, `lance`, `prepare_channel`, `channel`, `interrupted`, `hit` e
+`death`. Preparações acompanham os tempos de 2,0 / 1,6 / 4,0 s do servidor;
+cancelar Cataclismo troca imediatamente para a reação de interrupção.
+Os avisos respeitam a área real de Ruptura e Lança. A runa pequena do
+Cataclismo indica a conjuração; a habilidade causa dano global, como informa o HUD.
+Animação e efeitos não aplicam dano. O estado dos ossos usa a mesma duração e
+sequência replicadas dos heróis, inclusive para jogadores que entram durante o cast.
+
+As referências, fontes originais preservadas, Blender editável e proveniência
+ficam em `Source/Jefferson`; o GLB e texturas usados no jogo ficam em `Jefferson`.
+Reconstrução e demonstração:
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python tools/blender/build_jefferson.py -- --source Art3D/Source/Jefferson --output Art3D/Jefferson
+godot --headless --path . res://tests/jefferson_3d.tscn
+godot --path . res://tests/jefferson_3d_showcase.tscn --resolution 1280x720 --write-movie C:/Temp/jefferson.avi --fixed-fps 30 -- --output=C:/Temp/jefferson-frames
+```
+
 Os rigs têm 16 ossos corporais e dois sockets de equipamento (`WeaponR` e
 `WeaponL`). Cada herói tem de 16 a 19 clipes: locomoção, reação, morte, um ataque
 básico próprio, suas quatro habilidades e preparações para as conjurações.

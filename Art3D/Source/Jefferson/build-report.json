@@ -1,0 +1,20 @@
+{
+  "height": 2.65,
+  "bones": 20,
+  "clips": [
+    "idle",
+    "run",
+    "attack",
+    "prepare_rupture",
+    "rupture",
+    "prepare_lance",
+    "lance",
+    "prepare_channel",
+    "channel",
+    "interrupted",
+    "hit",
+    "death"
+  ],
+  "triangles": 33638,
+  "source": "Jefferson-decoded.glb"
+}

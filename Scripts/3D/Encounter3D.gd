@@ -11,9 +11,9 @@ var cast_cooldown = 4.0
 var melee_cooldown = 1.8
 var spell_index = 0
 var interrupts: Dictionary = {}
-var warning: MeshInstance3D
+var warning: Node3D
 var shown_kind = ""
-const NAMES = {"rupture": "Ruptura Sombria • saia do círculo", "lance": "Lança Arcana • saia da faixa", "channel": "Cataclismo • aproxime-se e interrompa com F"}
+const NAMES = {"rupture": "Ruptura Sombria • saia do círculo", "lance": "Lança Arcana • saia da faixa", "channel": "Cataclismo • atinge todo o grupo • interrompa com F"}
 
 func reset() -> void:
 	kind = ""
@@ -22,6 +22,10 @@ func reset() -> void:
 	melee_cooldown = 1.8
 	spell_index = 0
 	interrupts.clear()
+	clear_warning()
+	var boss = arena.actors.get(-1)
+	if boss != null and boss.alive() and boss.pose.begins_with("prepare_"):
+		boss.play_pose("idle", 0)
 
 func server_tick(delta: float) -> void:
 	var boss = arena.actors.get(-1)
@@ -51,18 +55,39 @@ func server_tick(delta: float) -> void:
 	else:
 		boss.velocity = Vector3.ZERO
 		if melee_cooldown <= 0:
+			boss.play_action("attack")
 			arena.hit(boss, target, 8)
 			melee_cooldown = 1.8
 	if cast_cooldown <= 0:
-		kind = ["rupture", "lance", "channel"][spell_index % 3]
+		var spell = ["rupture", "lance", "channel"][spell_index % 3]
 		spell_index += 1
-		duration = {"rupture": 2.0, "lance": 1.6, "channel": 4.0}[kind]
-		remaining = duration
-		origin = boss.position
-		point = target.position
-		direction = aim
+		begin_cast(spell, boss, target)
+
+func begin_cast(spell: String, boss: Tiagolas3D, target: Tiagolas3D) -> void:
+	if spell not in NAMES or not boss.alive() or not target.alive() or arena.phase != "active":
+		return
+	kind = spell
+	duration = {"rupture": 2.0, "lance": 1.6, "channel": 4.0}[kind]
+	remaining = duration
+	origin = boss.position
+	point = target.position
+	direction = origin.direction_to(point)
+	if direction.length_squared() < 0.001:
+		direction = Vector3.FORWARD
+	boss.velocity = Vector3.ZERO
+	boss.face_action(target.actor_id)
+	boss.play_action("prepare_" + kind, duration)
 
 func resolve(boss: Tiagolas3D) -> void:
+	if kind.is_empty():
+		return
+	if not boss.alive() or arena.phase != "active":
+		kind = ""
+		remaining = 0
+		clear_warning()
+		return
+	boss.play_action(kind)
+	arena.effect("jefferson_" + kind, boss.actor_id, 0, point)
 	for player in arena.living_players():
 		var impacted = false
 		match kind:
@@ -77,6 +102,8 @@ func resolve(boss: Tiagolas3D) -> void:
 		if impacted:
 			arena.hit(boss, player, 22 if kind == "lance" else 25)
 	kind = ""
+	remaining = 0
+	clear_warning()
 	cast_cooldown = 4.0
 
 func interrupt(actor: Tiagolas3D) -> String:
@@ -93,6 +120,9 @@ func interrupt(actor: Tiagolas3D) -> String:
 	kind = ""
 	remaining = 0
 	cast_cooldown = 4.0
+	boss.play_action("interrupted")
+	arena.effect("jefferson_interrupted", boss.actor_id)
+	clear_warning()
 	return "Cataclismo interrompido!"
 
 func pack() -> Dictionary:
@@ -108,29 +138,25 @@ func unpack(data: Dictionary) -> void:
 	direction = data.direction
 	interrupts = data.interrupts
 
-func _process(_delta: float) -> void:
+func clear_warning() -> void:
+	if is_instance_valid(warning):
+		warning.queue_free()
+	warning = null
+	shown_kind = ""
+
+func _process(delta: float) -> void:
+	var boss = arena.actors.get(-1)
+	if arena.phase != "active" or boss == null or not boss.alive():
+		clear_warning()
+		return
 	if kind != shown_kind:
-		if is_instance_valid(warning):
-			warning.queue_free()
-		shown_kind = kind
+		clear_warning()
 		if not kind.is_empty():
-			warning = MeshInstance3D.new()
-			var material = StandardMaterial3D.new()
-			material.albedo_color = Color(1, 0.25, 0.18, 0.48) if kind != "lance" else Color(0.3, 0.7, 1, 0.55)
-			material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			warning.material_override = material
-			if kind == "lance":
-				var box = BoxMesh.new()
-				box.size = Vector3(0.64, 0.035, 7)
-				warning.mesh = box
-			else:
-				var cylinder = CylinderMesh.new()
-				cylinder.top_radius = 1.15 if kind == "rupture" else 4.0
-				cylinder.bottom_radius = cylinder.top_radius
-				cylinder.height = 0.025
-				warning.mesh = cylinder
+			warning = load("res://Scripts/3D/EncounterWarning3D.gd").new()
+			warning.build(kind)
 			arena.add_child(warning)
+			shown_kind = kind
 	if is_instance_valid(warning) and not kind.is_empty():
 		warning.position = (point if kind == "rupture" else (origin + direction * 3.5 if kind == "lance" else origin)) + Vector3.UP * 0.045
 		warning.rotation.y = atan2(-direction.x, -direction.z)
+		warning.advance(delta, remaining, duration)
