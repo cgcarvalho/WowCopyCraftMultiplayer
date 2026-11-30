@@ -16,6 +16,8 @@ var total_healing = 0
 var arena: Node3D
 var actor_id = 1
 var enemy = false
+var enemy_kind = "boss"
+var dormant = false
 var hp = 140
 var max_hp = 140
 var fury = 0
@@ -62,15 +64,15 @@ func _ready() -> void:
 	collision_mask = 1
 	var shape = CollisionShape3D.new()
 	var capsule = CapsuleShape3D.new()
-	var model_height = HeroCatalog3D.model_height("Jefferson" if enemy else hero_id)
-	capsule.radius = 0.3 if not enemy else 0.5
+	var model_height = HeroCatalog3D.model_height(model_key())
+	capsule.radius = .5 if enemy and enemy_kind == "boss" else .3
 	capsule.height = model_height
 	shape.shape = capsule
 	shape.position.y = model_height * 0.5
 	add_child(shape)
 	visual = Node3D.new()
 	add_child(visual)
-	var model = HeroCatalog3D.instantiate_model("Jefferson" if enemy else hero_id)
+	var model = HeroCatalog3D.instantiate_model(model_key())
 	visual.add_child(model)
 	var skeletons = model.find_children("*", "Skeleton3D", true, false)
 	if not skeletons.is_empty():
@@ -107,11 +109,26 @@ func _ready() -> void:
 			var presentation = load("res://Scripts/3D/ClassPresentation3D.gd").new()
 			add_child(presentation)
 		add_child(load("res://Scripts/3D/CombatPresentation3D.gd").new())
-	else:
+	elif enemy_kind == "boss":
 		add_child(load("res://Scripts/3D/JeffersonPresentation3D.gd").new())
+	else:
+		add_child(load("res://Scripts/3D/CombatPresentation3D.gd").new())
 	net_position = position
 	net_yaw = visual.rotation.y
 	update_presentation(0)
+	set_dormant(dormant)
+
+func model_key() -> String:
+	return ("BronzeGladiator" if enemy_kind == "gladiator" else "Jefferson") if enemy else hero_id
+
+func reference_move_speed() -> float:
+	return 1.35 if enemy and enemy_kind == "boss" else SPEED
+
+func set_dormant(value: bool) -> void:
+	dormant = value
+	collision_layer = 0 if dormant else (4 if enemy else 2)
+	if visual:visual.visible = not dormant
+	if nameplate:nameplate.visible = not dormant
 
 func setup_animation_tree() -> void:
 	var machine = AnimationNodeStateMachine.new()
@@ -215,7 +232,7 @@ func start_pose_presentation() -> void:
 	presentation_serial = pose_serial
 
 func effect_height() -> float:
-	return HeroCatalog3D.model_height("Jefferson" if enemy else hero_id) * 0.56
+	return HeroCatalog3D.model_height(model_key()) * 0.56
 
 static func torus(radius: float, color: Color) -> MeshInstance3D:
 	var instance = MeshInstance3D.new()
@@ -234,6 +251,7 @@ static func torus(radius: float, color: Color) -> MeshInstance3D:
 	return instance
 
 func reset_combat() -> void:
+	set_dormant(false)
 	hp = max_hp
 	fury = int(HeroCatalog3D.HEROES[hero_id].start)
 	aux_shield = 0
@@ -276,7 +294,7 @@ func reset_combat() -> void:
 		playback.start("idle", true)
 
 func alive() -> bool:
-	return hp > 0
+	return hp > 0 and not dormant
 
 func play_pose(value: String, duration: float) -> void:
 	pose = value
@@ -480,13 +498,14 @@ func protect(amount: int, duration: float = -1) -> void:
 		aux_time = -1
 
 func snapshot() -> Dictionary:
-	return {"id": actor_id, "hero": hero_id, "kit": kit.pack() if kit else {}, "aux": aux_shield, "aux_time": aux_time, "healing": total_healing, "enemy": enemy, "p": position, "yaw": visual.rotation.y,
+	return {"id": actor_id, "hero": hero_id, "enemy_kind": enemy_kind, "dormant": dormant, "kit": kit.pack() if kit else {}, "aux": aux_shield, "aux_time": aux_time, "healing": total_healing, "enemy": enemy, "p": position, "yaw": visual.rotation.y,
 		"hp": hp, "max_hp": max_hp, "fury": fury, "cadence": cadence, "cadence_time": cadence_time,
 		"shield": shield, "guard_time": guard_time, "cd": cooldowns.duplicate(), "pose": pose,
 		"pose_time": pose_time, "pose_duration": pose_duration, "pose_serial": pose_serial, "dance": dance_time, "damage": total_damage, "absorbed": total_absorbed,
 		"moving": velocity.length() > 0.1, "v": velocity, "target": target_id}
 
 func apply_snapshot(data: Dictionary, immediate: bool = false) -> void:
+	set_dormant(data.get("dormant", false))
 	aux_shield = data.get("aux", 0)
 	aux_time = data.get("aux_time", 0)
 	total_healing = data.get("healing", 0)
@@ -512,7 +531,7 @@ func apply_snapshot(data: Dictionary, immediate: bool = false) -> void:
 	dance_time = data.dance
 	total_damage = data.damage
 	total_absorbed = data.absorbed
-	velocity = data.get("v", Vector3.FORWARD * (1.35 if enemy else SPEED) if data.moving else Vector3.ZERO)
+	velocity = data.get("v", Vector3.FORWARD * reference_move_speed() if data.moving else Vector3.ZERO)
 	target_id = data.target
 
 func update_presentation(delta: float) -> void:
@@ -521,13 +540,13 @@ func update_presentation(delta: float) -> void:
 		position = position.lerp(net_position, minf(1, delta * 18))
 		visual.rotation.y = lerp_angle(visual.rotation.y, net_yaw, minf(1, delta * 18))
 	guard_mesh.visible = shield + aux_shield > 0 and alive()
-	ring.visible = arena.local_target == actor_id or (not enemy and actor_id == multiplayer.get_unique_id())
-	nameplate.text = ("Jefferson, o Arcanista" if enemy else HeroCatalog3D.HEROES[hero_id].name + " • " + ("Você" if actor_id == multiplayer.get_unique_id() else "Aliado")) + "\n%d / %d" % [hp, max_hp]
+	ring.visible = not dormant and (arena.local_target == actor_id or (not enemy and actor_id == multiplayer.get_unique_id()))
+	nameplate.text = (("Gladiador de Bronze" if enemy_kind == "gladiator" else "Jefferson, o Arcanista") if enemy else HeroCatalog3D.HEROES[hero_id].name + " • " + ("Você" if actor_id == multiplayer.get_unique_id() else "Aliado")) + "\n%d / %d" % [hp, max_hp]
 	nameplate.modulate = Color("efb1a1") if enemy else Color("dddfd8")
 	if playback:
 		var desired = "death" if not alive() else (pose if pose_time > 0 else ("run" if velocity.length() > 0.1 else "idle"))
 		var moving = velocity.length() > 0.1 and alive()
-		var speed_ratio = velocity.length() / (1.35 if enemy else SPEED)
+		var speed_ratio = velocity.length() / reference_move_speed()
 		if moving:
 			var local_motion = visual.global_basis.inverse() * velocity
 			var direction = Vector2(local_motion.x, -local_motion.z).normalized()

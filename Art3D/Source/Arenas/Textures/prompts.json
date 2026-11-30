@@ -1,0 +1,11 @@
+{
+  "mode": "built-in image_gen",
+  "stone": {
+    "file": "Stone.png",
+    "prompt": "Use case: stylized-concept. Asset type: square seamless tileable diffuse albedo texture for a stylized fantasy RPG stone material, to wrap actual 3D floor slabs, carved columns and stone walls. A full square filled edge-to-edge with neutral LIGHT GRAY limestone surface, hand-painted sculpted game art treatment matching polished stylized fantasy RPG characters. Fine broad mineral variation, subtle worn pits, very occasional thin shallow hairline cracks, softly brushed stone grain. Uniform neutral diffuse color with low contrast, no directional lighting or baked shadows or highlights, no perspective, no grout grid, no separate tiles or bricks, no borders, no text, no objects. Orthographic close-up of the material only. Seamless in BOTH directions, all four edges should join. Readable and calm enough for colored combat telegraphs over it. Neutral gray so the game can tint it to slate, moonlit green or ice. NOT photographic, NOT noisy, NO large black cracks."
+  },
+  "wood": {
+    "file": "Wood.png",
+    "prompt": "Use case: stylized-concept. Asset type: square seamless tileable diffuse albedo texture for a stylized fantasy RPG wooden harbor deck material. A full square filled edge-to-edge with LIGHT NEUTRAL GRAY-BEIGE seasoned oak wood surface, hand-painted sculpted game art. Long subtle wood fibers running vertically, gently curved wood grain and a few sparse small worn knots, broad quiet tonal variation, softened brushwork. The actual 3D model supplies the individual planks, so do NOT draw plank boundaries, gaps, nails or separate boards. Uniform neutral diffuse color with low contrast, no directional lighting, no baked shadows/highlights, no perspective, no frames, no text or objects. Orthographic top-down material only. Seamless tileable in BOTH directions, all four edges should join. Neutral gray-beige so the game can tint it warm oak or dark weathered wood. Not photographic, no noisy tiny grain, no deep cracks."
+  }
+}

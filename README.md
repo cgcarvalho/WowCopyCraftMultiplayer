@@ -2,7 +2,7 @@
 
 Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
-## Protótipo 3D — seis heróis e Jefferson
+## Protótipo 3D — seis heróis e seis arenas
 
 Os seis heróis usam a nova arte estilizada aprovada, com materiais PBR, ataques
 próprios e animações dedicadas às 24 habilidades. Aurora é menor, com expressão séria;
@@ -23,6 +23,30 @@ Escolha **Tiagolas, Aurora, Sir Gura, Charger, Luluzinha ou Téo** pelas setas d
 carrossel. O personagem aparece em 3D ao lado da ficha. O lobby também permite
 trocar a classe antes da luta; durante o combate, o servidor bloqueia a troca.
 Cada jogador pode escolher uma classe diferente ou repetir a classe do aliado.
+
+Escolha também uma das **seis arenas 3D** no menu. O anfitrião pode trocar a arena
+no lobby ou na tela de resultado; durante a luta, a escolha fica bloqueada.
+Entrada tardia e reconexão recebem o cenário, as ondas e os perigos atuais.
+Use **E** a até 2 m de um objeto disponível para interagir:
+
+- **Ruínas Arcanas:** ao chegar a 50% de vida, Jefferson ativa uma proteção.
+  Desative os dois condutores para voltar a causar dano ao boss.
+- **Forja de Cobre:** grelhas avisam antes de liberar vapor. Cada válvula remove
+  o vapor do seu lado e impede novas emissões desse lado por oito segundos.
+- **Jardim da Lua:** setores de espinhos aplicam dano e uma maldição de seis
+  segundos. As Flores da Lua removem a maldição do usuário e curam oito PV;
+  cada flor tem recarga compartilhada de 12 segundos.
+- **Santuário Glacial:** faixas de cristais alternam entre três corredores.
+  Saia do aviso antes do feixe; o gelo mantém o movimento preciso, sem deslizar.
+- **Coliseu das Lâminas:** derrote duas ondas de Gladiadores de Bronze antes de
+  enfrentar Jefferson. São um e dois gladiadores no solo, ou dois e três em dupla.
+  Há dois segundos de intervalo e 15 PV de recuperação ao terminar cada onda.
+  O contador de interrupção propõe interromper um Cataclismo durante o duelo.
+- **Porto da Tempestade:** descargas marcam uma posição antes de atingir o chão.
+  Ative um para-raios para aterrar uma descarga já avisada ou a próxima;
+  cada para-raios tem dez segundos de recarga.
+
+![Porto da Tempestade no Godot](Art3D/Source/Arenas/Previews/dock.png)
 
 - **Aurora:** Mana, Shadow Bolt, Corruption, Curse of Death e Soul Reap. As duas
   maldições causam dano ao longo do tempo e fortalecem Soul Reap. Dot Master tem
@@ -49,7 +73,7 @@ Mover durante uma conjuração cancela o lançamento antes de consumir recurso e
 recarga. O HUD apresenta o recurso, passiva, alvo aliado, conjuração e DoTs próprios.
 
 - **WASD:** movimento no plano XZ; **roda do mouse:** zoom da câmera elevada.
-- **Clique esquerdo:** selecionar inimigo ou aliado; **Tab:** selecionar Jefferson.
+- **Clique esquerdo:** selecionar inimigo ou aliado; **Tab:** selecionar um inimigo vivo.
   **Botão direito** ou **Ataque:** ligar/desligar os básicos, respeitando o alcance
   e o intervalo da classe. As quatro habilidades abaixo são as de **Tiagolas**.
 - **1 — Corte Cruzado:** 18 + 4 por Cadência consumida; gera 10 Fúria; recarga 6 s.
@@ -65,7 +89,7 @@ recarga. O HUD apresenta o recurso, passiva, alvo aliado, conjuração e DoTs pr
 
 O servidor simula movimento, colisões, danos, recursos e recargas. O cliente envia
 intenção de movimento e pedidos de habilidade. Snapshots a 20 Hz sincronizam
-vida, posição, animação, escudo, Cadência, recursos, boss e rodada; comandos de
+vida, posição, animação, escudo, Cadência, recursos, boss, arena e rodada; comandos de
 rodadas antigas e vetores inválidos são recusados. Morte e fim da luta cancelam
 golpes pendentes e habilidades contínuas. O resultado permite reiniciar a rodada.
 
@@ -92,6 +116,8 @@ Validação: `python tests/run_checks.py --godot <caminho-do-Godot> --network` i
 os 24 slots de habilidades, passivas, combate 3D, animações, colisões, tamanhos de
 janela e testes com dois processos ENet, incluindo classes diferentes, cura entre
 jogadores, campos, seleção no lobby, entrada tardia e reconexão, além das regressões 2D.
+As suítes `arenas_3d` e `arenas_3d_network` cobrem as seis regras de arena,
+interações, ondas, navegação e ordenação dos estados de rede.
 
 ## Executar
 

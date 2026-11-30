@@ -22,6 +22,10 @@ var bottom: VBoxContainer
 var hero_title: Label
 var hero_details: Label
 var hero_selector: HBoxContainer
+var arena_menu: OptionButton
+var arena_lobby: OptionButton
+var arena_description: Label
+var arena_status: Label
 
 func _ready() -> void:
 	root = Control.new()
@@ -30,6 +34,8 @@ func _ready() -> void:
 	add_child(root)
 	var theme = Theme.new()
 	theme.default_font_size = 16
+	theme.set_color("font_outline_color","Label",Color("101722"))
+	theme.set_constant("outline_size","Label",2)
 	for type in ["PanelContainer", "Button", "LineEdit"]:
 		var style = StyleBoxFlat.new()
 		style.bg_color = Color("16212eed")
@@ -95,8 +101,13 @@ func _ready() -> void:
 	status = label("", 15, Color("f1d4a6"))
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bottom.add_child(status)
-	var tips = label("WASD mover   •   Clique / Tab alvo   •   Botão direito ataque   •   1 2 3 R habilidades   •   F interromper   •   Roda zoom", 13)
+	arena_status = label("",13,Color("b5cddd"))
+	arena_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	arena_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bottom.add_child(arena_status)
+	var tips = label("WASD mover • Clique/Tab alvo • Dir. ataque • 1/2/3/R habilidades • F interromper • E interagir • Roda zoom", 13)
 	tips.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tips.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom.add_child(tips)
 	skill_bar = GridContainer.new()
 	skill_bar.columns = 6
@@ -148,8 +159,14 @@ func build_menu() -> void:
 	menu.offset_top = -265
 	menu.offset_bottom = 265
 	root.add_child(menu)
+	menu.theme = root.theme.duplicate()
+	for state in ["normal","hover","pressed","disabled"]:
+		var compact = root.theme.get_stylebox(state,"Button").duplicate()
+		compact.content_margin_top = 8
+		compact.content_margin_bottom = 8
+		menu.theme.set_stylebox(state,"Button",compact)
 	menu_box = VBoxContainer.new()
-	menu_box.add_theme_constant_override("separation", 8)
+	menu_box.add_theme_constant_override("separation", 6)
 	menu.add_child(menu_box)
 	menu_box.add_child(label("WORLD OF COPYCRAFT / 3D", 14, Color("e8c593")))
 	hero_selector = HBoxContainer.new()
@@ -161,9 +178,11 @@ func build_menu() -> void:
 	hero_selector.add_child(hero_title)
 	hero_selector.add_child(button("›", func(): cycle_hero(1)))
 	hero_details = label("", 14)
-	hero_details.custom_minimum_size = Vector2(480, 120)
+	hero_details.custom_minimum_size = Vector2(480, 92)
 	hero_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_box.add_child(hero_details)
+	arena_menu = build_arena_picker(menu_box)
+	arena_menu.name = "ArenaMenu"
 	var play_row = HBoxContainer.new()
 	menu_box.add_child(play_row)
 	var solo = button("Jogar solo", func(): arena.start_solo())
@@ -183,7 +202,7 @@ func build_menu() -> void:
 	var return_button = button("Voltar ao jogo 2D", func(): arena.return_to_2d())
 	return_button.name = "Return2D"
 	menu_box.add_child(return_button)
-	menu_box.add_child(label("6 heróis • WASD + 1/2/3/R • UDP 8083", 12, Color("a5b3c0")))
+	menu_box.add_child(label("6 heróis • 6 arenas • WASD + 1/2/3/R • UDP 8083", 12, Color("a5b3c0")))
 	var lobby_choices = HBoxContainer.new()
 	lobby_choices.name = "LobbyChoices"
 	lobby_choices.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -195,6 +214,35 @@ func build_menu() -> void:
 		var option = button(HeroCatalog3D.HEROES[id].name, func(): arena.select_hero(id))
 		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lobby_choices.add_child(option)
+	var map_choices = HBoxContainer.new()
+	map_choices.name = "ArenaChoices"
+	map_choices.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	map_choices.offset_left = 24
+	map_choices.offset_right = -24
+	map_choices.offset_top = 190
+	root.add_child(map_choices)
+	arena_lobby = build_arena_picker(map_choices)
+	arena_lobby.name = "ArenaLobby"
+	arena_description = label("",13)
+	arena_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	arena_description.custom_minimum_size.x = 200
+	arena_description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_choices.add_child(arena_description)
+
+func build_arena_picker(parent: Control) -> OptionButton:
+	var row = HBoxContainer.new()
+	parent.add_child(row)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label("ARENA",12,Color("e5c58e")))
+	var option = OptionButton.new()
+	option.custom_minimum_size.x = 240
+	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(option)
+	for id in ArenaCatalog3D.IDS:
+		option.add_item(ArenaCatalog3D.definition(id).name)
+		option.set_item_tooltip(option.item_count-1,ArenaCatalog3D.definition(id).description)
+	option.item_selected.connect(func(index): arena.select_arena(ArenaCatalog3D.IDS[index]))
+	return option
 
 func cycle_hero(direction: int) -> void:
 	var index = HeroCatalog3D.ORDER.find(arena.selected_hero)
@@ -211,6 +259,9 @@ func resize_layout() -> void:
 		control.custom_minimum_size.x = 125 if small else 160
 		control.add_theme_font_size_override("font_size", 12 if small else 16)
 	player_status.custom_minimum_size.x = 190 if small else 240
+	result.add_theme_font_size_override("font_size",22 if small else 28)
+	result.offset_top = -45 if small else -80
+	result.offset_bottom = 50 if small else 40
 
 func has_text_focus() -> bool:
 	return root.get_viewport().gui_get_focus_owner() is LineEdit
@@ -224,6 +275,15 @@ func _process(_delta: float) -> void:
 	start_button.text = "Começar combate" if arena.phase == "lobby" else "Jogar novamente"
 	result.visible = arena.phase in ["lobby", "victory", "defeat"]
 	root.get_node("LobbyChoices").visible = arena.phase == "lobby"
+	root.get_node("ArenaChoices").visible = arena.phase in ["lobby","victory","defeat"]
+	for picker in [arena_menu,arena_lobby]:
+		picker.select(ArenaCatalog3D.IDS.find(arena.selected_arena))
+		picker.disabled = not arena.multiplayer.is_server() or arena.phase == "active"
+	arena_description.text = ArenaCatalog3D.definition(arena.selected_arena).description if arena.multiplayer.is_server() else "Arena definida pelo anfitrião"
+	arena_status.visible = arena.phase != "menu"
+	arena_status.text = arena.rules.status_text()
+	if arena.rules.marks.has(arena.multiplayer.get_unique_id()):
+		arena_status.text += " • Maldição da Lua %.0f s" % ceilf(arena.rules.marks[arena.multiplayer.get_unique_id()])
 	var selected: Dictionary = HeroCatalog3D.HEROES[arena.selected_hero]
 	hero_title.text = selected.name + "  %d/6" % [HeroCatalog3D.ORDER.find(arena.selected_hero) + 1]
 	var descriptions: Array[String] = []
@@ -234,8 +294,9 @@ func _process(_delta: float) -> void:
 	if root.size.x >= 1100:
 		menu.position.x = 24
 	var player = arena.actors.get(arena.multiplayer.get_unique_id())
+	var player_count = arena.actors.values().filter(func(actor): return not actor.enemy).size()
 	if arena.phase == "lobby":
-		result.text = "SALA COOPERATIVA\n%d / 2 jogadores\n%s" % [arena.actors.size() - 1, "Inicie quando estiver pronto" if arena.multiplayer.is_server() else "Aguardando o anfitrião"]
+		result.text = "SALA COOPERATIVA\n%d / 2 jogadores\n%s" % [player_count, "Inicie quando estiver pronto" if arena.multiplayer.is_server() else "Aguardando o anfitrião"]
 	elif arena.phase in ["victory", "defeat"]:
 		result.text = ("VITÓRIA!" if arena.phase == "victory" else "O GRUPO CAIU") + ("\nDano causado: %d • Absorvido: %d" % [player.total_damage, player.total_absorbed] if player != null else "")
 	if player == null:
@@ -244,10 +305,10 @@ func _process(_delta: float) -> void:
 	player_status.text = hero.name.to_upper() + "\nVida %d/%d  •  Escudo %d\n%s %d/%d\n%s" % [player.hp, player.max_hp, player.shield + player.aux_shield, hero.resource, player.fury, hero.cap, player.passive_status()]
 	if player.kit and not player.kit.cast_id.is_empty():
 		player_status.text += "\n%s %.1f s" % [HeroCatalog3D.ability(player.kit.cast_id).name, player.kit.cast_remaining]
-	room_status.text = "SOLO" if arena.training else ("ANFITRIÃO • %d / 2" % [arena.actors.size() - 1] if arena.multiplayer.is_server() else "CONECTADO • COOPERATIVO")
+	room_status.text = "SOLO" if arena.training else ("ANFITRIÃO • %d / 2" % [player_count] if arena.multiplayer.is_server() else "CONECTADO • COOPERATIVO")
 	var boss = arena.actors.get(-1)
 	if boss != null:
-		boss_status.text = "JEFFERSON, O ARCANISTA\n%d / %d" % [boss.hp, boss.max_hp]
+		boss_status.text = "COLISEU • ONDAS" if boss.dormant else "JEFFERSON, O ARCANISTA\n%d / %d" % [boss.hp, boss.max_hp]
 	var selected_target = arena.actors.get(arena.local_target)
 	if selected_target != null and not selected_target.enemy:
 		boss_status.text += "\nAlvo: %s • %d/%d" % [HeroCatalog3D.HEROES[selected_target.hero_id].name, selected_target.hp, selected_target.max_hp]

@@ -1,91 +1,96 @@
 extends Node3D
 
+var map_id = "ruins"
+
 func _ready() -> void:
+	name = "Scenery_" + map_id
+	collider(Vector3(0,-.3,0), Vector3(23,.55,17))
+	for x in [-11.0,11.0]:
+		collider(Vector3(x,.4,0), Vector3(.4,.8,16.3))
+	for z in [-8.0,8.0]:
+		collider(Vector3(0,.4,z), Vector3(22.4,.8,.4))
+	var data = ArenaCatalog3D.definition(map_id)
+	for rect in ArenaCatalog3D.obstacles(map_id):
+		var center = rect.get_center()
+		collider(Vector3(center.x, data.obstacle_height * .5, center.y), Vector3(rect.size.x, data.obstacle_height, rect.size.y))
+	if DisplayServer.get_name() == "headless":
+		return
 	var environment = WorldEnvironment.new()
 	var settings = preload("res://Scripts/3D/RenderQuality3D.gd").environment()
+	settings.background_color = Color(data.sky)
+	settings.fog_enabled = true
+	settings.fog_light_color = Color(data.sky)
+	settings.fog_density = .003
 	environment.environment = settings
 	add_child(environment)
 	var sun = DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55, -30, 0)
-	sun.light_color = Color("fff0df")
-	sun.light_energy = 1.15
+	sun.rotation_degrees = Vector3(-55,-30,0)
+	sun.light_color = Color(data.sun)
+	sun.light_energy = data.energy
 	sun.shadow_enabled = true
-	# Meter-scale faces need a tighter shadow range and enough normal offset to
-	# avoid self-shadow speckling on the painted skin and hair.
-	sun.directional_shadow_max_distance = 30.0
-	sun.shadow_normal_bias = 4.0
-	sun.shadow_bias = 0.5
+	sun.directional_shadow_max_distance = 40
+	sun.shadow_normal_bias = 4
+	sun.shadow_bias = .5
 	add_child(sun)
 	var fill = DirectionalLight3D.new()
-	fill.rotation_degrees = Vector3(-30, 145, 0)
-	fill.light_color = Color("c0dbff")
-	fill.light_energy = 0.18
+	fill.rotation_degrees = Vector3(-30,145,0)
+	fill.light_color = Color("b4cee5")
+	fill.light_energy = .18
 	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(fill)
-	box(Vector3(0, -0.3, 0), Vector3(23, 0.55, 17), Color("27313b"), true)
-	var palette = [Color("3e494d"), Color("444e50"), Color("38464c"), Color("465155")]
-	for x in range(-11, 11):
-		for z in range(-8, 8):
-			box(Vector3(x + 0.5, -0.035, z + 0.5), Vector3(0.994, 0.06, 0.994), palette[posmod(x * 13 + z * 7, palette.size())])
-	for x in [-11.0, 11.0]:
-		box(Vector3(x, 0.4, 0), Vector3(0.4, 0.8, 16.3), Color("566166"), true)
-	for z in [-8.0, 8.0]:
-		box(Vector3(0, 0.4, z), Vector3(22.4, 0.8, 0.4), Color("566166"), true)
-	for x in [-3.8, 3.8]:
-		for z in [-0.3]:
-			box(Vector3(x, 0.18, z), Vector3(1.35, 0.36, 1.35), Color("5c6569"), true)
-			box(Vector3(x, 0.85, z), Vector3(0.95, 1.1, 0.95), Color("6b7475"), true)
-			box(Vector3(x, 1.48, z), Vector3(1.2, 0.18, 1.2), Color("8a887a"))
-	for x in [-9.0, 9.0]:
-		for z in [-6.0, 6.0]:
-			box(Vector3(x, 0.6, z), Vector3(0.5, 1.2, 0.5), Color("636564"))
-			var glow = MeshInstance3D.new()
-			var sphere = SphereMesh.new()
-			sphere.radius = 0.16
-			sphere.height = 0.35
-			glow.mesh = sphere
-			glow.position = Vector3(x, 1.35, z)
-			var fire = StandardMaterial3D.new()
-			fire.albedo_color = Color("ffc27b")
-			fire.emission_enabled = true
-			fire.emission = Color("ff992b")
-			fire.emission_energy_multiplier = 3
-			glow.material_override = fire
-			add_child(glow)
-			var light = OmniLight3D.new()
-			light.position = glow.position
-			light.light_color = Color("ffb563")
-			light.light_energy = 2
-			light.omni_range = 4
-			add_child(light)
-	var center = Tiagolas3D.torus(2.8, Color("607b83"))
-	center.position.y = 0.015
-	add_child(center)
+	var model = load(ArenaCatalog3D.model_path(map_id)).instantiate()
+	model.name = "ArenaModel"
+	add_child(model)
+	for mesh in model.find_children("*","MeshInstance3D",true,false):
+		for surface in mesh.mesh.get_surface_count():
+			var source = mesh.get_active_material(surface) as BaseMaterial3D
+			if source == null:continue
+			var material = source.duplicate() as BaseMaterial3D
+			material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			mesh.set_surface_override_material(surface,material)
+			if map_id == "coliseum" and source.resource_name.begins_with("floor"):
+				var sand = ShaderMaterial.new()
+				sand.shader = preload("res://Art3D/Arenas/Sand.gdshader")
+				sand.set_shader_parameter("sand_color",material.albedo_color)
+				mesh.set_surface_override_material(surface,sand)
+	var landscape = MeshInstance3D.new()
+	var plane = PlaneMesh.new()
+	plane.size = Vector2(120,120)
+	plane.subdivide_width = 64 if map_id == "dock" else 1
+	plane.subdivide_depth = plane.subdivide_width
+	landscape.mesh = plane
+	landscape.position.y = -1 if map_id == "dock" else -2.2
+	var ground = StandardMaterial3D.new()
+	ground.albedo_color = Color(data.ground)
+	ground.roughness = .95
+	landscape.material_override = ground
+	if map_id == "dock":
+		var water = ShaderMaterial.new()
+		water.shader = preload("res://Art3D/Arenas/Sea.gdshader")
+		landscape.material_override = water
+	landscape.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(landscape)
+	if map_id == "forge":
+		light(Vector3(0,2,-7.8), Color("ffad69"), 2, 9)
+	elif map_id in ["ruins", "garden"]:
+		light(Vector3(0,2.2,-7), Color("b9a4ee"), .6, 8)
 
-func box(point: Vector3, dimensions: Vector3, color: Color, solid: bool = false) -> void:
-	var mesh = MeshInstance3D.new()
-	var geometry = BoxMesh.new()
-	geometry.size = dimensions
-	mesh.mesh = geometry
-	mesh.position = point
-	var material = StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.9
-	mesh.material_override = material
-	if dimensions.y < 0.1:
-		var stone = ShaderMaterial.new()
-		stone.shader = preload("res://Art3D/Stone.gdshader")
-		stone.set_shader_parameter("stone_color", color)
-		mesh.material_override = stone
-	add_child(mesh)
-	if solid:
-		var body = StaticBody3D.new()
-		body.collision_layer = 1
-		body.collision_mask = 0
-		body.position = point
-		var collider = CollisionShape3D.new()
-		var shape = BoxShape3D.new()
-		shape.size = dimensions
-		collider.shape = shape
-		body.add_child(collider)
-		add_child(body)
+func light(point: Vector3, color: Color, energy: float, radius: float) -> void:
+	var lamp = OmniLight3D.new()
+	lamp.position = point
+	lamp.light_color = color
+	lamp.light_energy = energy
+	lamp.omni_range = radius
+	add_child(lamp)
+
+func collider(point: Vector3, dimensions: Vector3) -> void:
+	var body = StaticBody3D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.position = point
+	var shape = BoxShape3D.new()
+	shape.size = dimensions
+	var collision = CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)

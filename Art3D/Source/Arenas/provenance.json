@@ -1,0 +1,160 @@
+{
+  "date": "2026-11-30",
+  "project": "https://github.com/cgcarvalho/WowCopyCraftMultiplayer",
+  "branch": "feat/godot-3d",
+  "tools": {
+    "geometry": "Blender 5.3 local deterministic Python builders",
+    "textures": "OpenAI built-in image_gen, no API/CLI fallback",
+    "rendering": "Godot 4.7.1 Forward+ native Vulkan capture"
+  },
+  "approved_reference": {
+    "file": "approved-concepts.png",
+    "sha256": "7b2909524091f2ca39a552ae34b92522997424cb706515877f1f52ef11adff61",
+    "prompt": "concept-prompt.txt",
+    "role": "User-approved visual direction; runtime assets are actual 3D geometry."
+  },
+  "textures": [
+    {
+      "file": "Textures/Stone.png",
+      "sha256": "5f89e69288539e7c7bb677f6fccec45a9e0c04971f78306b4334aabb174ba85c",
+      "origin": "OpenAI built-in image_gen",
+      "original_filename": "exec-777b12a6-7db9-4e13-b10e-6549541c025f.png",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "usage": "tileable neutral diffuse albedo, tinted by 3D materials",
+      "prompts": "Textures/prompts.json"
+    },
+    {
+      "file": "Textures/Wood.png",
+      "sha256": "185e20a2f1ed878c7624562ecf37133abbdc9820da7732fe4d17e3ca4949b389",
+      "origin": "OpenAI built-in image_gen",
+      "original_filename": "exec-ac721f28-c99c-4a27-81a6-da190a9dd14e.png",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "usage": "tileable neutral diffuse albedo, tinted by 3D materials",
+      "prompts": "Textures/prompts.json"
+    }
+  ],
+  "arenas": [
+    {
+      "arena": "ruins",
+      "triangles": 42238,
+      "materials": 12,
+      "floor_meters": [
+        23,
+        17
+      ],
+      "runtime": "Art3D/Arenas/ruins.glb",
+      "source": "ruins.blend",
+      "sha256": "8eec56561a0e856194ea945e129abed07ff5bf75365be163f3edf4398d035d3e",
+      "builder": "tools/blender/build_arenas.py",
+      "preview": "Previews/ruins.png"
+    },
+    {
+      "arena": "forge",
+      "triangles": 39424,
+      "materials": 14,
+      "floor_meters": [
+        23,
+        17
+      ],
+      "runtime": "Art3D/Arenas/forge.glb",
+      "source": "forge.blend",
+      "sha256": "85663c25add864c10876114b83669fe4737784fb08f963adcff5d8925a720ca0",
+      "builder": "tools/blender/build_arenas.py",
+      "preview": "Previews/forge.png"
+    },
+    {
+      "arena": "garden",
+      "triangles": 63784,
+      "materials": 14,
+      "floor_meters": [
+        23,
+        17
+      ],
+      "runtime": "Art3D/Arenas/garden.glb",
+      "source": "garden.blend",
+      "sha256": "f21111ddc5b952893b2973f059b20d8edfb5d33231c95db024bb2dcede23e4ee",
+      "builder": "tools/blender/build_arenas.py",
+      "preview": "Previews/garden.png"
+    },
+    {
+      "arena": "glacier",
+      "triangles": 37488,
+      "materials": 14,
+      "floor_meters": [
+        23,
+        17
+      ],
+      "runtime": "Art3D/Arenas/glacier.glb",
+      "source": "glacier.blend",
+      "sha256": "2ada7106948ab05d021e0883df3d74a5791cedcabcfd35a2eda7730560cbe43d",
+      "builder": "tools/blender/build_arenas.py",
+      "preview": "Previews/glacier.png"
+    },
+    {
+      "arena": "coliseum",
+      "triangles": 39016,
+      "materials": 12,
+      "floor_meters": [
+        23,
+        17
+      ],
+      "runtime": "Art3D/Arenas/coliseum.glb",
+      "source": "coliseum.blend",
+      "sha256": "1938e560c2f7432d4d9548d029d3d976d2d507e4d1744ab087e3a6181d52a043",
+      "builder": "tools/blender/build_arenas.py",
+      "preview": "Previews/coliseum.png"
+    },
+    {
+      "arena": "dock",
+      "triangles": 42018,
+      "materials": 17,
+      "floor_meters": [
+        23,
+        17
+      ],
+      "runtime": "Art3D/Arenas/dock.glb",
+      "source": "dock.blend",
+      "sha256": "659793f0a19fca1d7968018928f169c62242519bb44c441d42812008eac0ec94",
+      "builder": "tools/blender/build_arenas.py",
+      "preview": "Previews/dock.png"
+    }
+  ],
+  "gladiator": {
+    "runtime": "Art3D/BronzeGladiator/BronzeGladiator.glb",
+    "source": "BronzeGladiator.blend",
+    "sha256": "eb339d2195a512a6437b4b513b8a512efbf7d68dbe12a379c3d939764f81a14a",
+    "builder": "tools/blender/build_gladiator.py",
+    "bones": 18,
+    "animations": [
+      "idle",
+      "run",
+      "dash",
+      "spin",
+      "guard",
+      "cross",
+      "cast",
+      "shoot",
+      "dual_attack",
+      "hit",
+      "death",
+      "attack",
+      "backpedal",
+      "strafe_left",
+      "strafe_right",
+      "charge",
+      "cleave",
+      "second_wind",
+      "bladestorm"
+    ],
+    "origin": "Original bronze construct built and rigged locally in Blender; closed helmet, no face reference."
+  },
+  "material_export": "glTF baseColorFactor postprocess preserves authored material tints without changing image pixels.",
+  "gameplay": "Authoritative server colliders, interactions and hazards are separate from visual GLBs.",
+  "runtime_dependencies": "All assets and inputs are versioned locally; no external service required to play or rebuild."
+}

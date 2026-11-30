@@ -1,4 +1,50 @@
-# Personagens 3D
+# Arte 3D
+
+## Arenas
+
+As seis arenas usam malhas 3D próprias, materiais e iluminação por cenário:
+Ruínas Arcanas, Forja de Cobre, Jardim da Lua, Santuário Glacial, Coliseu das
+Lâminas e Porto da Tempestade. Os pisos medem 23 × 17 m; a área de movimento
+fica dentro dessa borda. Os obstáculos possuem colisão e os inimigos contornam
+os dois pedestais centrais. Os avisos de perigo usam a mesma geometria das
+regras de dano, calculadas exclusivamente no servidor.
+
+![Arenas aprovadas como referência de direção artística](Source/Arenas/approved-concepts.png)
+
+Os GLBs de runtime ficam em `Arenas`. `Source/Arenas` preserva os projetos
+Blender editáveis, texturas, prompts, referência aprovada, capturas reais do
+Godot e `provenance.json`. O construtor local produz arquitetura, esculturas,
+adereços e UVs; duas texturas de albedo foram geradas com a ferramenta integrada
+de imagens e são preservadas em `Source/Arenas/Textures`.
+Os cenários variam de 37 mil a 64 mil triângulos, com as superfícies estáticas
+agrupadas por material. Os albedos usam mipmaps e compressão VRAM de alta qualidade.
+Mar e areia recebem shaders próprios; o movimento do mar é apenas visual.
+
+O Gladiador de Bronze do Coliseu tem modelo próprio, elmo fechado, espada,
+escudo, rig de 18 ossos e clipes de combate e locomoção. Sua fonte fica em
+`Source/Arenas/BronzeGladiator.blend`; o GLB fica em `BronzeGladiator`.
+Reconstrução local, sem serviços externos:
+
+```powershell
+blender --background --python tools/blender/build_arenas.py -- --source Art3D/Source/Arenas --output Art3D/Arenas
+blender --background --python tools/blender/build_gladiator.py -- --source Art3D/Source/Arenas --output Art3D/BronzeGladiator
+godot --headless --editor --path . --import
+godot --path . res://tests/arenas_3d_preview.tscn --resolution 1280x720 --write-movie C:/Temp/arenas.avi --fixed-fps 30 -- --demo --output=C:/Temp/arenas-frames
+```
+
+O exportador aplica os fatores de cor ao JSON dos materiais glTF depois da
+exportação, preservando geometria e imagens. Esse passo mantém no Godot as
+cores compostas dos materiais Blender. `--materials-only` reaplica apenas esse
+ajuste aos GLBs existentes. As fontes têm `.gdignore` e não entram no runtime.
+
+`ArenaCatalog3D` define cenários e objetos; `ArenaRules3D` executa perigos,
+interações e ondas; `ArenaMechanicsView3D` desenha esse estado. O anfitrião
+controla a escolha e valida distância, rodada, vida e recarga de cada interação.
+Frames a 20 Hz comprimidos com DEFLATE carregam também os atores dinâmicos;
+rosters confiáveis e frames compartilham a ordenação para impedir regressões
+de estado. Mensagens maiores que o orçamento de 1.200 bytes usam entrega confiável.
+
+## Personagens
 
 Tiagolas, Aurora, Sir Gura, Charger, Luluzinha (`Lulu`) e Téo (`Teo`) usam a
 prancha de arte aprovada em `Source/Unified/approved-lineup.png`. Os modelos

@@ -7,7 +7,13 @@ const Encounter = preload("res://Scripts/3D/Encounter3D.gd")
 const SkillFX = preload("res://Scripts/3D/SkillFX3D.gd")
 const ProjectileFX = preload("res://Scripts/3D/ProjectileFX3D.gd")
 const RenderQuality = preload("res://Scripts/3D/RenderQuality3D.gd")
+const Rules = preload("res://Scripts/3D/ArenaRules3D.gd")
 var selected_hero = "Tiagolas"
+var selected_arena = "ruins"
+var arena_revision = 0
+var remote_arena_revision = -1
+var scenery: Node3D
+var rules: Node
 var pending_hero: Dictionary = {}
 var aiming_skill = ""
 var ground_marker: MeshInstance3D
@@ -43,10 +49,13 @@ func _ready() -> void:
 	previous_scale_mode = get_window().content_scale_mode
 	previous_graphics = RenderQuality.apply(get_viewport())
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
-	add_child(Scenery.new())
+	replace_scenery()
 	encounter = Encounter.new()
 	encounter.arena = self
 	add_child(encounter)
+	rules = Rules.new()
+	rules.arena = self
+	add_child(rules)
 	camera = Camera3D.new()
 	camera.fov = 46
 	camera.far = 100
@@ -67,6 +76,37 @@ func _ready() -> void:
 		if arg == "--3d-solo":
 			start_solo.call_deferred()
 	show_preview()
+
+func replace_scenery() -> void:
+	if is_instance_valid(scenery):
+		remove_child(scenery)
+		scenery.queue_free()
+	scenery = Scenery.new()
+	scenery.map_id = selected_arena
+	add_child(scenery)
+
+func select_arena(id: String) -> bool:
+	if not multiplayer.is_server() or phase not in ["menu", "lobby", "victory", "defeat"] or id not in ArenaCatalog3D.IDS:
+		return false
+	if selected_arena == id:
+		return true
+	selected_arena = id
+	arena_revision += 1
+	rules.stop()
+	replace_scenery()
+	broadcast_roster()
+	return true
+
+func apply_remote_arena(id: String, revision: int) -> bool:
+	if id.is_empty():return true
+	if id not in ArenaCatalog3D.IDS or revision < remote_arena_revision:return false
+	remote_arena_revision = revision
+	arena_revision = revision
+	if selected_arena != id:
+		rules.stop()
+		selected_arena = id
+		replace_scenery()
+	return true
 
 func connected() -> void:
 	connection_pending = false
@@ -147,6 +187,7 @@ func join_game(address: String) -> Error:
 		message("Não foi possível iniciar a conexão.")
 		return error
 	connection_pending = true
+	remote_arena_revision = -1
 	multiplayer.multiplayer_peer = peer
 	message("Conectando…")
 	return OK
@@ -161,13 +202,14 @@ func initialize_world() -> void:
 func spawn_point(index: int) -> Vector3:
 	return Vector3(-1.1 if index == 0 else 1.1, 0, 2.5)
 
-func spawn_actor(id: int, is_enemy: bool, point: Vector3, hero: String = "Tiagolas") -> Tiagolas3D:
+func spawn_actor(id: int, is_enemy: bool, point: Vector3, hero: String = "Tiagolas", kind: String = "boss") -> Tiagolas3D:
 	var actor = Actor.new()
 	actor.configure_hero(hero)
 	actor.name = "Actor_" + str(id)
 	actor.arena = self
 	actor.actor_id = id
 	actor.enemy = is_enemy
+	actor.enemy_kind = kind
 	actor.position = point
 	add_child(actor)
 	actors[id] = actor
@@ -202,7 +244,8 @@ func peer_left(id: int) -> void:
 
 func broadcast_roster() -> void:
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
-		receive_roster.rpc(pack_actors(), phase, round_id, snapshot_serial, encounter.pack())
+		snapshot_serial += 1
+		receive_roster.rpc(pack_actors(), phase, round_id, snapshot_serial, encounter.pack(), selected_arena, arena_revision, rules.pack())
 
 func pack_actors() -> Array:
 	var result: Array = []
@@ -211,39 +254,68 @@ func pack_actors() -> Array:
 	return result
 
 @rpc("authority", "call_remote", "reliable")
-func receive_roster(states: Array, new_phase: String, new_round: int, serial: int, boss_state: Dictionary) -> void:
-	if new_round < round_id:
+func receive_roster(states: Array, new_phase: String, new_round: int, serial: int, boss_state: Dictionary, map_id: String = "", revision: int = -1, map_state: Dictionary = {}) -> void:
+	if new_round < round_id or (new_round == round_id and serial < last_serial):
 		return
+	if not apply_remote_arena(map_id, revision):return
+	apply_actor_states(states, true)
+	phase = new_phase
+	round_id = new_round
+	last_serial = serial
+	encounter.unpack(boss_state)
+	rules.unpack(map_state)
+	select_valid_target()
+
+func apply_actor_states(states: Array, immediate: bool) -> void:
 	var ids: Array = []
 	for state in states:
 		var id = int(state.id)
 		ids.append(id)
-		if actors.has(id) and actors[id].hero_id != state.get("hero", "Tiagolas"):
+		if actors.has(id) and (actors[id].hero_id != state.get("hero", "Tiagolas") or actors[id].enemy_kind != state.get("enemy_kind", "boss")):
 			remove_actor(id)
 		if not actors.has(id):
-			spawn_actor(id, bool(state.enemy), state.p, state.get("hero", "Tiagolas"))
-		actors[id].apply_snapshot(state, true)
+			spawn_actor(id, bool(state.enemy), state.p, state.get("hero", "Tiagolas"), state.get("enemy_kind", "boss"))
+		actors[id].apply_snapshot(state, immediate)
 	for id in actors.keys():
 		if not ids.has(id):
 			remove_actor(id)
-	phase = new_phase
-	round_id = new_round
-	last_serial = serial
-	encounter.unpack(boss_state)
-	if not actors.has(local_target) or not actors[local_target].alive():
-		local_target = -1
+
+func select_valid_target() -> void:
+	if actors.has(local_target) and actors[local_target].alive():return
+	local_target = 0
+	for actor in actors.values():
+		if actor.enemy and actor.alive():
+			local_target = actor.actor_id
+			break
 
 @rpc("authority", "call_remote", "unreliable_ordered", 1)
-func receive_snapshot(states: Array, new_phase: String, new_round: int, serial: int, boss_state: Dictionary) -> void:
+func receive_snapshot(states: Array, new_phase: String, new_round: int, serial: int, boss_state: Dictionary, map_id: String = "", revision: int = -1, map_state: Dictionary = {}) -> void:
 	if new_round < round_id or serial <= last_serial:
 		return
+	if not apply_remote_arena(map_id, revision):return
 	last_serial = serial
 	round_id = new_round
 	phase = new_phase
-	for state in states:
-		if actors.has(int(state.id)) and actors[int(state.id)].hero_id == state.get("hero", "Tiagolas"):
-			actors[int(state.id)].apply_snapshot(state)
+	apply_actor_states(states, false)
 	encounter.unpack(boss_state)
+	rules.unpack(map_state)
+	select_valid_target()
+
+func snapshot_packet() -> PackedByteArray:
+	return var_to_bytes([pack_actors(),phase,round_id,snapshot_serial,encounter.pack(),selected_arena,arena_revision,rules.pack()]).compress(FileAccess.COMPRESSION_DEFLATE)
+
+func decode_frame(packet: PackedByteArray) -> void:
+	var value = bytes_to_var(packet.decompress_dynamic(262144,FileAccess.COMPRESSION_DEFLATE))
+	if value is Array and value.size()==8:
+		receive_snapshot(value[0],value[1],value[2],value[3],value[4],value[5],value[6],value[7])
+
+@rpc("authority","call_remote","unreliable_ordered",1)
+func receive_frame(packet: PackedByteArray) -> void:
+	decode_frame(packet)
+
+@rpc("authority","call_remote","reliable",1)
+func receive_large_frame(packet: PackedByteArray) -> void:
+	decode_frame(packet)
 
 func start_round() -> void:
 	if not multiplayer.is_server() or phase not in ["menu", "lobby", "victory", "defeat"]:
@@ -264,6 +336,7 @@ func start_round() -> void:
 		actor.reset_combat()
 	encounter.reset()
 	clear_effects()
+	rules.start_round()
 	broadcast_roster()
 	message("Derrote Jefferson. Clique no alvo e use o botão direito para atacar.")
 
@@ -282,6 +355,7 @@ func finish_round(result: String) -> void:
 		if actor.kit:
 			actor.kit.reset()
 	encounter.reset()
+	rules.stop()
 	broadcast_roster()
 
 func _physics_process(delta: float) -> void:
@@ -304,7 +378,8 @@ func _physics_process(delta: float) -> void:
 					actor.auto_attack = false
 				actor.server_tick(delta)
 			encounter.server_tick(delta)
-			if not actors[-1].alive():
+			rules.tick(delta)
+			if not actors[-1].alive() and rules.stage != "waves":
 				finish_round("victory")
 			elif living_players().is_empty():
 				finish_round("defeat")
@@ -314,7 +389,11 @@ func _physics_process(delta: float) -> void:
 			send_time = 0.05
 			snapshot_serial += 1
 			if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
-				receive_snapshot.rpc(pack_actors(), phase, round_id, snapshot_serial, encounter.pack())
+				var packet = snapshot_packet()
+				if packet.size() <= 1200:
+					receive_frame.rpc(packet)
+				else:
+					receive_large_frame.rpc(packet)
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 2)
 func server_input(direction: Vector2, target: int, attacking: bool, token: int) -> void:
@@ -380,7 +459,9 @@ func hit(source: Tiagolas3D, target: Tiagolas3D, amount: int) -> bool:
 	var multiplier = source.kit.damage_multiplier() if source.kit else 1.0
 	if not target.enemy and has_aura(target):
 		multiplier *= 0.95
-	var actual = target.receive_damage(maxi(1, roundi(amount * multiplier)))
+	var power = rules.filter_damage(target, maxi(1, roundi(amount * multiplier)))
+	if power <= 0:return false
+	var actual = target.receive_damage(power)
 	source.total_damage += actual
 	if actual > 0:
 		effect("impact", source.actor_id, target.actor_id)
@@ -459,6 +540,66 @@ func enemies_near(caster: Tiagolas3D, radius: float) -> Array:
 
 func living_players() -> Array:
 	return actors.values().filter(func(actor): return not actor.enemy and actor.alive())
+
+func request_interaction() -> void:
+	if phase != "active":return
+	if multiplayer.is_server():
+		message(rules.interact(1))
+	else:
+		server_interaction.rpc_id(1, round_id)
+
+@rpc("any_peer", "call_remote", "reliable")
+func server_interaction(token: int) -> void:
+	if not multiplayer.is_server() or token != round_id:return
+	var sender = multiplayer.get_remote_sender_id()
+	command_result.rpc_id(sender, rules.interact(sender))
+
+func steer(origin: Vector3, destination: Vector3) -> Vector3:
+	var from = Vector2(origin.x,origin.z)
+	var to = Vector2(destination.x,destination.z)
+	var obstacles: Array = []
+	for shape in ArenaCatalog3D.obstacles(selected_arena):obstacles.append(shape.grow(.58))
+	for rect in obstacles:
+		if rect.has_point(from):
+			var exits = [Vector2(rect.position.x-.07,from.y),Vector2(rect.end.x+.07,from.y),Vector2(from.x,rect.position.y-.07),Vector2(from.x,rect.end.y+.07)]
+			exits.sort_custom(func(a,b): return a.distance_squared_to(from)<b.distance_squared_to(from))
+			return Vector3(exits[0].x-from.x,0,exits[0].y-from.y).normalized()
+	if path_clear(from,to,obstacles):return origin.direction_to(destination)
+	var nodes: Array = [from,to]
+	for rect in obstacles:
+		for point in [rect.position,Vector2(rect.end.x,rect.position.y),rect.end,Vector2(rect.position.x,rect.end.y)]:
+			nodes.append(point+(point-rect.get_center()).normalized()*.08)
+	var distances = [];var previous = [];var visited = []
+	for index in nodes.size():
+		distances.append(0.0 if index==0 else INF);previous.append(-1);visited.append(false)
+	for iteration in nodes.size():
+		var current = -1
+		for index in nodes.size():
+			if not visited[index] and (current<0 or distances[index]<distances[current]):current=index
+		if current<0 or is_inf(distances[current]) or current==1:break
+		visited[current]=true
+		for next in nodes.size():
+			if visited[next] or not path_clear(nodes[current],nodes[next],obstacles):continue
+			var cost = distances[current]+nodes[current].distance_to(nodes[next])
+			if cost<distances[next]:distances[next]=cost;previous[next]=current
+	var step = 1
+	while previous[step]>0:step=previous[step]
+	var point: Vector2 = nodes[step]
+	return Vector3(point.x-from.x,0,point.y-from.y).normalized()
+
+func path_clear(from: Vector2, to: Vector2, obstacles: Array) -> bool:
+	var direction = to-from
+	for rect in obstacles:
+		var low = 0.0;var high = 1.0
+		for axis in 2:
+			if absf(direction[axis])<.00001:
+				if from[axis]<rect.position[axis] or from[axis]>rect.end[axis]:low=2;break
+			else:
+				var first = (rect.position[axis]-from[axis])/direction[axis]
+				var last = (rect.end[axis]-from[axis])/direction[axis]
+				low=maxf(low,minf(first,last));high=minf(high,maxf(first,last))
+		if low<=high:return false
+	return true
 
 func effect(skill: String, id: int, target: int = 0, point: Vector3 = Vector3(INF, INF, INF)) -> void:
 	visual_effect(skill, id, target, point, round_id)
@@ -543,6 +684,9 @@ func update_camera(delta: float) -> void:
 	camera.look_at(camera_focus)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E and not hud.has_text_focus():
+		request_interaction()
+		return
 	if not aiming_skill.is_empty():
 		if event.is_action_pressed("ui_cancel") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT):
 			aiming_skill = ""
@@ -617,6 +761,8 @@ func disconnect_game(reason: String = "") -> void:
 	aiming_skill = ""
 	pending_hero.clear()
 	encounter.reset()
+	rules.stop()
+	remote_arena_revision = -1
 	clear_effects()
 	message(reason)
 

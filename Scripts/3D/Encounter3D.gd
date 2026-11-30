@@ -49,7 +49,7 @@ func server_tick(delta: float) -> void:
 	var aim = boss.position.direction_to(target.position)
 	boss.visual.rotation.y = atan2(-aim.x, -aim.z)
 	if boss.position.distance_to(target.position) > 1.25:
-		boss.velocity = aim * 1.35
+		boss.velocity = arena.steer(boss.position, target.position) * 1.35
 		boss.move_and_slide()
 		boss.position.y = 0
 	else:
@@ -60,6 +60,7 @@ func server_tick(delta: float) -> void:
 			melee_cooldown = 1.8
 	if cast_cooldown <= 0:
 		var spell = ["rupture", "lance", "channel"][spell_index % 3]
+		if spell == "channel" and arena.rules.ward_active():spell = "lance"
 		spell_index += 1
 		begin_cast(spell, boss, target)
 
@@ -117,6 +118,7 @@ func interrupt(actor: Tiagolas3D) -> String:
 	if kind != "channel":
 		return "Aguarde o Cataclismo"
 	interrupts[actor.actor_id] = 16.0
+	arena.rules.interrupts += 1
 	kind = ""
 	remaining = 0
 	cast_cooldown = 4.0

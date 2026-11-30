@@ -1,0 +1,56 @@
+[
+  {
+    "arena": "ruins",
+    "triangles": 42238,
+    "materials": 12,
+    "floor_meters": [
+      23,
+      17
+    ]
+  },
+  {
+    "arena": "forge",
+    "triangles": 39424,
+    "materials": 14,
+    "floor_meters": [
+      23,
+      17
+    ]
+  },
+  {
+    "arena": "garden",
+    "triangles": 63784,
+    "materials": 14,
+    "floor_meters": [
+      23,
+      17
+    ]
+  },
+  {
+    "arena": "glacier",
+    "triangles": 37488,
+    "materials": 14,
+    "floor_meters": [
+      23,
+      17
+    ]
+  },
+  {
+    "arena": "coliseum",
+    "triangles": 39016,
+    "materials": 12,
+    "floor_meters": [
+      23,
+      17
+    ]
+  },
+  {
+    "arena": "dock",
+    "triangles": 42018,
+    "materials": 17,
+    "floor_meters": [
+      23,
+      17
+    ]
+  }
+]
