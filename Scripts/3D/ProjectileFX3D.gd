@@ -14,6 +14,7 @@ var origin = Vector3.ZERO
 var body: Node3D
 var trail: Array[MeshInstance3D] = []
 var history: Array[Vector3] = []
+var shadow_visual: Node3D
 
 func _ready() -> void:
 	add_to_group("combat_projectiles_3d")
@@ -21,6 +22,11 @@ func _ready() -> void:
 	body = Node3D.new()
 	add_child(body)
 	body.visible = windup <= 0
+	# Basic attacks keep their small anticipation orb; the actual spell gets the skull.
+	if kind=="shadow_bolt" and windup<=0:
+		shadow_visual = preload("res://Scripts/3D/ShadowBoltFX3D.gd").new()
+		body.add_child(shadow_visual)
+		return
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -112,8 +118,14 @@ func _process(delta: float) -> void:
 		body.look_at(body.global_position + direction, up)
 	if kind == "judgement":
 		body.rotate_z(age * 10)
-	elif kind == "shadow_bolt":
+	elif kind == "shadow_bolt" and shadow_visual==null:
 		body.rotate_z(age * 5)
+	if shadow_visual!=null:
+		shadow_visual.advance(delta,progress,arena.camera)
+		if progress>=1:
+			shadow_visual.finish(arena)
+			queue_free()
+		return
 	history.push_front(global_position)
 	if history.size() > 12:
 		history.pop_back()

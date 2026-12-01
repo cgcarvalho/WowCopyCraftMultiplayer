@@ -88,6 +88,11 @@ tempos reais; habilidades instantâneas e o proc de Shadow Bolt não exibem a ba
 Conclusão, movimento, morte, fim da rodada e desconexão removem o indicador.
 No multiplayer, o progresso acompanha o estado confirmado pelo servidor.
 
+**Shadow Bolt** começa como uma esfera de fogo roxo e se transforma em uma
+caveira entre 24% e 58% do trajeto. A caveira mantém o rosto voltado para a câmera,
+deixa um rastro de chamas e se dissolve em uma onda violeta ao atingir o alvo.
+O efeito acompanha alvos em movimento e mantém o dano e o tempo de viagem da skill.
+
 A barra de ações usa **24 ícones de skill com arte padronizada**, mais símbolos
 próprios para ataque e interrupção. Os atalhos ficam sobre a imagem; nome e custo
 aparecem abaixo. A recarga tem máscara radial e contagem, com décimos nos últimos

@@ -1,0 +1,119 @@
+extends Node3D
+
+const IMPACT_TIME = .36
+const TRAIL_LENGTH = 1.4
+var arena: Node3D
+var token = 0
+var age = 0.0
+var morph = 0.0
+var impact_age = -1.0
+var face: MeshInstance3D
+var face_material: ShaderMaterial
+var ribbon: MeshInstance3D
+var ribbon_mesh: ImmediateMesh
+var trail_material: ShaderMaterial
+var light: OmniLight3D
+var shockwave: MeshInstance3D
+var shock_material: StandardMaterial3D
+var history: Array[Vector3] = []
+
+func _ready() -> void:
+	set_process(false)
+	face_material = ShaderMaterial.new()
+	face_material.shader = preload("res://Art3D/Spells/ShadowBolt.gdshader")
+	face = MeshInstance3D.new()
+	var quad = QuadMesh.new()
+	quad.size = Vector2(1.12,1.28)
+	face.mesh = quad
+	face.material_override = face_material
+	face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(face)
+	trail_material = ShaderMaterial.new()
+	trail_material.shader = preload("res://Art3D/Spells/ShadowTrail.gdshader")
+	ribbon_mesh = ImmediateMesh.new()
+	ribbon = MeshInstance3D.new()
+	ribbon.mesh = ribbon_mesh
+	ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ribbon)
+	ribbon.set_as_top_level(true)
+	ribbon.global_transform = Transform3D.IDENTITY
+	light = OmniLight3D.new()
+	light.light_color = Color("a14dff")
+	light.light_energy = .55
+	light.light_specular = 0
+	light.omni_range = 1.8
+	light.shadow_enabled = false
+	add_child(light)
+	shockwave = Tiagolas3D.torus(.3,Color("bb79ff"))
+	shock_material = shockwave.material_override.duplicate()
+	shock_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shockwave.material_override = shock_material
+	shockwave.hide()
+	add_child(shockwave)
+
+func advance(delta: float, progress: float, camera: Camera3D) -> void:
+	age += delta
+	morph = smoothstep(.24,.58,progress)
+	face_material.set_shader_parameter("morph",morph)
+	face_material.set_shader_parameter("effect_time",age)
+	trail_material.set_shader_parameter("effect_time",age)
+	face.global_basis = camera.global_basis
+	var point = global_position
+	if history.is_empty() or history[0].distance_squared_to(point)>.0001:
+		history.push_front(point)
+	if history.size()>80:history.pop_back()
+	var length_ = 0.0
+	for index in range(1,history.size()):
+		length_ += history[index-1].distance_to(history[index])
+		if length_>TRAIL_LENGTH:
+			history.resize(index+1)
+			break
+	update_ribbon(camera)
+	light.light_energy = .5+sin(age*37)*.08
+
+func update_ribbon(camera: Camera3D) -> void:
+	ribbon_mesh.clear_surfaces()
+	if history.size()<2:return
+	ribbon_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP,trail_material)
+	var distance_ = 0.0
+	for index in history.size():
+		if index>0:distance_+=history[index-1].distance_to(history[index])
+		var t = clampf(distance_/TRAIL_LENGTH,0,1)
+		var tangent = history[maxi(0,index-1)]-history[mini(history.size()-1,index+1)]
+		var side = tangent.cross(camera.global_position-history[index]).normalized()
+		if side.length_squared()<.001:side=camera.global_basis.x
+		var width = (.20+sin(t*PI)*.10)*(1-t*.75)
+		for edge in 2:
+			ribbon_mesh.surface_set_uv(Vector2(edge,t))
+			ribbon_mesh.surface_add_vertex(history[index]+side*width*(-1 if edge==0 else 1))
+	ribbon_mesh.surface_end()
+
+func finish(owner_arena: Node3D) -> void:
+	arena = owner_arena
+	token = arena.round_id
+	reparent(arena,true)
+	# Put the dissipating burst on the visible surface of large targets.
+	global_position += arena.camera.global_basis.z*.65
+	add_to_group("combat_projectiles_3d")
+	impact_age = 0
+	shockwave.show()
+	set_process(true)
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(arena) or arena.phase!="active" or arena.round_id!=token:
+		queue_free()
+		return
+	impact_age += delta
+	if impact_age>=IMPACT_TIME:
+		queue_free()
+		return
+	age += delta
+	var progress = impact_age/IMPACT_TIME
+	face.global_basis = arena.camera.global_basis
+	face_material.set_shader_parameter("effect_time",age)
+	face_material.set_shader_parameter("burst",progress)
+	trail_material.set_shader_parameter("opacity",1-progress)
+	trail_material.set_shader_parameter("effect_time",age)
+	light.light_energy = 1.6*pow(1-progress,2)
+	shockwave.global_basis = arena.camera.global_basis*Basis(Vector3.RIGHT,PI*.5).scaled(Vector3.ONE*(.45+progress*2.8))
+	shock_material.albedo_color.a = pow(1-progress,2)*.75
