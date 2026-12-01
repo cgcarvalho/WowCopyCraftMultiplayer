@@ -38,15 +38,16 @@ func _ready() -> void:
 	ribbon.set_as_top_level(true)
 	ribbon.global_transform = Transform3D.IDENTITY
 	light = OmniLight3D.new()
-	light.light_color = Color("a14dff")
-	light.light_energy = .55
+	light.light_color = Color("6322ad")
+	light.light_energy = .28
 	light.light_specular = 0
 	light.omni_range = 1.8
 	light.shadow_enabled = false
 	add_child(light)
-	shockwave = Tiagolas3D.torus(.3,Color("bb79ff"))
+	shockwave = Tiagolas3D.torus(.3,Color("6c2baa"))
 	shock_material = shockwave.material_override.duplicate()
 	shock_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shock_material.emission_energy_multiplier = .45
 	shockwave.material_override = shock_material
 	shockwave.hide()
 	add_child(shockwave)
@@ -69,7 +70,7 @@ func advance(delta: float, progress: float, camera: Camera3D) -> void:
 			history.resize(index+1)
 			break
 	update_ribbon(camera)
-	light.light_energy = .5+sin(age*37)*.08
+	light.light_energy = .23+sin(age*37)*.04
 
 func update_ribbon(camera: Camera3D) -> void:
 	ribbon_mesh.clear_surfaces()
@@ -114,6 +115,6 @@ func _process(delta: float) -> void:
 	face_material.set_shader_parameter("burst",progress)
 	trail_material.set_shader_parameter("opacity",1-progress)
 	trail_material.set_shader_parameter("effect_time",age)
-	light.light_energy = 1.6*pow(1-progress,2)
+	light.light_energy = .8*pow(1-progress,2)
 	shockwave.global_basis = arena.camera.global_basis*Basis(Vector3.RIGHT,PI*.5).scaled(Vector3.ONE*(.45+progress*2.8))
 	shock_material.albedo_color.a = pow(1-progress,2)*.75

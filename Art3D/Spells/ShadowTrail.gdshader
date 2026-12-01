@@ -21,13 +21,13 @@ void fragment() {
 	float edge = abs(UV.x - 0.5) * 2.0;
 	float flame = 1.0 - smoothstep(0.1, 1.0, edge + flow * 0.35 + detail * 0.2);
 	float fade = pow(clamp(1.0 - UV.y, 0.0, 1.0), 1.5);
-	vec3 color = mix(vec3(0.35, 0.025, 0.87), vec3(0.8, 0.33, 1.0), flame * fade);
+	vec3 color = mix(vec3(0.06, 0.003, 0.18), vec3(0.25, 0.025, 0.46), flame * fade);
 	vec2 embers = vec2(UV.x * 13.0, UV.y * 27.0 + effect_time * 11.0);
 	float spark = step(0.965, hash(floor(embers))) * (1.0 - smoothstep(0.1, 0.3, abs(fract(embers.x) - 0.5)));
-	color += vec3(0.7, 0.28, 0.8) * spark * fade;
-	float alpha = clamp(flame * fade * opacity * 0.85, 0.0, 1.0);
+	color += vec3(0.20, 0.025, 0.35) * spark * fade;
+	float alpha = clamp(flame * fade * opacity * 0.62, 0.0, 1.0);
 	if (alpha < 0.003) { discard; }
 	ALBEDO = color;
-	EMISSION = color * 0.8 * alpha;
+	EMISSION = color * 0.3 * alpha;
 	ALPHA = alpha;
 }
