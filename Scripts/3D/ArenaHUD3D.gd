@@ -2,6 +2,7 @@ extends CanvasLayer
 
 const Slot = preload("res://Scripts/3D/SkillSlot3D.gd")
 const Icons = preload("res://Scripts/3D/SkillIcons3D.gd")
+const CastBar = preload("res://Scripts/3D/CastBar3D.gd")
 
 var arena: Node3D
 var root: Control
@@ -10,6 +11,7 @@ var menu_box: VBoxContainer
 var address: LineEdit
 var status: Label
 var player_status: Label
+var cast_bar: Control
 var boss_status: Label
 var player_vitals: Control
 var boss_vitals: Control
@@ -82,6 +84,8 @@ func _ready() -> void:
 	player_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	player_status.custom_minimum_size.x = 240
 	player_column.add_child(player_status)
+	cast_bar = CastBar.new()
+	player_column.add_child(cast_bar)
 	var center = VBoxContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(center)
@@ -275,6 +279,7 @@ func resize_layout() -> void:
 		control.set_compact(small)
 	player_status.custom_minimum_size.x = 190 if small else 240
 	player_vitals.custom_minimum_size.x = 190 if small else 240
+	cast_bar.set_compact(small)
 	result.add_theme_font_size_override("font_size",22 if small else 28)
 	result.offset_top = -45 if small else -80
 	result.offset_bottom = 50 if small else 40
@@ -310,6 +315,7 @@ func _process(delta: float) -> void:
 	if root.size.x >= 1100:
 		menu.position.x = 24
 	var player = arena.actors.get(arena.multiplayer.get_unique_id())
+	cast_bar.refresh(player,delta,arena.phase=="active")
 	player_vitals.visible = player!=null
 	var player_count = arena.actors.values().filter(func(actor): return not actor.enemy).size()
 	if arena.phase == "lobby":
@@ -323,8 +329,6 @@ func _process(delta: float) -> void:
 	player_vitals.set_actor(player,hero.name.to_upper())
 	player_vitals.advance(delta)
 	player_status.text = "%s %d/%d\n%s" % [hero.resource, player.fury, hero.cap, player.passive_status()]
-	if player.kit and not player.kit.cast_id.is_empty():
-		player_status.text += "\n%s %.1f s" % [HeroCatalog3D.ability(player.kit.cast_id).name, player.kit.cast_remaining]
 	room_status.text = "SOLO" if arena.training else ("ANFITRIÃO • %d / 2" % [player_count] if arena.multiplayer.is_server() else "CONECTADO • COOPERATIVO")
 	var boss = arena.actors.get(-1)
 	boss_vitals.visible = boss!=null and not boss.dormant

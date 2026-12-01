@@ -81,6 +81,13 @@ mostra décimos e recebe destaque. Efeitos iguais de jogadores diferentes mantê
 timers separados, identificados por **EU** e **AL** quando necessário. Renovação,
 expiração e purificação são refletidas no alvo e no HUD.
 
+A **cast bar aparece abaixo do recurso e da passiva**, em um painel escuro com
+detalhes dourados. Ela mostra o ícone atual da skill, nome, preenchimento na cor
+da classe e segundos restantes. As nove habilidades com cast time usam seus
+tempos reais; habilidades instantâneas e o proc de Shadow Bolt não exibem a barra.
+Conclusão, movimento, morte, fim da rodada e desconexão removem o indicador.
+No multiplayer, o progresso acompanha o estado confirmado pelo servidor.
+
 A barra de ações usa **24 ícones de skill com arte padronizada**, mais símbolos
 próprios para ataque e interrupção. Os atalhos ficam sobre a imagem; nome e custo
 aparecem abaixo. A recarga tem máscara radial e contagem, com décimos nos últimos
