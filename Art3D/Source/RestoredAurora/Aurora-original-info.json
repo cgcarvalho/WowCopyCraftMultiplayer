@@ -1,0 +1,40 @@
+{
+  "character": "Aurora — Warlock",
+  "style_reference": "Tiagolas.blend; matching studio, lights, exposure and 2K PBR textures",
+  "tripo_task_id": "01a22746-8eb8-75d7-878a-b7b236a553bc",
+  "tripo_model_id": "01a22747-d027-74af-933d-abf54f15754a",
+  "blender": "5.3.0",
+  "vertices": 17760,
+  "triangles": 29410,
+  "textures": [
+    {
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    },
+    {
+      "size": [
+        2048,
+        2048
+      ],
+      "packed": true
+    }
+  ],
+  "height_metres_including_hat": 1.65,
+  "rigged": false,
+  "animations": 0,
+  "files": [
+    "Aurora.blend",
+    "Aurora.glb",
+    "Aurora-previa.png"
+  ]
+}

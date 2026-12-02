@@ -4,12 +4,14 @@ Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
 ## Protótipo 3D — seis heróis e seis arenas
 
-Os seis heróis usam a nova arte estilizada aprovada, com materiais PBR, ataques
-próprios e animações dedicadas às 24 habilidades. Aurora é menor, com expressão séria;
+Os seis heróis têm materiais PBR, ataques próprios e animações dedicadas às
+24 habilidades. Aurora voltou ao modelo original de chapéu lilás, cabelo castanho
+e escudo com coração, mantendo a altura menor de 1,18 m e as animações atuais.
 Sir Gura é careca; Téo tem um modelo humano completo com seus equipamentos.
-As referências, malhas de origem e fontes Blender ficam em `Art3D/Source/Unified`.
+As fontes da Aurora ativa ficam em `Art3D/Source/RestoredAurora`; as referências,
+malhas e fontes Blender da arte unificada ficam em `Art3D/Source/Unified`.
 
-![Elenco 3D no Godot com a arte unificada](Art3D/Source/Unified/roster-preview.png)
+![Elenco 3D atual no Godot](Art3D/Source/RestoredAurora/roster-preview.png)
 
 Na branch `feat/godot-3d`, execute o projeto e escolha **Jogar protótipo 3D • 6 heróis**
 no menu inicial. Também é possível abrir `Scenes/3D/Arena3D.tscn` e executar com F6.
