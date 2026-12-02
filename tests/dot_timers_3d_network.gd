@@ -6,6 +6,7 @@ var server=false
 var failures=0
 var started=0
 var renewed=false
+var finished=false
 
 func check(value: bool, title: String) -> void:
 	if value:print("PASS: "+title)
@@ -85,6 +86,7 @@ func flow() -> void:
 	arena.actor_bars.refresh()
 	check(arena.actors[-1].nameplate.card.dot_effects.size()==2,"reconnect restores ongoing host DoTs without the departed caster's poison")
 	done.rpc_id(1,failures)
+	await until(func():return finished)
 	print("DOT_TIMERS3D_NETWORK_CLIENT_PASS failures=",failures)
 	get_tree().quit(1 if failures else 0)
 
@@ -102,4 +104,10 @@ func confirm() -> void:
 func done(client_failures: int) -> void:
 	if not server:return
 	print("DOT_TIMERS3D_NETWORK_SERVER_PASS failures=",failures+client_failures)
+	acknowledge.rpc_id(multiplayer.get_remote_sender_id())
+	await get_tree().create_timer(.2).timeout
 	get_tree().quit(1 if failures+client_failures else 0)
+
+@rpc("authority","call_remote","reliable")
+func acknowledge() -> void:
+	finished=true

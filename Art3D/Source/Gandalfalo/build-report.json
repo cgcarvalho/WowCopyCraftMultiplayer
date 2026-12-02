@@ -1,0 +1,30 @@
+{
+  "hero": "Gandalfalo",
+  "height": 1.8,
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "dash",
+    "spin",
+    "guard",
+    "cross",
+    "cast",
+    "shoot",
+    "dual_attack",
+    "hit",
+    "death",
+    "attack",
+    "backpedal",
+    "strafe_left",
+    "strafe_right",
+    "frost_lance",
+    "ice_shatter",
+    "glacial_armor",
+    "blizzard",
+    "prepare_frost_lance",
+    "prepare_blizzard"
+  ],
+  "source": "Gandalfalo-decoded.glb",
+  "rig": "Local Blender humanoid with rigid staff and welded seams"
+}

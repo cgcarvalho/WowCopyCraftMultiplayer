@@ -9,7 +9,7 @@ from mathutils import Vector, Quaternion
 DIRECTIONS = {'run':(0,-1,0), 'backpedal':(0,1,0),
               'strafe_left':(1,0,0), 'strafe_right':(-1,0,0)}
 CYCLES = {'Tiagolas':20/30, 'Aurora':15/30, 'SirGura':20/30, 'Charger':20/30,
-          'Lulu':20/30, 'Teo':19/30, 'Jefferson':30/30}
+          'Lulu':20/30, 'Teo':19/30, 'Gandalfalo':20/30, 'Jefferson':30/30}
 
 
 def set_world_rotation(bone, rotation, parent_rotation):

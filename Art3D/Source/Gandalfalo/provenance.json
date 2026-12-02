@@ -1,0 +1,37 @@
+{
+  "hero": "Gandalfalo",
+  "approved_concept": "Option 5 - Sábio Errante",
+  "reference": "Reference.png",
+  "consent": "User explicitly authorized transferring the approved option 5 image to Tripo on 2026-12-02",
+  "model": {
+    "service": "Tripo Studio",
+    "family": "hd",
+    "version": "v3.1-20260211",
+    "task_id": "01a238f6-ad7c-7760-85d7-c152ba3a82cd",
+    "model_id": "01a238f8-00ba-7dba-88d5-c8fb62cf1568",
+    "triangles": 28980,
+    "pbr_resolution": 2048,
+    "original": "Gandalfalo-original.glb",
+    "original_sha256": "a4b642fd124fcef7750b49a51e69b076fa0a2344024bd5bb626e993848307a99",
+    "decoded": "Gandalfalo-decoded.glb"
+  },
+  "rig": {
+    "tool": "Blender 5.3",
+    "builder": "tools/blender/build_gandalfalo.py",
+    "bones": 18,
+    "clips": 21,
+    "height": 1.8
+  },
+  "icons": {
+    "tool": "OpenAI imagegen",
+    "atlas": "Art3D/UI/Skills/Gandalfalo.png",
+    "layout": [
+      "frost_lance",
+      "ice_shatter",
+      "glacial_armor",
+      "blizzard"
+    ],
+    "sha256": "75ec57fbd16d5d87218b9902758562660a9076467cae73915a897b10351df96b"
+  },
+  "reference_sha256": "e1abebf9e30e55900c3654ed836298873368255f0f39186b6bc4a60ed9063796"
+}

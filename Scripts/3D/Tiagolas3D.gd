@@ -102,7 +102,8 @@ func _ready() -> void:
 	add_child(nameplate)
 	if not enemy:
 		if hero_id != "Tiagolas":
-			kit = load("res://Scripts/3D/ClassKit3D.gd").new(self)
+			var kit_script = "GandalfaloKit3D" if hero_id == "Gandalfalo" else "ClassKit3D"
+			kit = load("res://Scripts/3D/%s.gd" % kit_script).new(self)
 			var presentation = load("res://Scripts/3D/ClassPresentation3D.gd").new()
 			add_child(presentation)
 		add_child(load("res://Scripts/3D/CombatPresentation3D.gd").new())

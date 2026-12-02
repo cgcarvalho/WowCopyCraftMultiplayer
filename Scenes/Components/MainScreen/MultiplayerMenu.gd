@@ -59,7 +59,7 @@ func _ready() -> void:
 	host.pressed.connect(func(): host_requested.emit())
 	var prototype = Button.new()
 	prototype.name = "Prototype3D"
-	prototype.text = "Jogar protótipo 3D • 6 heróis"
+	prototype.text = "Jogar protótipo 3D • %d heróis" % HeroCatalog3D.ORDER.size()
 	prototype.custom_minimum_size.y = 44
 	host.get_parent().add_child(prototype)
 	host.get_parent().move_child(prototype, host.get_index())

@@ -2,18 +2,21 @@
 
 Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
-## Protótipo 3D — seis heróis e seis arenas
+## Protótipo 3D — sete heróis e seis arenas
 
-Os seis heróis têm materiais PBR, ataques próprios e animações dedicadas às
-24 habilidades. Aurora voltou ao modelo original de chapéu lilás, cabelo castanho
+Os sete heróis têm materiais PBR, ataques próprios e animações dedicadas às
+28 habilidades. Aurora voltou ao modelo original de chapéu lilás, cabelo castanho
 e escudo com coração, mantendo a altura menor de 1,18 m e as animações atuais.
 Sir Gura é careca; Téo tem um modelo humano completo com seus equipamentos.
 As fontes da Aurora ativa ficam em `Art3D/Source/RestoredAurora`; as referências,
 malhas e fontes Blender da arte unificada ficam em `Art3D/Source/Unified`.
+Gandalfalo usa a opção 5 aprovada, Sábio Errante: chapéu pontudo, óculos, barba
+grisalha, roupas azul-petróleo e cajado de cristal. Suas fontes ficam em
+`Art3D/Source/Gandalfalo`.
 
-![Elenco 3D atual no Godot](Art3D/Source/RestoredAurora/roster-preview.png)
+![Elenco 3D atual no Godot](Art3D/Source/Gandalfalo/roster-preview.png)
 
-Na branch `feat/godot-3d`, execute o projeto e escolha **Jogar protótipo 3D • 6 heróis**
+Na branch `feat/godot-3d`, execute o projeto e escolha **Jogar protótipo 3D • 7 heróis**
 no menu inicial. Também é possível abrir `Scenes/3D/Arena3D.tscn` e executar com F6.
 Escolha **Jogar solo**, **Criar sala para dois** ou **Entrar na sala**. Para testar
 duas instâncias na mesma máquina, use `127.0.0.1`; em LAN, use o IP do anfitrião.
@@ -21,7 +24,7 @@ O protótipo 3D usa **ENet/UDP 8083**, com até **dois jogadores**, incluindo o 
 O botão **Começar combate** pertence ao anfitrião. Entrada durante a luta e reconexão
 recebem o estado atual, sem reiniciar a vida do boss.
 
-Escolha **Tiagolas, Aurora, Sir Gura, Charger, Luluzinha ou Téo** pelas setas do
+Escolha **Tiagolas, Aurora, Sir Gura, Charger, Luluzinha, Téo ou Gandalfalo** pelas setas do
 carrossel. O personagem aparece em 3D ao lado da ficha. O lobby também permite
 trocar a classe antes da luta; durante o combate, o servidor bloqueia a troca.
 Cada jogador pode escolher uma classe diferente ou repetir a classe do aliado.
@@ -68,8 +71,28 @@ Use **E** a até 2 m de um objeto disponível para interagir:
   Fechado. Estouro causa dano ampliado dentro dela; Sobrecarga requer uma Baliza
   próxima e aplica quatro pulsos. Seu modelo inclui cabelo cacheado, óculos,
   avental com ferramentas, tanques de cobre, arma de rebites e Baliza.
+- **Gandalfalo:** mago de gelo com 110 PV, 100 Mana e regeneração de 4/s.
+  **Zero Absoluto** dá 20% de crítico base; críticos causam o dobro, recuperam
+  3 Mana e geram um Cristal de Gelo (máximo 3, duram 10 s). Lança de Gelo e
+  Nevasca aplicam **Resfriamento** por 8 s: +10 pontos de chance de crítico por
+  acúmulo, até três. Cada mago mantém seus próprios cristais e marcas.
+  - **1 — Lança de Gelo:** 18 de dano, 10 Mana, 0,9 s de conjuração, recarga 2 s;
+    alcance 6,5 m. A marca entra depois do impacto e beneficia os próximos golpes.
+  - **2 — Estilhaçar:** instantâneo, 15 Mana, recarga 7 s; 22 de dano +8 por cristal
+    consumido. Com dois ou três cristais, garante um crítico (76 ou 92 de dano).
+    O próprio crítico já gera o próximo cristal.
+  - **3 — Armadura Glacial:** 20 Mana, recarga 18 s; escudo pessoal de 24 por 5 s
+    e +25 pontos de crítico por 6 s. Com três marcas, chega a 75% de crítico.
+    O escudo pessoal tem duração independente da proteção de aliados.
+  - **R — Nevasca:** 35 Mana, 1,2 s de conjuração, recarga 40 s; área de raio
+    2,2 m durante 6 s, com seis pulsos de 8 de dano. Cada alvo atingido pode gerar
+    um crítico e seus recursos. Sair da área evita os pulsos seguintes.
+  Prepare o alvo com Lança de Gelo, use Armadura para abrir uma janela de críticos
+  e guarde Estilhaçar para dois ou três cristais. Nevasca acelera essa sequência
+  contra grupos. Cristais orbitam o personagem e críticos mostram números azuis
+  maiores com `!`; o HUD informa a chance contra o alvo selecionado.
 
-Habilidades de chão (**Arrow Rain, Baliza, Estouro**): pressione a tecla ou botão,
+Habilidades de chão (**Arrow Rain, Baliza, Estouro, Nevasca**): pressione a tecla ou botão,
 mire e confirme com clique esquerdo; Esc ou botão direito cancela sem gasto.
 Mover durante uma conjuração cancela o lançamento antes de consumir recurso e
 recarga. O HUD apresenta barras de vida e escudo, recurso, passiva, alvo aliado,
@@ -85,7 +108,7 @@ expiração e purificação são refletidas no alvo e no HUD.
 
 A **cast bar aparece abaixo do recurso e da passiva**, em um painel escuro com
 detalhes dourados. Ela mostra o ícone atual da skill, nome, preenchimento na cor
-da classe e segundos restantes. As nove habilidades com cast time usam seus
+da classe e segundos restantes. As onze habilidades com cast time usam seus
 tempos reais; habilidades instantâneas e o proc de Shadow Bolt não exibem a barra.
 Conclusão, movimento, morte, fim da rodada e desconexão removem o indicador.
 No multiplayer, o progresso acompanha o estado confirmado pelo servidor.
@@ -97,7 +120,7 @@ O efeito acompanha alvos em movimento e mantém o dano e o tempo de viagem da sk
 A caveira tem órbitas profundas, presas, mandíbula aberta e uma fissura no crânio;
 o rastro e o impacto usam violeta profundo, com brilho contido.
 
-A barra de ações usa **24 ícones de skill com arte padronizada**, mais símbolos
+A barra de ações usa **28 ícones de skill com arte padronizada**, mais símbolos
 próprios para ataque e interrupção. Os atalhos ficam sobre a imagem; nome e custo
 aparecem abaixo. A recarga tem máscara radial e contagem, com décimos nos últimos
 três segundos. Falta de recurso e requisitos como a Baliza aparecem no botão.
@@ -125,7 +148,7 @@ vida, posição, animação, escudo, Cadência, recursos, boss, arena e rodada; 
 rodadas antigas e vetores inválidos são recusados. Morte e fim da luta cancelam
 golpes pendentes e habilidades contínuas. O resultado permite reiniciar a rodada.
 
-Este recorte contém seis heróis jogáveis e **Jefferson, o Arcanista**, com modelo
+Este recorte contém sete heróis jogáveis e **Jefferson, o Arcanista**, com modelo
 3D próprio: chapéu pontudo, rosto encoberto, olhos vermelhos, manto e cajado
 violeta. Ele tem 2,65 m, 20 ossos e 15 clipes esqueléticos, incluindo preparações
 e lançamentos próprios de Ruptura, Lança e Cataclismo, interrupção e morte.
@@ -136,7 +159,7 @@ O boss mantém 600 PV no solo e 1.000 PV com dois jogadores.
 ![Jefferson 3D no Godot](Art3D/Source/Jefferson/arena-preview.png)
 
 Cada herói tem de 19 a 22 clipes esqueléticos com fontes editáveis no Blender.
-Os sete personagens têm corrida, passos laterais e recuo com apoio dos pés;
+Os oito personagens, incluindo Jefferson, têm corrida, passos laterais e recuo com apoio dos pés;
 a cadência acompanha a velocidade e as investidas. O tronco mantém o ataque
 voltado ao alvo enquanto as pernas seguem a direção real do movimento.
 Os demais bosses, talentos, maestrias e expedições permanecem na versão 2D
@@ -145,11 +168,15 @@ Os arquivos originais da pasta de modelos são preservados. O projeto Blender ed
 e o pipeline de reexportação estão em [Art3D](Art3D/README.md).
 
 Validação: `python tests/run_checks.py --godot <caminho-do-Godot> --network` inclui
-os 24 slots de habilidades, passivas, combate 3D, animações, colisões, tamanhos de
+os 28 slots de habilidades, passivas, combate 3D, animações, colisões, tamanhos de
 janela e testes com dois processos ENet, incluindo classes diferentes, cura entre
 jogadores, campos, seleção no lobby, entrada tardia e reconexão, além das regressões 2D.
 As suítes `arenas_3d` e `arenas_3d_network` cobrem as seis regras de arena,
 interações, ondas, navegação e ordenação dos estados de rede.
+`gandalfalo_3d` cobre chances, dano crítico, cristais, marcas, custos, escudos
+independentes, seis pulsos da Nevasca e limpeza entre rodadas. A suíte
+`gandalfalo_3d_network` executa as quatro magias em dois processos, com entrada
+tardia, estado separado por autor, reconexão e rejeição de alterações do cliente.
 
 ## Executar
 

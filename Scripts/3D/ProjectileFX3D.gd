@@ -46,6 +46,27 @@ func _ready() -> void:
 		var fin = BoxMesh.new()
 		fin.size = Vector3(0.08, 0.015, 0.10)
 		mesh_part(fin, mat, body).position.z = 0.15
+	elif kind in ["ice_bolt", "frost_lance"]:
+		var crystal = CylinderMesh.new()
+		crystal.top_radius = 0
+		crystal.bottom_radius = 0.075 if kind == "frost_lance" else 0.045
+		crystal.height = 0.65 if kind == "frost_lance" else 0.30
+		crystal.radial_segments = 5
+		var tip = mesh_part(crystal, mat, body)
+		tip.rotation.x = -PI * 0.5
+		var core = mat.duplicate() as StandardMaterial3D
+		core.albedo_color = Color("e1faff")
+		core.emission = Color("c9f5ff")
+		var spine = BoxMesh.new()
+		spine.size = Vector3(0.022, 0.022, crystal.height * 0.70)
+		mesh_part(spine, core, body)
+		for index in 3:
+			var shard = PrismMesh.new()
+			shard.size = Vector3(0.06, 0.09, 0.19)
+			var fin = mesh_part(shard, mat, body)
+			var angle = index * TAU / 3
+			fin.position = Vector3(cos(angle) * 0.065, sin(angle) * 0.065, 0.11)
+			fin.rotation.z = angle
 	elif kind == "rivet_shot":
 		var rivet = CapsuleMesh.new()
 		rivet.radius = 0.035

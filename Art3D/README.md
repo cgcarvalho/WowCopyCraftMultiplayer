@@ -60,6 +60,21 @@ de estado. Mensagens maiores que o orçamento de 1.200 bytes usam entrega confi�
 
 ## Personagens
 
+**Gandalfalo** usa a opção 5 aprovada, **Sábio Errante**, com óculos, barba grisalha,
+chapéu dobrado, manto azul-petróleo, bolsa de couro e cajado com cristal azul.
+O modelo Tripo HD v3.1 tem 28.980 triângulos e texturas PBR 2K. O rig local tem
+18 ossos e 21 clipes, incluindo preparações de Lança de Gelo e Nevasca e gestos
+próprios para Estilhaçar e Armadura Glacial. A altura, incluindo o chapéu, é 1,80 m.
+O cajado tem vínculo rígido à mão e costuras coincidentes compartilham pesos.
+As fontes originais, Blender editável, prompt dos ícones, proveniência e capturas
+reais do Godot ficam em `Source/Gandalfalo`. Reconstrução:
+
+```powershell
+blender --background --python tools/blender/build_gandalfalo.py -- --source Art3D/Source/Gandalfalo/Gandalfalo-decoded.glb --output Art3D/Gandalfalo/Gandalfalo.glb
+godot --headless --editor --path . --import
+godot --path . res://tests/gandalfalo_3d_preview.tscn --resolution 1280x720 -- --output=C:/Temp/gandalfalo
+```
+
 Tiagolas, Aurora, Sir Gura, Charger, Luluzinha (`Lulu`) e Téo (`Teo`) usam a
 prancha de arte aprovada em `Source/Unified/approved-lineup.png`. Os modelos
 foram gerados no Tripo HD v3.1 a partir das referências individuais estilizadas,
@@ -195,10 +210,11 @@ acomodam mais efeitos, e a projeção também evita as áreas ocupadas pelo HUD.
 `dot_timers_3d` verifica essas regras de apresentação; `dot_timers_3d_network`
 testa entrada tardia, reaplicação e reconexão em dois processos ENet.
 
-`UI/Skills` contém sete atlas quadrados com quatro células cada: um para as
+`UI/Skills` contém oito atlas quadrados com quatro células cada: um para as
 skills de cada herói e outro para ações comuns. A arte foi criada com a ferramenta
 integrada de imagens; prompts completos, origem e hashes ficam em
-`Source/UI/SkillIcons`. `SkillIcons3D` calcula as regiões pela resolução real do
+`Source/UI/SkillIcons`; o atlas de gelo tem seu prompt em `Source/Gandalfalo`.
+`SkillIcons3D` calcula as regiões pela resolução real do
 atlas e segue a ordem das quatro habilidades em `HeroCatalog3D`. A barra e os DoTs
 usam os mesmos recursos, com mipmaps, compressão VRAM de alta qualidade e recorte
 de célula para preservar bordas e proporções.
@@ -207,7 +223,7 @@ de célula para preservar bordas e proporções.
 o mouse. A máscara de recarga é desenhada sobre o ícone, preservando a tecla e
 os textos. Nome, custo, recarga, disponibilidade e mira são atualizados a partir
 do ator. Capturas do jogo e dos estados ficam em `Source/UI/SkillIcons/Previews`;
-`skill_icons_3d` verifica as 24 associações, cliques reais, Dot Master, Baliza,
+`skill_icons_3d` verifica as 28 associações, cliques reais, Dot Master, Baliza,
 interrupção, consistência com DoTs e quatro tamanhos de janela.
 
 `Scripts/3D/RenderQuality3D.gd` aplica MSAA 4×, filtragem anisotrópica 16×,

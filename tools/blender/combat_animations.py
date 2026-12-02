@@ -11,9 +11,11 @@ SKILLS = {
     'Charger':['holy_light','judgement','consecration','divine_dawn'],
     'Lulu':['aimed_shot','poison_arrow','multishot','arrow_rain'],
     'Teo':['rivet_shot','field_beacon','valve_burst','overload'],
+    'Gandalfalo':['frost_lance','ice_shatter','glacial_armor','blizzard'],
 }
 PREPARES={'Aurora':['shadow_bolt','soul_reap'],'Charger':['holy_light','divine_dawn'],
-          'Lulu':['aimed_shot','arrow_rain'],'Teo':['rivet_shot','valve_burst','overload']}
+          'Lulu':['aimed_shot','arrow_rain'],'Teo':['rivet_shot','valve_burst','overload'],
+          'Gandalfalo':['frost_lance','blizzard']}
 BASE={'idle':2.0,'run':.8,'dash':.8,'spin':.8,'guard':.8,'cross':.7,
       'cast':.7,'shoot':.72,'dual_attack':.72,'hit':.3,'death':1.1,'attack':.72}
 
@@ -59,7 +61,7 @@ def author(rig,hero,height):
             elif clip in DIRECTIONS or motion in ['steel_step','charge']:
                 for side,sign in [('Left',1),('Right',-1)]:
                     stride=wave*sign
-                    swing={'Tiagolas':8,'Aurora':3,'SirGura':5,'Charger':4,'Lulu':3,'Teo':3}[hero]
+                    swing={'Tiagolas':8,'Aurora':3,'SirGura':5,'Charger':4,'Lulu':3,'Teo':3,'Gandalfalo':3}[hero]
                     rotate(side+'Arm',(1,0,0),-stride*swing)
                 rotate('Spine2',(1,0,0),9 if motion in ['steel_step','charge'] else (1 if clip=='backpedal' else 4))
                 rotate('Spine2',(0,0,1),wave*(1.5 if hero in ['Aurora','Lulu','Teo'] else 2.5))
@@ -78,7 +80,13 @@ def author(rig,hero,height):
                 rotate('Spine2',(1,0,0),5);bob=.004*math.sin(t*math.tau*2)
             elif clip.startswith('prepare_'):
                 skill=clip.removeprefix('prepare_')
-                if hero=='Aurora':
+                if hero=='Gandalfalo':
+                    aim=-22 if skill=='frost_lance' else -34
+                    x('RightArm',[(0,0),(.35,aim*.75),(.8,aim),(1,aim)])
+                    x('LeftArm',[(0,0),(.45,-15 if skill=='frost_lance' else -45),(1,-15 if skill=='frost_lance' else -45)])
+                    rotate('LeftHand',(0,0,1),-12*min(1,t*3))
+                    rotate('Head',(1,0,0),-4*min(1,t*2))
+                elif hero=='Aurora':
                     aim=-58 if skill=='soul_reap' else -44
                     x('RightArm',[(0,0),(.35,aim*.75),(.8,aim),(1,aim)])
                     x('LeftArm',[(0,0),(.6,-28 if skill=='soul_reap' else -12),(1,-28 if skill=='soul_reap' else -12)])
@@ -127,6 +135,10 @@ def author(rig,hero,height):
                     x('RightArm',[(0,0),(.065,-55),(.105,-45),(.24,-50),(.72,0)])
                     z('RightForeArm',[(0,0),(.065,-13),(.105,5),(.32,0)])
                     z('Spine2',[(0,0),(.065,-6),(.15,2),(.5,0)])
+                elif hero=='Gandalfalo':
+                    x('RightArm',[(0,0),(.065,-18),(.13,-30),(.3,-15),(.65,0)])
+                    x('LeftArm',[(0,0),(.08,-12),(.22,-20),(.65,0)])
+                    z('Spine2',[(0,0),(.10,4),(.35,1),(.65,0)])
                 elif hero=='Teo':
                     x('RightArm',[(0,0),(.065,-56),(.105,-46),(.2,-52),(.4,-34),(.72,0)])
                     x('RightForeArm',[(0,0),(.065,-12),(.105,2),(.22,-10),(.55,0)])
@@ -135,6 +147,25 @@ def author(rig,hero,height):
                     x('RightArm',[(0,0),(.065,-44),(.12,-57),(.28,-32),(.65,0)])
                     x('LeftArm',[(0,0),(.1,-12),(.25,-17),(.65,0)])
                     z('Spine2',[(0,0),(.065,-4),(.15,6),(.6,0)])
+            elif motion in ['frost_lance','ice_shatter','glacial_armor','blizzard']:
+                if motion=='frost_lance':
+                    x('RightArm',[(0,-22),(.10,-38),(.28,-20),(.72,0)])
+                    x('LeftArm',[(0,-15),(.10,-25),(.40,-10),(.72,0)])
+                    z('Spine2',[(0,-3),(.12,6),(.65,0)])
+                elif motion=='ice_shatter':
+                    x('LeftArm',[(0,-25),(.09,-52),(.22,-35),(.72,0)])
+                    z('LeftHand',[(0,-22),(.10,22),(.45,0)])
+                    x('RightArm',[(0,-8),(.15,-17),(.72,0)])
+                elif motion=='glacial_armor':
+                    x('LeftArm',[(0,-8),(.15,-30),(.4,-20),(.72,0)])
+                    z('LeftForeArm',[(0,0),(.18,-28),(.4,-20),(.72,0)])
+                    x('RightArm',[(0,-4),(.18,-18),(.72,0)])
+                    x('Head',[(0,0),(.2,6),(.72,0)])
+                else:
+                    x('RightArm',[(0,-34),(.12,-48),(.38,-28),(.72,0)])
+                    x('LeftArm',[(0,-45),(.12,-62),(.38,-40),(.72,0)])
+                    x('Head',[(0,-4),(.15,-8),(.72,0)])
+                    z('Spine2',[(0,-4),(.14,5),(.65,0)])
             elif motion in ['twin_cross','cleave']:
                 x('RightArm',[(0,-46),(.08,-65),(.25,-36),(.7,0)])
                 z('RightForeArm',[(0,-20),(.12,-30),(.7,0)])

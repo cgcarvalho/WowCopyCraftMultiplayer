@@ -11,6 +11,7 @@ import time
 
 PROJECT = Path(__file__).resolve().parents[1]
 OFFLINE = [
+    ('gandalfalo_3d', 'Gandalfalo 3D failures: 0'),
     ('shadow_bolt_3d', 'Shadow Bolt 3D failures: 0'),
     ('cast_bar_3d', 'Cast bar 3D failures: 0'),
     ('skill_icons_3d', 'Skill icons 3D failures: 0'),
@@ -44,6 +45,7 @@ OFFLINE = [
     ('dual_warrior', 'Dual warrior failures: 0'),
 ]
 NETWORK = [
+    ('gandalfalo_3d_network', 'GANDALFALO3D_NETWORK'),
     ('cast_bar_3d_network', 'CAST_BAR3D_NETWORK'),
     ('dot_timers_3d_network', 'DOT_TIMERS3D_NETWORK'),
     ('arenas_3d_network', 'ARENAS3D_NETWORK'),

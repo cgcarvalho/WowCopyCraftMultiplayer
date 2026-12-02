@@ -24,4 +24,4 @@ static func cell(id: String, sheet: String, index: int) -> Texture2D:
 	return result
 
 static func basic(hero: String) -> Texture2D:
-	return icon("basic_ranged" if hero in ["Aurora","Lulu","Teo"] else "basic_melee")
+	return icon("basic_ranged" if hero in ["Aurora","Lulu","Teo","Gandalfalo"] else "basic_melee")

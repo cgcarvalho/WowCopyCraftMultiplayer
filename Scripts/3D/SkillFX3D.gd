@@ -42,7 +42,37 @@ func sparks(color: Color, count: int = 10, y: float = 0.6) -> void:
 		part(mesh, Vector3(0, y, 0), color, "spark", 0.8, Vector3(cos(angle) * 1.6, 0.5 + float(index % 3) * 0.3, sin(angle) * 1.6))
 
 func build(kind: String, color: Color = Color("ffe5b3")) -> void:
-	if kind == "jefferson_rupture":
+	if kind in ["ice_shatter", "ice_critical", "frost_lance"]:
+		lifetime = 0.55 if kind == "ice_shatter" else 0.3
+		var flash = ring(0.30 if kind == "ice_shatter" else 0.16, 0, Color("c5f5ff"))
+		flash.rotation.x = PI * 0.5
+		var count = 14 if kind == "ice_shatter" else 7
+		for index in count:
+			var angle = TAU * index / count
+			var crystal = PrismMesh.new()
+			crystal.size = Vector3(0.045, 0.18, 0.055)
+			var velocity = Vector3(cos(angle), 0.1 + (index % 3) * 0.35, sin(angle)) * 1.5
+			var shard = part(crystal, Vector3.ZERO, color, "spark", 0.9, velocity)
+			shard.rotation = Vector3(angle * 0.6, angle, angle * 1.3)
+	elif kind == "glacial_armor":
+		lifetime = 5.0
+		ring(0.5, 0.06, color, "spin")
+		for index in 6:
+			var angle = TAU * index / 6
+			var plate = PrismMesh.new()
+			plate.size = Vector3(0.22, 0.40, 0.07)
+			var shard = part(plate, Vector3(cos(angle) * 0.43, 0.9, sin(angle) * 0.43), color, "armor", 0.45)
+			shard.rotation.y = -angle
+	elif kind == "blizzard":
+		lifetime = 0.75
+		ring(2.2, 0.045, color)
+		ring(1.5, 0.07, Color("c5f5ff"))
+		for index in 18:
+			var angle = TAU * index / 18
+			var shard = PrismMesh.new()
+			shard.size = Vector3(0.06, 0.27, 0.06)
+			part(shard, Vector3(cos(angle) * 1.7, 0.1, sin(angle) * 1.7), color, "rise", 0.65)
+	elif kind == "jefferson_rupture":
 		lifetime = 0.7
 		ring(1.15, 0.06, color)
 		sparks(color, 16, 0.12)
@@ -138,6 +168,11 @@ func advance(delta: float) -> void:
 			"orbit":
 				var a = age * 8 + item.origin.y * 8
 				node.position = Vector3(cos(a) * (0.4 + progress * 0.3), item.origin.y + progress * 0.5, sin(a) * (0.4 + progress * 0.3))
+			"armor":
+				var a = atan2(item.origin.z, item.origin.x) + age * 0.6
+				node.position = Vector3(cos(a) * 0.43, item.origin.y + sin(age * 3 + a) * 0.035, sin(a) * 0.43)
+				node.rotation.y = -a
+				fade = minf(1, (lifetime - age) * 2)
 			"smoke":
 				node.position += item.velocity * delta
 				node.scale = Vector3.ONE * (1 + progress * 2)

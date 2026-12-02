@@ -222,7 +222,7 @@ func build_menu() -> void:
 	var return_button = button("Voltar ao jogo 2D", func(): arena.return_to_2d())
 	return_button.name = "Return2D"
 	menu_box.add_child(return_button)
-	menu_box.add_child(label("6 heróis • 6 arenas • WASD + 1/2/3/R • UDP 8083", 12, Color("a5b3c0")))
+	menu_box.add_child(label("%d heróis • %d arenas • WASD + 1/2/3/R • UDP 8083" % [HeroCatalog3D.ORDER.size(), ArenaCatalog3D.IDS.size()], 12, Color("a5b3c0")))
 	var lobby_choices = HBoxContainer.new()
 	lobby_choices.name = "LobbyChoices"
 	lobby_choices.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -306,7 +306,7 @@ func _process(delta: float) -> void:
 	if arena.rules.marks.has(arena.multiplayer.get_unique_id()):
 		arena_status.text += " • Maldição da Lua %.0f s" % ceilf(arena.rules.marks[arena.multiplayer.get_unique_id()])
 	var selected: Dictionary = HeroCatalog3D.HEROES[arena.selected_hero]
-	hero_title.text = selected.name + "  %d/6" % [HeroCatalog3D.ORDER.find(arena.selected_hero) + 1]
+	hero_title.text = selected.name + "  %d/%d" % [HeroCatalog3D.ORDER.find(arena.selected_hero) + 1, HeroCatalog3D.ORDER.size()]
 	var descriptions: Array[String] = []
 	for id in selected.skills:
 		descriptions.append(HeroCatalog3D.ability(id).name)

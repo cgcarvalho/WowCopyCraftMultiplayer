@@ -60,7 +60,12 @@ func _ready() -> void:
 			else:
 				instant += 1
 				check(not bar.visible,"instant ability does not show a cast bar: "+id)
-	check(timed==9 and instant==15,"all nine timed and fifteen instant class skills are covered")
+	var expected_timed = 0
+	for hero_id in HeroCatalog3D.ORDER:
+		for id in HeroCatalog3D.HEROES[hero_id].skills:
+			if float(HeroCatalog3D.ability(id).cast) > 0:
+				expected_timed += 1
+	check(timed==expected_timed and timed+instant==HeroCatalog3D.ORDER.size()*4,"all timed and instant class skills are covered")
 	var hero = fresh("Aurora")
 	prepare(hero)
 	check(hero.cast("shadow_bolt",-1).is_empty(),"movement test starts a real spell")

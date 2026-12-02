@@ -76,7 +76,7 @@ func tick(delta: float) -> void:
 		var target = actor.arena.actors.get(projectile.target)
 		if target == null or not target.alive():
 			continue
-		var hit = actor.arena.hit(actor, target, projectile.power)
+		var hit = projectile_hit(projectile, target)
 		if not hit:
 			continue
 		match projectile.id:
@@ -115,12 +115,18 @@ func tick(delta: float) -> void:
 				if not target.alive() or target.position.distance_to(field.point) > field.radius:
 					continue
 				if target.enemy:
-					actor.arena.hit(actor, target, field.power)
+					field_hit(field, target)
 				elif field.id == "consecration":
 					actor.arena.heal(actor, target, 3)
 			field.tick += field.interval
 		if field.time <= 0:
 			fields.remove_at(index)
+
+func projectile_hit(projectile: Dictionary, target) -> bool:
+	return actor.arena.hit(actor, target, projectile.power)
+
+func field_hit(field: Dictionary, target) -> bool:
+	return actor.arena.hit(actor, target, field.power)
 
 func basic_attack() -> bool:
 	if not cast_id.is_empty() or not actor.alive() or actor.attack_time > 0:
@@ -282,7 +288,7 @@ func launch(id: String, target, power: int) -> void:
 	projectiles.append({"id": id, "target": target.actor_id, "power": power, "time": travel})
 	if id == "basic" and actor.hero_id in ["SirGura", "Charger"]:
 		return
-	var style = id if id != "basic" else {"Aurora": "shadow_bolt", "Lulu": "arrow", "Teo": "rivet_shot"}.get(actor.hero_id, "arrow")
+	var style = id if id != "basic" else {"Aurora": "shadow_bolt", "Lulu": "arrow", "Teo": "rivet_shot", "Gandalfalo": "ice_bolt"}.get(actor.hero_id, "arrow")
 	var tint = Color("73ef9d") if style == "poison_arrow" else Color(data().color)
 	if style in ["arrow", "aimed_shot", "multishot"]:
 		tint = Color("ffe8bd")

@@ -22,7 +22,7 @@ func _ready() -> void:
 	var encounter = arena.encounter
 	check(boss.skeleton != null and boss.skeleton.get_bone_count() == 20, "Jefferson replaces the sentinel with a 20-bone rig")
 	check(boss.visual.find_children("*", "MeshInstance3D", true, false).size() >= 2, "robe and staff import as separate skinned meshes")
-	check(HeroCatalog3D.model_height("Jefferson") == 2.65 and HeroCatalog3D.ORDER.size() == 6 and not HeroCatalog3D.HEROES.has("Jefferson"), "boss has its own height without entering player selection")
+	check(HeroCatalog3D.model_height("Jefferson") == 2.65 and not HeroCatalog3D.ORDER.has("Jefferson") and not HeroCatalog3D.HEROES.has("Jefferson"), "boss has its own height without entering player selection")
 	for clip in ["idle", "run", "attack", "prepare_rupture", "rupture", "prepare_lance", "lance", "prepare_channel", "channel", "interrupted", "hit", "death"]:
 		check(boss.animation_player.has_animation(clip) and boss.animation_player.get_animation(clip).get_track_count() > 0, "Jefferson skeletal clip: " + clip)
 	check(boss.skeleton.find_bone("WeaponL") >= 0 and boss.skeleton.find_bone("WeaponR") >= 0, "both magic sockets are imported")

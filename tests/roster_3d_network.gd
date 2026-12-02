@@ -61,11 +61,11 @@ func flow() -> void:
 	await pause(0.1)
 	arena.local_target = 1
 	arena.request_skill("holy_light")
-	await pause(1.4)
+	await until(func(): return arena.actors[1].hp == 87 and own().fury == 4)
 	check(arena.actors[1].hp == 87 and own().fury == 4, "client Holy Light heals allied player with Aura bonus")
 	arena.local_target = -1
 	arena.request_skill("judgement")
-	await pause(0.3)
+	await until(func(): return arena.actors[-1].hp == 576 and own().fury == 5)
 	check(arena.actors[-1].hp == 576 and own().fury == 5, "client Judgement generates Holy Power on server")
 	var cases = [["Aurora", "shadow_bolt", 590], ["SirGura", "charge", 584], ["Lulu", "aimed_shot", 563], ["Teo", "rivet_shot", 584]]
 	for index in cases.size():

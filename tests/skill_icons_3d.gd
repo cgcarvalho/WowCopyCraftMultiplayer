@@ -40,7 +40,7 @@ func _ready() -> void:
 				check(icon.atlas.get_size().x>=1024 and icon.region.size.x==icon.region.size.y,"high resolution square artwork for "+id)
 			count+=1
 		check(regions.size()==4 and regions[0]!=regions[1] and regions[0]!=regions[2] and regions[0]!=regions[3] and regions[1]!=regions[2] and regions[1]!=regions[3] and regions[2]!=regions[3],hero_id+" has four distinct icons")
-	check(count==24,"all 24 class abilities have been checked")
+	check(count==HeroCatalog3D.ORDER.size()*4,"all class abilities have been checked")
 	check(Icons.icon("invalid_skill")==null,"unknown skill cannot silently display another ability's icon")
 	var hero=fresh("Tiagolas")
 	var boss=arena.actors[-1]

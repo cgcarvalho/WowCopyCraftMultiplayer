@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-02",
+  "godot": "4.7.1",
+  "offline": {
+    "gandalfalo_3d": 46,
+    "shadow_bolt_3d": 31,
+    "cast_bar_3d": 124,
+    "skill_icons_3d": 120,
+    "dot_timers_3d": 35,
+    "health_bars_3d": 32,
+    "arenas_3d": 73,
+    "locomotion_3d": 125,
+    "jefferson_3d": 36,
+    "combat_animations_3d": 80,
+    "roster_3d": 85,
+    "arena_3d": 64,
+    "entry_3d": 6,
+    "regression": 18,
+    "boss_fight": 32,
+    "jefferson_tactics": 37,
+    "jefferson_animations": 33,
+    "dot_presentation": 13,
+    "hero_classes": 63,
+    "session_loop": 56,
+    "talents_report": 51,
+    "skill_tooltips": 119,
+    "selection_carousel": 24,
+    "arena_view": 18,
+    "arenas": 50,
+    "autoattack_resume": 64,
+    "warrior_animations": 29,
+    "passive_clarity": 62,
+    "fluid_combat": 49,
+    "engineer": 20,
+    "masteries_minions": 58,
+    "dual_warrior": 50
+  },
+  "network": {
+    "gandalfalo_3d_network": 17,
+    "cast_bar_3d_network": 15,
+    "dot_timers_3d_network": 12,
+    "arenas_3d_network": 24,
+    "roster_3d_network": 42,
+    "arena_3d_network": 55,
+    "boss_network": 11,
+    "class_network": 14,
+    "session_network": 27,
+    "warrior_animation_network": 13,
+    "passive_network": 13,
+    "fluid_network": 13,
+    "arena_network": 8,
+    "engineer_network": 15,
+    "party_report_network": 13,
+    "conductors_network": 81,
+    "masteries_minions_network": 46,
+    "dual_warrior_network": 24
+  },
+  "total_checks": 2146,
+  "native_qa": {
+    "renderer": "Forward+ / Vulkan, NVIDIA RTX 3070",
+    "poses": 9,
+    "selection_resolutions": [
+      "1280x720",
+      "800x600"
+    ],
+    "lobby_resolutions": [
+      "800x600"
+    ],
+    "roster": "7 heroes, 1600x900",
+    "showcase": "10 seconds, all four skills, 11 critical hits, empowered Shatter"
+  },
+  "regression_harness_fixes": [
+    "Await final RPC acknowledgment in DoT network test",
+    "Await authoritative heal/damage state in class network test"
+  ]
+}

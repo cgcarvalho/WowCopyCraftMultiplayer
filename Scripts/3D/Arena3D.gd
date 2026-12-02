@@ -457,10 +457,12 @@ func accept_command(sender: int, skill: String, target: int, token: int, point: 
 func command_result(result: String) -> void:
 	message(result)
 
-func hit(source: Tiagolas3D, target: Tiagolas3D, amount: int) -> bool:
+func hit(source: Tiagolas3D, target: Tiagolas3D, amount: int, critical: bool = false) -> bool:
 	if not multiplayer.is_server() or phase != "active" or not source.alive() or not target.alive() or source.enemy == target.enemy:
 		return false
 	var multiplier = source.kit.damage_multiplier() if source.kit else 1.0
+	if critical:
+		multiplier *= 2.0
 	if not target.enemy and has_aura(target):
 		multiplier *= 0.95
 	var power = rules.filter_damage(target, maxi(1, roundi(amount * multiplier)))
@@ -469,9 +471,9 @@ func hit(source: Tiagolas3D, target: Tiagolas3D, amount: int) -> bool:
 	source.total_damage += actual
 	if actual > 0:
 		effect("impact", source.actor_id, target.actor_id)
-		damage_event(target.position, actual, target.enemy)
+		damage_event(target.position, actual, target.enemy, false, critical)
 		if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
-			damage_event.rpc(target.position, actual, target.enemy)
+			damage_event.rpc(target.position, actual, target.enemy, false, critical)
 	return actual > 0
 
 func has_aura(recipient: Tiagolas3D) -> bool:
@@ -517,15 +519,17 @@ func projectile_event(source: int, target: int, color: Color, kind: String = "sh
 	add_child(effect)
 
 @rpc("authority", "call_remote", "unreliable", 1)
-func damage_event(point: Vector3, amount: int, enemy_hit: bool, healing: bool = false) -> void:
+func damage_event(point: Vector3, amount: int, enemy_hit: bool, healing: bool = false, critical: bool = false) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var label = Label3D.new()
-	label.text = ("+" if healing else "") + str(amount)
-	label.font_size = 52
+	label.text = ("+" if healing else "") + str(amount) + ("!" if critical else "")
+	label.font_size = 64 if critical else 52
 	label.pixel_size = 0.009
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.modulate = Color("8cf0ac") if healing else (Color("ffd28a") if enemy_hit else Color("ff7975"))
+	if critical:
+		label.modulate = Color("c1f5ff")
 	label.no_depth_test = true
 	label.position = point + Vector3(randf_range(-0.2, 0.2), 1.6, 0)
 	add_child(label)
@@ -625,22 +629,22 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 	var node = SkillFX.new()
 	node.build(skill, color)
 	var recipient = actors.get(target, actor)
-	if skill in ["impact", "holy_light", "corruption", "curse_of_death", "soul_reap"]:
+	if skill in ["impact", "holy_light", "corruption", "curse_of_death", "soul_reap", "ice_shatter", "ice_critical"]:
 		recipient.add_child(node)
-		if skill == "impact":
+		if skill in ["impact", "ice_shatter", "ice_critical"]:
 			node.position.y = recipient.effect_height()
 	elif skill == "jefferson_lance" and point.is_finite():
 		add_child(node)
 		node.position = actor.position
 		var direction = actor.position.direction_to(point)
 		node.rotation.y = atan2(-direction.x, -direction.z)
-	elif skill in ["field_beacon", "valve_burst", "arrow_rain", "jefferson_rupture"] and point.is_finite():
+	elif skill in ["field_beacon", "valve_burst", "arrow_rain", "jefferson_rupture", "blizzard"] and point.is_finite():
 		add_child(node)
 		node.position = point
 	elif skill == "overload" and actor.kit:
 		add_child(node)
 		node.position = actor.kit.beacon
-	elif skill in ["shadow_bolt", "judgement", "aimed_shot", "poison_arrow", "multishot", "rivet_shot", "twin_cross", "cleave"]:
+	elif skill in ["shadow_bolt", "judgement", "aimed_shot", "poison_arrow", "multishot", "rivet_shot", "twin_cross", "cleave", "frost_lance"]:
 		add_child(node)
 		node.global_position = actor.weapon_position()
 	else:

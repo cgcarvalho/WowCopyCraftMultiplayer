@@ -4,6 +4,7 @@ var actor
 var field_nodes: Array[Node3D] = []
 var beacon_node: Node3D
 var aura: MeshInstance3D
+var frost_crystals: Array[MeshInstance3D] = []
 var age = 0.0
 
 func _ready() -> void:
@@ -43,12 +44,33 @@ func _ready() -> void:
 		aura.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		aura.position.y = 0.03
 		add_child(aura)
+	if actor.hero_id == "Gandalfalo":
+		for index in 3:
+			var crystal = MeshInstance3D.new()
+			var shard = PrismMesh.new()
+			shard.size = Vector3(0.075, 0.17, 0.075)
+			crystal.mesh = shard
+			crystal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var frost = StandardMaterial3D.new()
+			frost.albedo_color = Color("b8edff")
+			frost.emission_enabled = true
+			frost.emission = Color("65ceff")
+			frost.emission_energy_multiplier = 1.2
+			crystal.material_override = frost
+			add_child(crystal)
+			frost_crystals.append(crystal)
 
 func _process(_delta: float) -> void:
 	if actor.kit == null:
 		return
 	var active = actor.alive() and actor.arena.phase == "active"
 	age += _delta
+	for index in frost_crystals.size():
+		var crystal = frost_crystals[index]
+		crystal.visible = active and index < actor.kit.crystals
+		var angle = age * 1.3 + index * TAU / 3
+		crystal.position = Vector3(cos(angle) * 0.5, 1.35 + sin(age * 2 + index) * 0.06, sin(angle) * 0.5)
+		crystal.rotation.y = -angle
 	beacon_node.visible = active and actor.kit.beacon_time > 0
 	if beacon_node.visible:
 		beacon_node.global_position = actor.kit.beacon
@@ -66,7 +88,16 @@ func _process(_delta: float) -> void:
 		node.global_position = field.point + Vector3.UP * 0.035
 		var ring = node.get_child(0)
 		ring.rotation.y += _delta * 1.5
-		if field.id == "arrow_rain":
+		if field.id == "blizzard":
+			for child_index in range(2, node.get_child_count()):
+				var shard = node.get_child(child_index)
+				var seed = float(child_index - 2)
+				var fall = fposmod(age * 1.25 + seed * 0.137, 1)
+				var angle = seed * 2.399 + age * 1.8
+				var radius = field.radius * (0.2 + 0.65 * fposmod(seed * 0.618, 1))
+				shard.position = Vector3(sin(angle) * radius, lerpf(2.2, 0.08, fall), cos(angle) * radius)
+				shard.rotation = Vector3(0.25, angle, 0.4)
+		elif field.id == "arrow_rain":
 			for child_index in range(2, node.get_child_count()):
 				var arrow = node.get_child(child_index)
 				var seed = float(child_index - 2)
@@ -96,11 +127,15 @@ func create_field(field: Dictionary) -> Node3D:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	disk.material_override = material
 	root.add_child(disk)
-	for index in (12 if field.id == "arrow_rain" else 8):
+	for index in (22 if field.id == "blizzard" else (12 if field.id == "arrow_rain" else 8)):
 		var mark = MeshInstance3D.new()
 		var box = BoxMesh.new()
 		box.size = Vector3(0.025, 0.45, 0.025) if field.id == "arrow_rain" else Vector3(0.04, 0.06, 0.2)
 		mark.mesh = box
+		if field.id == "blizzard":
+			var crystal = PrismMesh.new()
+			crystal.size = Vector3(0.065, 0.30, 0.065)
+			mark.mesh = crystal
 		mark.material_override = ring.material_override
 		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if field.id == "arrow_rain":
