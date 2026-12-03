@@ -37,7 +37,8 @@ func server_tick(delta: float) -> void:
 	if players.is_empty():
 		return
 	players.sort_custom(func(a, b): return boss.position.distance_squared_to(a.position) < boss.position.distance_squared_to(b.position))
-	var target = players[0]
+	var target = arena.pick_target(boss,players)
+	boss.target_id=target.actor_id
 	if not kind.is_empty():
 		boss.velocity = Vector3.ZERO
 		remaining = maxf(0, remaining - delta)

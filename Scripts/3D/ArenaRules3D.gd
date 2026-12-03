@@ -235,7 +235,8 @@ func tick_waves(delta: float) -> void:
 		if players.is_empty():
 			continue
 		players.sort_custom(func(a,b): return enemy.position.distance_squared_to(a.position) < enemy.position.distance_squared_to(b.position))
-		var target = players[0]
+		var target = arena.pick_target(enemy,players)
+		enemy.target_id=target.actor_id
 		var aim = enemy.position.direction_to(target.position)
 		enemy.visual.rotation.y = atan2(-aim.x,-aim.z)
 		minion_attacks[id] = maxf(0,float(minion_attacks.get(id,0))-delta)

@@ -5,6 +5,7 @@ var icon: TextureRect
 var moon: Label
 var timer: Label
 var owner_tag: Label
+var stacks: Label
 var frame: StyleBoxFlat
 var effect: Dictionary = {}
 
@@ -26,6 +27,7 @@ func _ready() -> void:
 	moon.text="☾"
 	timer=label(12,Vector2(1,24),Vector2(40,16))
 	owner_tag=label(9,Vector2(24,0),Vector2(18,13))
+	stacks=label(10,Vector2(0,10),Vector2(19,14))
 
 func label(font_size: int, point: Vector2, dimensions: Vector2) -> Label:
 	var result=Label.new()
@@ -51,6 +53,8 @@ func update_effect(value: Dictionary) -> void:
 	owner_tag.visible=effect.duplicate_source
 	owner_tag.text="EU" if effect.own else "AL"
 	owner_tag.modulate=Color("f5ce83") if effect.own else Color("9bd8ef")
+	stacks.visible=int(effect.get("stacks",1))>1
+	stacks.text="×%d" % int(effect.get("stacks",1))
 	frame.border_color=tint if effect.remaining<=3 else (Color("f5ce83") if effect.own else effect.color.darkened(.25))
 	queue_redraw()
 

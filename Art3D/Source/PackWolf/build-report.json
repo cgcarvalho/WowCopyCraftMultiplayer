@@ -1,0 +1,11 @@
+{
+  "height": 0.9,
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "attack",
+    "howl"
+  ],
+  "source": "PackWolf-decoded.glb"
+}

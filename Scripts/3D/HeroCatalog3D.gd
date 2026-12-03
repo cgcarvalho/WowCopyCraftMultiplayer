@@ -25,6 +25,7 @@ const FROST = {
 }
 
 static func ability(id: String) -> Dictionary:
+	if TalentTree3D.SKILLS.has(id):return TalentTree3D.ability(id)
 	if FROST.has(id):
 		return FROST[id]
 	if SHADOW.has(id):

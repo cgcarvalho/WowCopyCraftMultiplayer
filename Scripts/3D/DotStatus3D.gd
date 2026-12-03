@@ -6,6 +6,9 @@ const EFFECTS = {
 	"corruption": {"name":"Corruption","color":Color("b99be6"),"order":0},
 	"curse_of_death": {"name":"Curse of Death","color":Color("dc9ac5"),"order":1},
 	"poison_arrow": {"name":"Poison Arrow","color":Color("97dca7"),"order":2},
+	"aff_corruption":{"name":"Corrupção","color":Color("b99be6"),"order":0},
+	"aff_agony":{"name":"Agonia","color":Color("dc9ac5"),"order":1},
+	"blood_rend":{"name":"Dilacerar","color":Color("e38d94"),"order":2},
 	"moon_curse": {"name":"Maldição da Lua","icon":null,"color":Color("b8caff"),"order":3}
 }
 
@@ -17,7 +20,8 @@ static func for_actor(target: Node3D) -> Array:
 		if source.kit==null or not source.alive():continue
 		for dot in source.kit.dots:
 			if dot.target!=target.actor_id or dot.time<=0 or not EFFECTS.has(dot.id):continue
-			result.append(entry(dot.id,source.actor_id,float(dot.time),target))
+			var status=entry(dot.id,source.actor_id,float(dot.time),target)
+			status.stacks=int(dot.get("stacks",1));result.append(status)
 	if arena.selected_arena=="garden" and arena.rules.marks.get(target.actor_id,0)>0:
 		result.append(entry("moon_curse",-1,float(arena.rules.marks[target.actor_id]),target))
 	result.sort_custom(func(a,b):

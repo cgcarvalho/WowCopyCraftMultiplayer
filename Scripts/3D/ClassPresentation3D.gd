@@ -71,7 +71,7 @@ func _process(_delta: float) -> void:
 		var angle = age * 1.3 + index * TAU / 3
 		crystal.position = Vector3(cos(angle) * 0.5, 1.35 + sin(age * 2 + index) * 0.06, sin(angle) * 0.5)
 		crystal.rotation.y = -angle
-	beacon_node.visible = active and actor.kit.beacon_time > 0
+	beacon_node.visible = active and actor.kit.beacon_time > 0 and actor.hero_id=="Teo"
 	if beacon_node.visible:
 		beacon_node.global_position = actor.kit.beacon
 		beacon_node.get_child(1).scale = Vector3.ONE * (1 + sin(age * 8) * 0.08)
@@ -88,7 +88,14 @@ func _process(_delta: float) -> void:
 		node.global_position = field.point + Vector3.UP * 0.035
 		var ring = node.get_child(0)
 		ring.rotation.y += _delta * 1.5
-		if field.id == "blizzard":
+		if field.id in ["storm_tempest","storm_trail"]:
+			for child_index in range(2,node.get_child_count()):
+				var bolt=node.get_child(child_index)
+				var seed=float(child_index-2)
+				var angle=seed*2.399+floorf(age*4)*0.37
+				bolt.visible=fposmod(age*9+seed,4)<0.8
+				bolt.position=Vector3(sin(angle)*field.radius*0.7,0.08,cos(angle)*field.radius*0.7)
+		elif field.id == "blizzard":
 			for child_index in range(2, node.get_child_count()):
 				var shard = node.get_child(child_index)
 				var seed = float(child_index - 2)
@@ -97,7 +104,7 @@ func _process(_delta: float) -> void:
 				var radius = field.radius * (0.2 + 0.65 * fposmod(seed * 0.618, 1))
 				shard.position = Vector3(sin(angle) * radius, lerpf(2.2, 0.08, fall), cos(angle) * radius)
 				shard.rotation = Vector3(0.25, angle, 0.4)
-		elif field.id == "arrow_rain":
+		elif field.id in ["arrow_rain","marks_rain"]:
 			for child_index in range(2, node.get_child_count()):
 				var arrow = node.get_child(child_index)
 				var seed = float(child_index - 2)
@@ -105,7 +112,7 @@ func _process(_delta: float) -> void:
 				var angle = seed * 2.399
 				var radius = field.radius * (0.3 + 0.5 * fposmod(seed * 0.618, 1))
 				arrow.position = Vector3(sin(angle) * radius, lerpf(2.8, 0.06, fall), cos(angle) * radius)
-		elif field.id in ["consecration", "overload"]:
+		elif field.id in ["consecration", "overload","prot_ground","guard_wall","holy_communion","holy_afterglow"]:
 			var disk = node.get_child(1) as MeshInstance3D
 			disk.material_override.albedo_color.a = 0.09 + (sin(age * (8 if field.id == "overload" else 3)) + 1) * 0.04
 
@@ -113,6 +120,9 @@ func create_field(field: Dictionary) -> Node3D:
 	var root = Node3D.new()
 	add_child(root)
 	var color = Color(HeroCatalog3D.HEROES[actor.hero_id].color)
+	if field.id=="guard_wall":color=Color("8bc4ed")
+	if field.id.begins_with("blood_"):color=Color("cb4162")
+	if field.id.begins_with("holy_"):color=Color("ffe9ac")
 	var ring = Tiagolas3D.torus(field.radius, color)
 	root.add_child(ring)
 	var disk = MeshInstance3D.new()
@@ -127,10 +137,10 @@ func create_field(field: Dictionary) -> Node3D:
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	disk.material_override = material
 	root.add_child(disk)
-	for index in (22 if field.id == "blizzard" else (12 if field.id == "arrow_rain" else 8)):
+	for index in (22 if field.id == "blizzard" else (12 if field.id in ["arrow_rain","marks_rain"] else 8)):
 		var mark = MeshInstance3D.new()
 		var box = BoxMesh.new()
-		box.size = Vector3(0.025, 0.45, 0.025) if field.id == "arrow_rain" else Vector3(0.04, 0.06, 0.2)
+		box.size = Vector3(0.025, 0.45, 0.025) if field.id in ["arrow_rain","marks_rain"] else Vector3(0.04, 0.06, 0.2)
 		mark.mesh = box
 		if field.id == "blizzard":
 			var crystal = PrismMesh.new()
@@ -138,7 +148,15 @@ func create_field(field: Dictionary) -> Node3D:
 			mark.mesh = crystal
 		mark.material_override = ring.material_override
 		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if field.id == "arrow_rain":
+		if field.id in ["storm_tempest","storm_trail"]:
+			mark.mesh=null
+			for segment_index in 3:
+				var segment=MeshInstance3D.new();var beam=BoxMesh.new();beam.size=Vector3(0.026,0.44,0.026)
+				segment.mesh=beam;segment.material_override=ring.material_override
+				segment.position=Vector3(0.055 if segment_index%2 else 0,0.2+segment_index*0.36,0)
+				segment.rotation.z=0.25 if segment_index%2 else -0.25
+				mark.add_child(segment)
+		if field.id in ["arrow_rain","marks_rain"]:
 			var wood = StandardMaterial3D.new()
 			wood.albedo_color = Color("dec297")
 			wood.roughness = 0.75

@@ -56,7 +56,7 @@ func tick(delta: float) -> void:
 		if beacon_time == 0:
 			circuit = 0
 	if not cast_id.is_empty():
-		if actor.move_input.length_squared() > 0.01:
+		if actor.move_input.length_squared() > 0.01 and not can_move_cast():
 			cast_id = ""
 			cast_remaining = 0
 			actor.pose_time = 0
@@ -98,14 +98,14 @@ func tick(delta: float) -> void:
 		dot.time = maxf(0, dot.time - delta)
 		dot.tick -= elapsed
 		while dot.tick <= 0.00001:
-			if actor.arena.hit(actor, target, dot.power) and actor.hero_id == "Aurora" and randf() < proc_chance:
+			if dot_hit(dot,target) and actor.hero_id == "Aurora" and actor.build.is_empty() and randf() < proc_chance:
 				shadow_ready = true
-			dot.tick += 1
+			dot.tick += dot_interval()
 		if dot.time <= 0:
 			dots.remove_at(index)
 	for index in range(fields.size() - 1, -1, -1):
 		var field = fields[index]
-		if field.id == "bladestorm":
+		if field.id in ["bladestorm","fury_storm","duel_blades","blood_dance","holy_communion"]:
 			field.point = actor.position
 		var elapsed = minf(delta, field.time)
 		field.time = maxf(0, field.time - delta)
@@ -118,9 +118,23 @@ func tick(delta: float) -> void:
 					field_hit(field, target)
 				elif field.id == "consecration":
 					actor.arena.heal(actor, target, 3)
+				else:
+					field_heal(field,target)
 			field.tick += field.interval
 		if field.time <= 0:
 			fields.remove_at(index)
+
+func can_move_cast() -> bool:
+	return false
+
+func dot_hit(dot: Dictionary,target) -> bool:
+	return actor.arena.hit(actor,target,dot.power)
+
+func dot_interval() -> float:
+	return 1.0
+
+func field_heal(_field: Dictionary,_target) -> void:
+	pass
 
 func projectile_hit(projectile: Dictionary, target) -> bool:
 	return actor.arena.hit(actor, target, projectile.power)
@@ -167,7 +181,7 @@ func damage_multiplier() -> float:
 func validate(id: String, target_id: int, aim: Vector3) -> String:
 	if not actor.alive() or id not in actor.skill_ids() or actor.arena.phase != "active":
 		return "Habilidade indisponível"
-	var skill = HeroCatalog3D.ability(id)
+	var skill = actor.ability(id)
 	var proc = id == "shadow_bolt" and shadow_ready
 	if float(actor.cooldowns.get(id, 0)) > 0 and not proc:
 		return "Em recarga"
@@ -202,7 +216,7 @@ func cast(id: String, target_id: int, aim: Vector3) -> String:
 	var error = validate(id, target_id, aim)
 	if not error.is_empty():
 		return error
-	var skill = HeroCatalog3D.ability(id)
+	var skill = actor.ability(id)
 	var duration = 0.0 if id == "shadow_bolt" and shadow_ready else float(skill.cast)
 	actor.face_action(target_id, aim)
 	if duration > 0:

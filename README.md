@@ -4,8 +4,8 @@ Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
 ## Protótipo 3D — sete heróis e seis arenas
 
-Os sete heróis têm materiais PBR, ataques próprios e animações dedicadas às
-28 habilidades. Aurora voltou ao modelo original de chapéu lilás, cabelo castanho
+Os sete heróis têm materiais PBR, ataques próprios e **14 especializações**, com
+**70 habilidades e variações de ultimate**. Aurora voltou ao modelo original de chapéu lilás, cabelo castanho
 e escudo com coração, mantendo a altura menor de 1,18 m e as animações atuais.
 Sir Gura é careca; Téo tem um modelo humano completo com seus equipamentos.
 As fontes da Aurora ativa ficam em `Art3D/Source/RestoredAurora`; as referências,
@@ -28,6 +28,77 @@ Escolha **Tiagolas, Aurora, Sir Gura, Charger, Luluzinha, Téo ou Gandalfalo** p
 carrossel. O personagem aparece em 3D ao lado da ficha. O lobby também permite
 trocar a classe antes da luta; durante o combate, o servidor bloqueia a troca.
 Cada jogador pode escolher uma classe diferente ou repetir a classe do aliado.
+
+### Especializações e árvores de talentos 3D
+
+Abra **Talentos** na seleção ou no lobby. Cada personagem tem duas especializações;
+cada uma muda o kit das teclas **1 / 2 / 3 / R**, a passiva e, quando necessário,
+vida, dano básico, alcance e geração de recurso. Depois, escolha um talento de
+cada uma das três linhas: são **84 talentos**, com três escolhas simultâneas por
+build. A última linha oferece um ultimate aprimorado ou uma habilidade substituta.
+Os quatro ícones da prévia mudam ao selecionar esse talento.
+
+**Aplicar** confirma a build. Trocas são gratuitas na seleção, no lobby e entre
+rodadas; durante o combate ficam bloqueadas pelo servidor. As escolhas são mantidas
+por personagem enquanto a sala está aberta, inclusive entre rodadas e reconexão
+do mesmo cliente. O menu aplica a primeira especialização se você iniciar sem
+editar os talentos. Não é preciso distribuir pontos extras para começar.
+
+- **Aurora — Aflição ou Destruição.** Aflição usa Corrupção, Agonia, Drenar e
+  Epidemia; mantém DoTs, gera Tormento e acelera os ticks. Pode espalhar camadas
+  na morte ou trocar Epidemia por Colheita, que consome apenas seus próprios
+  efeitos. Destruição usa Shadow Bolt, Onda do Caos, Pacto e Cataclismo; acertos
+  diretos geram Ruína para liberar um Bolt instantâneo fortalecido. Pode conjurar
+  em movimento e trocar o impacto único por uma Fenda de três explosões.
+- **Sir Gura — Berserker ou Guardião.** Berserker usa Executar, Cutilada Giratória,
+  Enfurecer e Tempestade; troca segurança por ataques mais rápidos e fortes. Pode
+  trocar a Tempestade por Salto Devastador. Guardião tem 195 PV, mitigação,
+  ameaça triplicada, Provocar e Bloquear. Absorções geram Bloqueios para a Pancada
+  de Escudo; talentos permitem interceptar dano de aliados ou criar uma Muralha.
+- **Charger — Proteção ou Luz.** Proteção gera Poder Sagrado com Escudo do Vingador,
+  controla grupos com Consagração e usa Égide e Santuário; pode trocar este por
+  Veredito, convertendo dano em escudo. Luz gera recurso ao curar com Luz
+  Restauradora, replica curas pelo Farol e gasta recurso com Pulsar e Aurora
+  Sagrada. Pode curar em movimento ou canalizar Comunhão; movimento interrompe
+  a canalização, e sua barra mostra o tempo restante.
+- **Tiagolas — Duelista ou Hemorragia.** Duelista alterna as duas armas, acumula
+  Cadência e a gasta em dano direto. Rajada acelera os básicos; Execução aplica
+  quatro golpes que respeitam alcance e sobrevivência do alvo. Hemorragia usa
+  Dilacerar, Passo Cortante e Sangria para manter sangramentos próprios, com
+  camadas visíveis acima do HP. Pode consumir o dano restante ou manter uma Dança
+  Carmesim que aplica sangramentos em área.
+- **Luluzinha — Precisão ou Matilha.** Precisão acumula Mira parada, usa Tiro
+  Preciso, Flecha Perfurante e Recuar e escolhe entre Tiro Mortal e Chuva de Aço.
+  Matilha ganha um lobo 3D permanente: Marca da Caça direciona o companheiro,
+  ataques geram Vínculo, Mordida consome essas cargas e Reunir chama o lobo para
+  proteger a arqueira. O ultimate acelera a dupla ou comanda Bote em até três alvos.
+- **Gandalfalo — Gelo ou Trovão.** Gelo preserva o ciclo de Resfriamento, críticos
+  e Cristais; talentos criam fragmentação, armazenamento de cristais e Ruptura
+  Glacial como alternativa à Nevasca. Trovão troca o recurso secundário por Carga:
+  Relâmpago gera, Corrente Elétrica consome e ricocheteia, Salto Voltaico reposiciona
+  e Tempestade aplica pulsos elétricos. Pode trocar a tempestade por Julgamento,
+  uma descarga única fortalecida por Carga.
+- **Téo — Artilharia ou Mecânico.** Artilharia gera Calor com tiros, consome-o em
+  granadas ou foguetes e usa Resfriar para gerar Pressão ou proteção. Mecânico
+  instala uma torreta independente, posiciona Baliza, prolonga dispositivos com
+  Reparar e usa Sobrecarga ou um Drone móvel. Trocar a torreta remove a anterior.
+
+Os tanks controlam **ameaça e provocação**: causar dano atrai inimigos, curar gera
+ameaça e provocar força o foco temporariamente. Isso vale para Jefferson e os
+Gladiadores. Uma provocação não muda uma área ou faixa já avisada pelo boss.
+Escudos pessoais e proteção de aliados mantêm seus comportamentos próprios.
+
+DoTs, sangramentos, cargas, pets, dispositivos, perfis de vida e escolhas de
+talento são confirmados pelo servidor e reconstruídos nos snapshots. Morte,
+troca de build e fim da rodada limpam os efeitos pendentes. O lobo tem modelo
+PBR e rig quadrúpede; torreta e drone têm apresentação 3D própria. Os clipes
+dos novos kits reaproveitam os movimentos do personagem por meio de aliases
+locais, sem alterar os arquivos dos modelos aprovados.
+
+![Árvore da Matilha no Godot](Art3D/Source/Specializations/Previews/pack.png)
+
+Fontes e prompts dos ícones ficam em `Art3D/Source/Specializations`; o original
+Tripo, a malha decodificada e o Blender do lobo ficam em `Art3D/Source/PackWolf`.
 
 Escolha também uma das **seis arenas 3D** no menu. O anfitrião pode trocar a arena
 no lobby ou na tela de resultado; durante a luta, a escolha fica bloqueada.
@@ -108,7 +179,7 @@ expiração e purificação são refletidas no alvo e no HUD.
 
 A **cast bar aparece abaixo do recurso e da passiva**, em um painel escuro com
 detalhes dourados. Ela mostra o ícone atual da skill, nome, preenchimento na cor
-da classe e segundos restantes. As onze habilidades com cast time usam seus
+da classe e segundos restantes. As habilidades com cast time usam seus
 tempos reais; habilidades instantâneas e o proc de Shadow Bolt não exibem a barra.
 Conclusão, movimento, morte, fim da rodada e desconexão removem o indicador.
 No multiplayer, o progresso acompanha o estado confirmado pelo servidor.
@@ -120,7 +191,7 @@ O efeito acompanha alvos em movimento e mantém o dano e o tempo de viagem da sk
 A caveira tem órbitas profundas, presas, mandíbula aberta e uma fissura no crânio;
 o rastro e o impacto usam violeta profundo, com brilho contido.
 
-A barra de ações usa **28 ícones de skill com arte padronizada**, mais símbolos
+A barra de ações usa **44 artes de skills padronizadas**, compartilhadas entre variantes, mais símbolos
 próprios para ataque e interrupção. Os atalhos ficam sobre a imagem; nome e custo
 aparecem abaixo. A recarga tem máscara radial e contagem, com décimos nos últimos
 três segundos. Falta de recurso e requisitos como a Baliza aparecem no botão.
@@ -162,13 +233,14 @@ Cada herói tem de 19 a 22 clipes esqueléticos com fontes editáveis no Blender
 Os oito personagens, incluindo Jefferson, têm corrida, passos laterais e recuo com apoio dos pés;
 a cadência acompanha a velocidade e as investidas. O tronco mantém o ataque
 voltado ao alvo enquanto as pernas seguem a direção real do movimento.
-Os demais bosses, talentos, maestrias e expedições permanecem na versão 2D
+Os demais bosses, maestrias e expedições permanecem na versão 2D
 enquanto a migração avança.
 Os arquivos originais da pasta de modelos são preservados. O projeto Blender editável
 e o pipeline de reexportação estão em [Art3D](Art3D/README.md).
 
 Validação: `python tests/run_checks.py --godot <caminho-do-Godot> --network` inclui
-os 28 slots de habilidades, passivas, combate 3D, animações, colisões, tamanhos de
+as 70 habilidades das especializações, os kits anteriores, passivas, combate 3D,
+animações, colisões, tamanhos de
 janela e testes com dois processos ENet, incluindo classes diferentes, cura entre
 jogadores, campos, seleção no lobby, entrada tardia e reconexão, além das regressões 2D.
 As suítes `arenas_3d` e `arenas_3d_network` cobrem as seis regras de arena,
@@ -177,6 +249,11 @@ interações, ondas, navegação e ordenação dos estados de rede.
 independentes, seis pulsos da Nevasca e limpeza entre rodadas. A suíte
 `gandalfalo_3d_network` executa as quatro magias em dois processos, com entrada
 tardia, estado separado por autor, reconexão e rejeição de alterações do cliente.
+`specializations_3d`, `specialization_mechanics_3d`, `talent_ui_3d` e
+`specializations_3d_network` cobrem os 14 kits, as variações de ultimate, talentos,
+ameaça, cura, sangramentos, companheiro, dispositivos, escolhas na interface e
+reconexão em dois processos ENet. A apresentação nativa das 14 árvores é verificada
+em 1280 × 720, 800 × 600 e 960 × 540.
 
 ## Executar
 

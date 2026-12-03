@@ -1,0 +1,36 @@
+{
+  "created": "2026-12-03",
+  "character": "Luluzinha — Matilha",
+  "input": "Text-only fantasy gray wolf; no personal reference image",
+  "prompt": "A single friendly but battle-ready gray wolf animal companion for a stylized fantasy action RPG, matching a high quality hand-painted PBR miniature hero roster. FULL BODY quadruped standing neutrally on all four paws, legs slightly separated for rigging, head forward, mouth closed, ears upright, tail naturally extended backward with a gentle downward curve. Compact robust adult wolf, clearly animal anatomy, broad expressive muzzle, layered sculpted fur clumps, silver gray back, charcoal ears and paws, lighter cream muzzle and belly, warm amber eyes. Small restrained forest green leather collar with one brass round tag, no harness or saddle. Painterly matte fur with clear readable masses and softened proportions, polished fantasy game character, not photorealistic, not a puppy, not chibi, not furry humanoid. One animal only, no base, no ground, no particles or scenery, no weapons, no text. Clean coherent geometry, separate four legs with distinct paws, intact tail and ears, symmetric anatomy, suitable for low angle isometric gameplay and local quadruped rigging. Approximately 0.65 meters at shoulder and 1.1 meters long relative to adult player heroes.",
+  "model": {
+    "service": "Tripo Studio",
+    "family": "hd",
+    "version": "v3.1-20260211",
+    "task_id": "01a23c29-c92e-7600-ba52-55b4168354bc",
+    "model_id": "01a23c2a-d8ec-7208-896c-e860532cbad1",
+    "idempotency_key": "wow-luluzinha-pack-wolf-talents-v1-20261203",
+    "triangles": 19498,
+    "pbr_resolution": 2048,
+    "original": "PackWolf-original.glb",
+    "decoded": "PackWolf-decoded.glb",
+    "original_sha256": "f7e5dfc485fc0ab4c3120bda3106d919bdf917a541421c8ad36314e6cd746b60"
+  },
+  "rig": {
+    "tool": "Blender 5.3",
+    "builder": "tools/blender/build_pack_wolf.py",
+    "bones": 18,
+    "height": 0.9,
+    "clips": [
+      "idle",
+      "run",
+      "attack",
+      "howl"
+    ],
+    "editable_source": "PackWolf-animado.blend",
+    "animation": "Locally authored procedural quadruped animations"
+  },
+  "runtime": "Art3D/PackWolf/PackWolf.glb",
+  "gameplay": "Permanent untargetable companion; movement, attacks and Bond are controlled by the server and replicated through the owner's combat state.",
+  "runtime_sha256": "afd89101aa67e941c63ac6fd58e9ec648b6c1b694f0d1cb56354d3e34cf979ce"
+}

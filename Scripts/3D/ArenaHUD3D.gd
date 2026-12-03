@@ -33,6 +33,9 @@ var arena_menu: OptionButton
 var arena_lobby: OptionButton
 var arena_description: Label
 var arena_status: Label
+var talent_panel: Control
+var talent_button: Button
+var lobby_talent_button: Button
 
 func _ready() -> void:
 	root = Control.new()
@@ -168,6 +171,8 @@ func _ready() -> void:
 	start_button.offset_bottom = 100
 	root.add_child(start_button)
 	build_menu()
+	talent_panel=preload("res://Scripts/3D/TalentPanel3D.gd").new()
+	talent_panel.arena=arena;root.add_child(talent_panel)
 	root.resized.connect(resize_layout)
 	resize_layout()
 
@@ -201,15 +206,18 @@ func build_menu() -> void:
 	hero_details.custom_minimum_size = Vector2(480, 92)
 	hero_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_box.add_child(hero_details)
+	talent_button=button("Especialização e talentos",func():talent_panel.open())
+	talent_button.name="TalentButton";menu_box.add_child(talent_button)
 	arena_menu = build_arena_picker(menu_box)
 	arena_menu.name = "ArenaMenu"
 	var play_row = HBoxContainer.new()
 	menu_box.add_child(play_row)
-	var solo = button("Jogar solo", func(): arena.start_solo())
+	var solo = button("Jogar solo",func():arena.prepare_build();arena.start_solo())
 	solo.name = "SoloButton"
 	solo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	play_row.add_child(solo)
-	var host = button("Criar sala para dois", func(): arena.host_game())
+	var host = button("Criar sala para dois",func():arena.prepare_build();arena.host_game())
+	host.name = "HostButton"
 	host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	play_row.add_child(host)
 	address = LineEdit.new()
@@ -218,7 +226,7 @@ func build_menu() -> void:
 	address.max_length = 253
 	address.tooltip_text = "Na mesma máquina: 127.0.0.1. Na rede local: IP do anfitrião. UDP 8083."
 	menu_box.add_child(address)
-	menu_box.add_child(button("Entrar na sala", func(): arena.join_game(address.text)))
+	menu_box.add_child(button("Entrar na sala",func():arena.prepare_build();arena.join_game(address.text)))
 	var return_button = button("Voltar ao jogo 2D", func(): arena.return_to_2d())
 	return_button.name = "Return2D"
 	menu_box.add_child(return_button)
@@ -231,7 +239,8 @@ func build_menu() -> void:
 	lobby_choices.offset_right = -24
 	root.add_child(lobby_choices)
 	for id in HeroCatalog3D.ORDER:
-		var option = button(HeroCatalog3D.HEROES[id].name, func(): arena.select_hero(id))
+		var option = button(HeroCatalog3D.HEROES[id].name, func(): choose_hero(id))
+		option.name = "LobbyHero_" + id
 		option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		lobby_choices.add_child(option)
 	var map_choices = HBoxContainer.new()
@@ -248,6 +257,8 @@ func build_menu() -> void:
 	arena_description.custom_minimum_size.x = 200
 	arena_description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	map_choices.add_child(arena_description)
+	lobby_talent_button=button("Talentos",func():talent_panel.open())
+	lobby_talent_button.name="LobbyTalents";map_choices.add_child(lobby_talent_button)
 
 func build_arena_picker(parent: Control) -> OptionButton:
 	var row = HBoxContainer.new()
@@ -266,7 +277,13 @@ func build_arena_picker(parent: Control) -> OptionButton:
 
 func cycle_hero(direction: int) -> void:
 	var index = HeroCatalog3D.ORDER.find(arena.selected_hero)
-	arena.select_hero(HeroCatalog3D.ORDER[posmod(index + direction, HeroCatalog3D.ORDER.size())])
+	choose_hero(HeroCatalog3D.ORDER[posmod(index + direction, HeroCatalog3D.ORDER.size())])
+
+func choose_hero(id: String) -> void:
+	if arena.phase not in ["menu","lobby"]:return
+	if arena.selected_builds.get(id,{}).is_empty():
+		arena.selected_builds[id]={"spec":TalentTree3D.branches(id)[0],"choices":[0,0,0]}
+	arena.select_hero(id)
 
 func resize_layout() -> void:
 	var small = root.size.x < 1100
@@ -285,9 +302,11 @@ func resize_layout() -> void:
 	result.offset_bottom = 50 if small else 40
 
 func has_text_focus() -> bool:
-	return root.get_viewport().gui_get_focus_owner() is LineEdit
+	return root.get_viewport().gui_get_focus_owner() is LineEdit or (talent_panel!=null and talent_panel.visible)
 
 func _process(delta: float) -> void:
+	if arena.phase=="active" and talent_panel.visible:talent_panel.hide()
+	lobby_talent_button.disabled=arena.phase=="active"
 	menu.visible = arena.phase == "menu"
 	header.visible = not menu.visible
 	skill_bar.visible = arena.phase == "active"
@@ -306,11 +325,18 @@ func _process(delta: float) -> void:
 	if arena.rules.marks.has(arena.multiplayer.get_unique_id()):
 		arena_status.text += " • Maldição da Lua %.0f s" % ceilf(arena.rules.marks[arena.multiplayer.get_unique_id()])
 	var selected: Dictionary = HeroCatalog3D.HEROES[arena.selected_hero]
+	var selected_build: Dictionary=arena.selected_builds.get(arena.selected_hero,{"spec":TalentTree3D.branches(arena.selected_hero)[0],"choices":[0,0,0]})
+	talent_button.text="Talentos • "+TalentTree3D.title(selected_build)
 	hero_title.text = selected.name + "  %d/%d" % [HeroCatalog3D.ORDER.find(arena.selected_hero) + 1, HeroCatalog3D.ORDER.size()]
 	var descriptions: Array[String] = []
-	for id in selected.skills:
+	for id in (selected.skills if selected_build.is_empty() else TalentTree3D.skills(selected_build)):
 		descriptions.append(HeroCatalog3D.ability(id).name)
 	hero_details.text = selected.role + "\n" + HeroCatalog3D.passive(arena.selected_hero).summary + "\n\n1 • " + descriptions[0] + "    2 • " + descriptions[1] + "\n3 • " + descriptions[2] + "    R • " + descriptions[3]
+	if not selected_build.is_empty():
+		var tree=TalentTree3D.TREES[selected_build.spec]
+		hero_details.text=tree.name+" • "+tree.role+"\n\n1 • "+descriptions[0]+"    2 • "+descriptions[1]+"\n3 • "+descriptions[2]+"    R • "+descriptions[3]
+		hero_details.tooltip_text=tree.mechanic
+		hero_details.mouse_filter=Control.MOUSE_FILTER_PASS
 	menu.position = (root.size - menu.size) * 0.5
 	if root.size.x >= 1100:
 		menu.position.x = 24
@@ -349,22 +375,25 @@ func _process(delta: float) -> void:
 	spell_status.visible = not spell_status.text.is_empty()
 	for index in 4:
 		var id = player.skill_ids()[index]
-		var skill: Dictionary = HeroCatalog3D.ability(id)
+		var skill: Dictionary = player.ability(id)
 		var cd = float(player.cooldowns.get(id, 0))
 		var instant_proc = id=="shadow_bolt" and player.kit!=null and player.kit.shadow_ready
 		if instant_proc:cd=0
 		var available = player.alive() and cd <= 0 and player.fury >= int(skill.mana)
 		var beacon_missing = id=="overload" and (player.kit.beacon_time<=0 or player.position.distance_to(player.kit.beacon)>4.8)
 		available=available and not beacon_missing
+		var requirement=player.kit.requirement(id,arena.local_target) if not player.build.is_empty() else ""
+		available=available and requirement.is_empty()
 		var key = ["1", "2", "3", "R"][index]
 		skill_buttons[index].bind(id,skill.name,key,Icons.icon(id),Color(hero.color))
 		var insufficient = player.fury<int(skill.mana)
 		var cost = ("%d %s" % [skill.mana,hero.resource]) if skill.mana>0 else "Sem custo"
 		if not player.alive():cost="Caído"
 		elif arena.aiming_skill==id:cost="Escolha o chão"
-		elif player.kit and player.kit.cast_id==id:cost="Conjurando…"
+		elif player.kit and player.kit.cast_id==id:cost="Canalizando…" if skill.has("channel") else "Conjurando…"
 		elif insufficient:cost="Sem "+hero.resource
 		elif beacon_missing:cost="Requer Baliza"
+		elif not requirement.is_empty():cost=requirement
 		elif instant_proc:cost="10 Mana • Proc"
 		skill_buttons[index].state(available,cd,float(skill.cd),cost,insufficient,instant_proc or arena.aiming_skill==id or (player.kit!=null and player.kit.cast_id==id))
 		skill_buttons[index].tooltip_text = HeroCatalog3D.description(id) + "\nAlcance: %.2f m • Recarga: %.1f s • %d %s" % [float(skill.range) * 0.01, float(skill.cd), skill.mana, hero.resource]

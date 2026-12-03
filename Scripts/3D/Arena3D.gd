@@ -9,6 +9,9 @@ const ProjectileFX = preload("res://Scripts/3D/ProjectileFX3D.gd")
 const RenderQuality = preload("res://Scripts/3D/RenderQuality3D.gd")
 const Rules = preload("res://Scripts/3D/ArenaRules3D.gd")
 var selected_hero = "Tiagolas"
+var selected_builds: Dictionary = {}
+var threat: Dictionary = {}
+var taunts: Dictionary = {}
 var selected_arena = "ruins"
 var arena_revision = 0
 var remote_arena_revision = -1
@@ -114,7 +117,7 @@ func apply_remote_arena(id: String, revision: int) -> bool:
 
 func connected() -> void:
 	connection_pending = false
-	choose_hero.rpc_id(1, selected_hero)
+	choose_hero.rpc_id(1, selected_hero, selected_builds.get(selected_hero,{}))
 	message("Conectado. Aguardando o anfitrião.")
 
 func select_hero(id: String) -> void:
@@ -123,24 +126,49 @@ func select_hero(id: String) -> void:
 	selected_hero = id
 	if phase == "lobby":
 		if multiplayer.is_server():
-			apply_hero(1, id)
+			apply_hero(1,id,selected_builds.get(id,{}))
 		else:
-			choose_hero.rpc_id(1, id)
+			choose_hero.rpc_id(1,id,selected_builds.get(id,{}))
 	show_preview()
 
 @rpc("any_peer", "call_remote", "reliable")
-func choose_hero(id: String) -> void:
+func choose_hero(id: String, build: Dictionary = {}) -> void:
 	if multiplayer.is_server():
-		apply_hero(multiplayer.get_remote_sender_id(), id)
+		apply_hero(multiplayer.get_remote_sender_id(),id,build)
 
-func apply_hero(sender: int, id: String) -> bool:
+func apply_hero(sender: int,id: String,build: Dictionary = {}) -> bool:
 	if not actors.has(sender) or sender <= 0 or not HeroCatalog3D.HEROES.has(id) or (phase != "lobby" and not pending_hero.has(sender)):
 		return false
+	if not TalentTree3D.valid(id,build):return false
 	pending_hero.erase(sender)
 	if actors[sender].hero_id != id:
 		var point: Vector3 = actors[sender].position
 		remove_actor(sender)
-		spawn_actor(sender, false, point, id)
+		spawn_actor(sender,false,point,id,"boss",build)
+	else:
+		actors[sender].set_build(build)
+	broadcast_roster()
+	return true
+
+func select_build(build: Dictionary) -> bool:
+	if phase not in ["menu","lobby","victory","defeat"] or not TalentTree3D.valid(selected_hero,build):return false
+	selected_builds[selected_hero]=build.duplicate(true)
+	if phase=="menu":show_preview()
+	if phase!="menu":
+		if multiplayer.is_server():return apply_build(1,build)
+		choose_build.rpc_id(1,build)
+	return true
+
+func prepare_build() -> void:
+	if selected_builds.get(selected_hero,{}).is_empty():select_build({"spec":TalentTree3D.branches(selected_hero)[0],"choices":[0,0,0]})
+
+@rpc("any_peer","call_remote","reliable")
+func choose_build(build: Dictionary) -> void:
+	if multiplayer.is_server():apply_build(multiplayer.get_remote_sender_id(),build)
+
+func apply_build(sender: int,build: Dictionary) -> bool:
+	if phase not in ["lobby","victory","defeat"] or sender<=0 or not actors.has(sender):return false
+	if not actors[sender].set_build(build):return false
 	broadcast_roster()
 	return true
 
@@ -156,6 +184,11 @@ func show_preview() -> void:
 	if not players.is_empty():
 		players[0].get_animation("idle").loop_mode = Animation.LOOP_LINEAR
 		players[0].play("idle")
+	if selected_builds.get(selected_hero,{}).get("spec","")=="pack" and ResourceLoader.exists("res://Art3D/PackWolf/PackWolf.glb"):
+		var pet=HeroCatalog3D.instantiate_model("PackWolf")
+		selection_preview.add_child(pet);pet.position=Vector3(0.85,0,0.3)
+		var pet_players=pet.find_children("*","AnimationPlayer",true,false)
+		if not pet_players.is_empty():pet_players[0].get_animation("idle").loop_mode=Animation.LOOP_LINEAR;pet_players[0].play("idle")
 
 func start_solo() -> void:
 	if phase != "menu":
@@ -197,7 +230,7 @@ func join_game(address: String) -> Error:
 	return OK
 
 func initialize_world() -> void:
-	spawn_actor(1, false, spawn_point(0), selected_hero)
+	spawn_actor(1,false,spawn_point(0),selected_hero,"boss",selected_builds.get(selected_hero,{}))
 	spawn_actor(-1, true, Vector3(0, 0, -2.0))
 	actors[-1].max_hp = 600
 	actors[-1].hp = 600
@@ -206,9 +239,10 @@ func initialize_world() -> void:
 func spawn_point(index: int) -> Vector3:
 	return Vector3(-1.1 if index == 0 else 1.1, 0, 2.5)
 
-func spawn_actor(id: int, is_enemy: bool, point: Vector3, hero: String = "Tiagolas", kind: String = "boss") -> Tiagolas3D:
+func spawn_actor(id: int,is_enemy: bool,point: Vector3,hero: String = "Tiagolas",kind: String = "boss",build: Dictionary = {}) -> Tiagolas3D:
 	var actor = Actor.new()
 	actor.configure_hero(hero)
+	actor.build=build.duplicate(true) if TalentTree3D.valid(hero,build) and not is_enemy else {}
 	actor.name = "Actor_" + str(id)
 	actor.arena = self
 	actor.actor_id = id
@@ -325,6 +359,7 @@ func start_round() -> void:
 	if not multiplayer.is_server() or phase not in ["menu", "lobby", "victory", "defeat"]:
 		return
 	round_id += 1
+	threat.clear();taunts.clear()
 	phase = "active"
 	input_seen.clear()
 	command_seen.clear()
@@ -348,6 +383,7 @@ func finish_round(result: String) -> void:
 	if phase != "active" or not multiplayer.is_server():
 		return
 	phase = result
+	threat.clear();taunts.clear()
 	aiming_skill = ""
 	for actor in actors.values():
 		actor.pending.clear()
@@ -364,6 +400,10 @@ func finish_round(result: String) -> void:
 
 func _physics_process(delta: float) -> void:
 	status_time = maxf(0, status_time - delta)
+	if multiplayer.is_server():
+		for id in taunts.keys():
+			taunts[id].time-=delta
+			if taunts[id].time<=0:taunts.erase(id)
 	if phase == "active":
 		input_time -= delta
 		if input_time <= 0:
@@ -427,7 +467,7 @@ func request_skill(skill: String) -> void:
 		aiming_skill = skill
 		message("Escolha a área • clique confirma • Esc / botão direito cancela")
 		return
-	var chosen = actor.actor_id if skill == "holy_light" and Input.is_action_pressed("self_cast") else local_target
+	var chosen = actor.actor_id if actor.ability(skill).get("mode","")=="ALLY" and Input.is_action_pressed("self_cast") else local_target
 	send_skill(skill, chosen)
 
 func send_skill(skill: String, target: int, point: Vector3 = Vector3(INF, INF, INF)) -> void:
@@ -457,17 +497,28 @@ func accept_command(sender: int, skill: String, target: int, token: int, point: 
 func command_result(result: String) -> void:
 	message(result)
 
-func hit(source: Tiagolas3D, target: Tiagolas3D, amount: int, critical: bool = false) -> bool:
+func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = false,redirected: bool = false) -> bool:
 	if not multiplayer.is_server() or phase != "active" or not source.alive() or not target.alive() or source.enemy == target.enemy:
 		return false
 	var multiplier = source.kit.damage_multiplier() if source.kit else 1.0
 	if critical:
 		multiplier *= 2.0
+	if target.kit!=null and target.kit.has_method("damage_reduction"):
+		multiplier*=1.0-target.kit.damage_reduction()
+		if target.kit.buffs.has("rage"):multiplier*=1.15
+	if not target.enemy:multiplier*=1.0-group_reduction(target)
 	if not target.enemy and has_aura(target):
 		multiplier *= 0.95
 	var power = rules.filter_damage(target, maxi(1, roundi(amount * multiplier)))
 	if power <= 0:return false
+	if not target.enemy and not redirected:
+		for guardian in living_players():
+			if guardian!=target and not guardian.build.is_empty() and TalentTree3D.has(guardian.build,"guard_intercept") and guardian.kit.buffs.has("block") and guardian.position.distance_to(target.position)<=2.5:
+				var shared=floori(power*0.25)
+				if shared>0:hit(source,guardian,shared,false,true);power-=shared
+				break
 	var actual = target.receive_damage(power)
+	if actual>0 and not source.enemy:add_threat(source,target,actual)
 	source.total_damage += actual
 	if actual > 0:
 		effect("impact", source.actor_id, target.actor_id)
@@ -484,11 +535,47 @@ func heal(source: Tiagolas3D, recipient: Tiagolas3D, amount: int) -> int:
 		return 0
 	var actual = recipient.receive_heal(roundi(amount * (1.15 if has_aura(recipient) else 1.0)))
 	source.total_healing += actual
+	if actual>0:
+		for enemy in actors.values():
+			if enemy.enemy and enemy.alive():add_threat(source,enemy,actual*0.5)
 	if actual > 0:
 		damage_event(recipient.position, actual, false, true)
 		if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
 			damage_event.rpc(recipient.position, actual, false, true)
 	return actual
+
+func add_threat(source: Tiagolas3D,target: Tiagolas3D,amount: float) -> void:
+	if not target.enemy or source.enemy:return
+	if not threat.has(target.actor_id):threat[target.actor_id]={}
+	var multiplier=3.0 if source.build.get("spec","") in ["guardian","protection"] else 1.0
+	threat[target.actor_id][source.actor_id]=float(threat[target.actor_id].get(source.actor_id,0))+amount*multiplier
+
+func taunt(source: Tiagolas3D,target: Tiagolas3D,duration: float) -> void:
+	if target==null or not target.alive() or not target.enemy:return
+	taunts[target.actor_id]={"id":source.actor_id,"time":duration}
+	var highest=0.0
+	for value in threat.get(target.actor_id,{}).values():highest=maxf(highest,float(value))
+	add_threat(source,target,highest+30)
+
+func pick_target(enemy: Tiagolas3D,players: Array):
+	if players.is_empty():return null
+	var forced=actors.get(taunts.get(enemy.actor_id,{}).get("id",0))
+	if forced!=null and forced.alive() and players.has(forced):return forced
+	players.sort_custom(func(a,b):
+		var scores=threat.get(enemy.actor_id,{})
+		var a_score=float(scores.get(a.actor_id,0));var b_score=float(scores.get(b.actor_id,0))
+		return a_score>b_score if not is_equal_approx(a_score,b_score) else enemy.position.distance_squared_to(a.position)<enemy.position.distance_squared_to(b.position))
+	return players[0]
+
+func group_reduction(target: Tiagolas3D) -> float:
+	var reduction=0.0
+	for ally in living_players():
+		if ally.build.is_empty():continue
+		if ally.build.spec=="protection" and ally.kit.buffs.has("sanctuary") and ally.position.distance_to(target.position)<=3:reduction=maxf(reduction,0.2)
+		if TalentTree3D.has(ally.build,"mech_link") and ally.kit.in_beacon(target.position):reduction=maxf(reduction,0.1)
+		for field in ally.kit.fields:
+			if field.id=="guard_wall" and target.position.distance_to(field.point)<=field.radius:reduction=maxf(reduction,0.25)
+	return reduction
 
 func has_sight(source: Tiagolas3D, target: Tiagolas3D) -> bool:
 	if source == target:
@@ -496,8 +583,8 @@ func has_sight(source: Tiagolas3D, target: Tiagolas3D) -> bool:
 	var query = PhysicsRayQueryParameters3D.create(source.position + Vector3.UP, target.position + Vector3.UP, 1)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
-func projectile(source: int, target: int, color: Color, kind: String = "shadow_bolt", duration: float = 0.3, windup: float = 0.0) -> void:
-	var origin: Vector3 = actors[source].weapon_position()
+func projectile(source: int,target: int,color: Color,kind: String = "shadow_bolt",duration: float = 0.3,windup: float = 0.0,origin: Vector3 = Vector3(INF,INF,INF)) -> void:
+	if not origin.is_finite():origin=actors[source].weapon_position()
 	projectile_event(source, target, color, kind, duration, origin, round_id, windup)
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
 		projectile_event.rpc(source, target, color, kind, duration, origin, round_id, windup)
@@ -620,25 +707,35 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 		return
 	var actor = actors[id]
 	var color = Color("ff8473") if actor.enemy else Color(HeroCatalog3D.HEROES[actor.hero_id].color)
+	if skill.begins_with("blood_"):color=Color("c83758")
+	if skill.begins_with("storm_"):color=Color("8be1ff")
+	var original=skill
+	if TalentTree3D.SKILLS.has(skill):
+		var aliases={"aff_corruption":"corruption","aff_agony":"curse_of_death","aff_drain":"shadow_bolt","aff_epidemic":"soul_reap","aff_reap":"soul_reap","dest_bolt":"shadow_bolt","dest_wave":"soul_reap","dest_cataclysm":"valve_burst","dest_rift":"valve_burst","dest_pact":"corruption","guard_taunt":"blade_guard","guard_wall":"arrow_rain","prot_ground":"arrow_rain","holy_beacon":"holy_light","holy_pulse":"divine_dawn","holy_dawn":"divine_dawn","holy_communion":"holy_light","blood_rend":"twin_cross","blood_leech":"second_wind","blood_hemorrhage":"twin_cross","blood_dance":"blade_dance","marks_disengage":"steel_step","storm_bolt":"frost_lance","storm_chain":"lightning_impact","storm_step":"steel_step","storm_tempest":"storm_tempest","storm_judgment":"lightning_impact"}
+		skill=aliases.get(skill,TalentTree3D.ability(skill).animation)
+		if original in ["fury_slam","art_grenade","art_rocket"]:skill="valve_burst"
+		if original=="marks_rain":skill="arrow_rain"
 	if skill.begins_with("jefferson_"):
 		color = Color("7ddcff") if skill == "jefferson_lance" else Color("bc73ff")
 	elif skill == "second_wind":
 		color = Color("a1efb5")
 	elif actor.hero_id == "Charger":
 		color = Color("ffe6a1")
+	if original.begins_with("guard_"):color=Color("8bc4ed")
+	if original.begins_with("blood_"):color=Color("c83758")
 	var node = SkillFX.new()
 	node.build(skill, color)
 	var recipient = actors.get(target, actor)
-	if skill in ["impact", "holy_light", "corruption", "curse_of_death", "soul_reap", "ice_shatter", "ice_critical"]:
+	if skill in ["impact", "holy_light", "corruption", "curse_of_death", "soul_reap", "ice_shatter", "ice_critical", "lightning_impact"]:
 		recipient.add_child(node)
-		if skill in ["impact", "ice_shatter", "ice_critical"]:
+		if skill in ["impact", "ice_shatter", "ice_critical", "lightning_impact"]:
 			node.position.y = recipient.effect_height()
 	elif skill == "jefferson_lance" and point.is_finite():
 		add_child(node)
 		node.position = actor.position
 		var direction = actor.position.direction_to(point)
 		node.rotation.y = atan2(-direction.x, -direction.z)
-	elif skill in ["field_beacon", "valve_burst", "arrow_rain", "jefferson_rupture", "blizzard"] and point.is_finite():
+	elif skill in ["field_beacon", "valve_burst", "arrow_rain", "jefferson_rupture", "blizzard", "storm_tempest"] and point.is_finite():
 		add_child(node)
 		node.position = point
 	elif skill == "overload" and actor.kit:
@@ -747,7 +844,8 @@ func update_ground_marker() -> void:
 		var point = ground_point(get_viewport().get_mouse_position())
 		if point.is_finite():
 			ground_marker.position = point + Vector3.UP * 0.04
-			var radius = float(HeroCatalog3D.ability(aiming_skill).radius) * 0.01
+			var controlled=actors.get(multiplayer.get_unique_id())
+			var radius = float(controlled.ability(aiming_skill).radius if controlled!=null else HeroCatalog3D.ability(aiming_skill).radius) * 0.01
 			ground_marker.scale = Vector3(radius, 1, radius)
 
 func message(value: String) -> void:

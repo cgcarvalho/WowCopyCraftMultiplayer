@@ -7,6 +7,7 @@ const SKILLS = ["twin_cross", "steel_step", "blade_guard", "blade_dance"]
 const SPEED = 3.0
 const MELEE = 1.55
 var hero_id = "Tiagolas"
+var build: Dictionary = {}
 var kit: RefCounted
 var aux_shield = 0
 var aux_time = 0.0
@@ -80,6 +81,7 @@ func _ready() -> void:
 	var players = model.find_children("*", "AnimationPlayer", true, false)
 	if not players.is_empty():
 		animation_player = players[0]
+		install_build_animations()
 		setup_animation_tree()
 	ring = torus(0.48 if not enemy else 0.7, Color("eecc83"))
 	ring.position.y = 0.035
@@ -101,12 +103,13 @@ func _ready() -> void:
 	nameplate.position.y = model_height + 0.35
 	add_child(nameplate)
 	if not enemy:
-		if hero_id != "Tiagolas":
-			var kit_script = "GandalfaloKit3D" if hero_id == "Gandalfalo" else "ClassKit3D"
+		if hero_id != "Tiagolas" or not build.is_empty():
+			var kit_script = "SpecializationKit3D" if not build.is_empty() else ("GandalfaloKit3D" if hero_id == "Gandalfalo" else "ClassKit3D")
 			kit = load("res://Scripts/3D/%s.gd" % kit_script).new(self)
 			var presentation = load("res://Scripts/3D/ClassPresentation3D.gd").new()
 			add_child(presentation)
 		add_child(load("res://Scripts/3D/CombatPresentation3D.gd").new())
+		add_child(load("res://Scripts/3D/SpecializationPresentation3D.gd").new())
 	elif enemy_kind == "boss":
 		add_child(load("res://Scripts/3D/JeffersonPresentation3D.gd").new())
 	else:
@@ -115,6 +118,40 @@ func _ready() -> void:
 	net_yaw = visual.rotation.y
 	update_presentation(0)
 	set_dormant(dormant)
+	if not build.is_empty():max_hp=int(kit.data().hp);hp=max_hp;fury=int(kit.data().start)
+
+func set_build(value: Dictionary) -> bool:
+	if enemy or not TalentTree3D.valid(hero_id,value):return false
+	if build==value:return true
+	build=value.duplicate(true)
+	if not build.is_empty():
+		kit=load("res://Scripts/3D/SpecializationKit3D.gd").new(self)
+		max_hp=int(kit.data().hp)
+		if not get_children().any(func(child):return child.get_script()==preload("res://Scripts/3D/ClassPresentation3D.gd")):
+			add_child(preload("res://Scripts/3D/ClassPresentation3D.gd").new())
+	else:
+		kit=null if hero_id=="Tiagolas" else load("res://Scripts/3D/%s.gd" % ("GandalfaloKit3D" if hero_id=="Gandalfalo" else "ClassKit3D")).new(self)
+		max_hp=int(HeroCatalog3D.HEROES[hero_id].hp)
+	install_build_animations()
+	if animation_tree!=null:
+		animation_tree.active=false;animation_tree.get_parent().remove_child(animation_tree);animation_tree.queue_free()
+	setup_animation_tree()
+	reset_combat()
+	return true
+
+func ability(id: String) -> Dictionary:
+	return kit.ability(id) if kit!=null and kit.has_method("ability") else HeroCatalog3D.ability(id)
+
+func install_build_animations() -> void:
+	if build.is_empty() or animation_player==null:return
+	var library=animation_player.get_animation_library("").duplicate(true) as AnimationLibrary
+	animation_player.remove_animation_library("");animation_player.add_animation_library("",library)
+	for id in TalentTree3D.skills(build):
+		var source=HeroCatalog3D.ability(id).get("animation",id)
+		if not library.has_animation(id) and library.has_animation(source):library.add_animation(id,library.get_animation(source).duplicate())
+		if float(HeroCatalog3D.ability(id).cast)>0 and not library.has_animation("prepare_"+id):
+			var prepare="prepare_"+source if library.has_animation("prepare_"+source) else "cast"
+			library.add_animation("prepare_"+id,library.get_animation(prepare).duplicate())
 
 func model_key() -> String:
 	return ("BronzeGladiator" if enemy_kind == "gladiator" else "Jefferson") if enemy else hero_id
@@ -187,7 +224,7 @@ func setup_animation_tree() -> void:
 	playback.start("idle")
 
 func looping_pose(value: String) -> bool:
-	return value in ["idle", "run", "backpedal", "strafe_left", "strafe_right", "dash", "spin", "steel_step", "charge", "blade_dance", "bladestorm"]
+	return value in ["idle", "run", "backpedal", "strafe_left", "strafe_right", "dash", "spin", "steel_step", "charge", "blade_dance", "bladestorm", "fury_storm","duel_blades","blood_dance"]
 
 func weapon_position(left: bool = false) -> Vector3:
 	if skeleton:
@@ -251,7 +288,7 @@ static func torus(radius: float, color: Color) -> MeshInstance3D:
 func reset_combat() -> void:
 	set_dormant(false)
 	hp = max_hp
-	fury = int(HeroCatalog3D.HEROES[hero_id].start)
+	fury = int(kit.data().start if not build.is_empty() and kit else HeroCatalog3D.HEROES[hero_id].start)
 	aux_shield = 0
 	aux_time = 0
 	dash_damage = 10
@@ -337,6 +374,7 @@ func server_tick(delta: float) -> void:
 			if distance <= 1.1:
 				if arena.hit(self, target, dash_damage):
 					gain_fury(dash_gain)
+					if kit!=null and kit.has_method("on_dash_hit"):kit.on_dash_hit(target)
 				dash_time = 0
 			else:
 				direction = position.direction_to(target.position) * 3.0
@@ -447,6 +485,7 @@ func receive_damage(amount: int) -> int:
 	var guard_absorbed = mini(shield, amount - support_absorbed)
 	shield -= guard_absorbed
 	var absorbed = support_absorbed + guard_absorbed
+	if kit!=null and kit.has_method("on_absorb"):kit.on_absorb(guard_absorbed)
 	total_absorbed += absorbed
 	var health_damage = mini(hp, amount - absorbed)
 	hp -= health_damage
@@ -477,6 +516,7 @@ func configure_hero(id: String) -> void:
 	fury = int(HeroCatalog3D.HEROES[hero_id].start)
 
 func skill_ids() -> Array:
+	if not build.is_empty():return TalentTree3D.skills(build)
 	return HeroCatalog3D.HEROES[hero_id].skills
 
 func passive_status() -> String:
@@ -496,13 +536,14 @@ func protect(amount: int, duration: float = -1) -> void:
 		aux_time = -1
 
 func snapshot() -> Dictionary:
-	return {"id": actor_id, "hero": hero_id, "enemy_kind": enemy_kind, "dormant": dormant, "kit": kit.pack() if kit else {}, "aux": aux_shield, "aux_time": aux_time, "healing": total_healing, "enemy": enemy, "p": position, "yaw": visual.rotation.y,
+	return {"id": actor_id, "hero": hero_id, "build": build.duplicate(true), "enemy_kind": enemy_kind, "dormant": dormant, "kit": kit.pack() if kit else {}, "aux": aux_shield, "aux_time": aux_time, "healing": total_healing, "enemy": enemy, "p": position, "yaw": visual.rotation.y,
 		"hp": hp, "max_hp": max_hp, "fury": fury, "cadence": cadence, "cadence_time": cadence_time,
 		"shield": shield, "guard_time": guard_time, "cd": cooldowns.duplicate(), "pose": pose,
 		"pose_time": pose_time, "pose_duration": pose_duration, "pose_serial": pose_serial, "dance": dance_time, "damage": total_damage, "absorbed": total_absorbed,
 		"moving": velocity.length() > 0.1, "v": velocity, "target": target_id}
 
 func apply_snapshot(data: Dictionary, immediate: bool = false) -> void:
+	if data.get("build",{})!=build:set_build(data.get("build",{}))
 	set_dormant(data.get("dormant", false))
 	aux_shield = data.get("aux", 0)
 	aux_time = data.get("aux_time", 0)

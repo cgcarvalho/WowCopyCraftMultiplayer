@@ -15,6 +15,7 @@ var body: Node3D
 var trail: Array[MeshInstance3D] = []
 var history: Array[Vector3] = []
 var shadow_visual: Node3D
+var lightning: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	add_to_group("combat_projectiles_3d")
@@ -22,6 +23,14 @@ func _ready() -> void:
 	body = Node3D.new()
 	add_child(body)
 	body.visible = windup <= 0
+	if kind=="lightning":
+		for index in 18:
+			var segment=CylinderMesh.new();segment.radial_segments=5
+			segment.top_radius=0.009 if index%2 else 0.025;segment.bottom_radius=segment.top_radius;segment.height=1
+			var electric=StandardMaterial3D.new();electric.albedo_color=Color("e9fcff") if index%2 else Color("69cfff")
+			electric.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;electric.emission_enabled=true;electric.emission=electric.albedo_color;electric.emission_energy_multiplier=2.0
+			var node=mesh_part(segment,electric,self);node.set_as_top_level(true);lightning.append(node)
+		return
 	# Basic attacks keep their small anticipation orb; the actual spell gets the skull.
 	if kind=="shadow_bolt" and windup<=0:
 		shadow_visual = preload("res://Scripts/3D/ShadowBoltFX3D.gd").new()
@@ -72,6 +81,12 @@ func _ready() -> void:
 		rivet.radius = 0.035
 		rivet.height = 0.16
 		mesh_part(rivet, mat, body).rotation.x = PI * 0.5
+	elif kind=="shield":
+		var disk=CylinderMesh.new();disk.top_radius=0.15;disk.bottom_radius=0.15;disk.height=0.045;disk.radial_segments=8
+		mesh_part(disk,mat,body).rotation.x=PI*.5
+		for index in 2:
+			var brace=BoxMesh.new();brace.size=Vector3(0.24,0.035,0.055)
+			mesh_part(brace,mat,body).rotation.z=index*PI*.5
 	elif kind == "judgement":
 		var head = BoxMesh.new()
 		head.size = Vector3(0.20, 0.12, 0.12)
@@ -129,6 +144,23 @@ func _process(delta: float) -> void:
 		released = true
 	var progress = minf(1, (age - windup) / maxf(0.01, duration - windup))
 	var destination = target.global_position + Vector3.UP * target.effect_height()
+	if kind=="lightning":
+		var direction=destination-origin
+		var side=direction.cross(Vector3.UP).normalized()
+		if side.length_squared()<0.01:side=Vector3.RIGHT
+		var previous_point=origin
+		for index in 9:
+			var f=float(index+1)/9
+			var next=origin.lerp(destination,f)
+			if index<8:next+=side*sin(age*110+index*5.31)*0.12+Vector3.UP*cos(age*97+index*3.1)*0.08
+			var axis=next-previous_point
+			for layer in 2:
+				var node=lightning[index*2+layer]
+				node.global_transform=Transform3D(Basis(Quaternion(Vector3.UP,axis.normalized())),(next+previous_point)*0.5)
+				node.scale=Vector3(1,axis.length(),1)
+			previous_point=next
+		if progress>=1:queue_free()
+		return
 	var previous = global_position
 	global_position = origin.lerp(destination, progress)
 	if kind in ["arrow", "aimed_shot", "multishot", "poison_arrow"]:
@@ -137,7 +169,7 @@ func _process(delta: float) -> void:
 		var direction = global_position - previous
 		var up = Vector3.FORWARD if absf(direction.normalized().dot(Vector3.UP)) > 0.98 else Vector3.UP
 		body.look_at(body.global_position + direction, up)
-	if kind == "judgement":
+	if kind in ["judgement","shield"]:
 		body.rotate_z(age * 10)
 	elif kind == "shadow_bolt" and shadow_visual==null:
 		body.rotate_z(age * 5)

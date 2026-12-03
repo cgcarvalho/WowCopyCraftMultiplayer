@@ -60,6 +60,24 @@ de estado. Mensagens maiores que o orçamento de 1.200 bytes usam entrega confi�
 
 ## Personagens
 
+O companheiro da especialização **Matilha** fica em `PackWolf/PackWolf.glb`.
+É um lobo cinza estilizado, com coleira verde e medalha, gerado no Tripo HD v3.1:
+19.498 triângulos, texturas PBR 2K, altura total de 0,90 m, rig de 18 ossos e
+clipes `idle`, `run`, `attack` e `howl`. As fontes preservadas, Blender editável,
+prompt e proveniência ficam em `Source/PackWolf`.
+
+```powershell
+blender --background --python tools/blender/build_pack_wolf.py -- --source Art3D/Source/PackWolf/PackWolf-decoded.glb --output Art3D/PackWolf/PackWolf.glb
+godot --path . res://tests/specializations_3d_preview.tscn --resolution 1280x720 -- --output=C:/Temp/talentos
+```
+
+`SpecializationPresentation3D` anima o companheiro e apresenta torreta e drone
+do Mecânico. A posição e os comandos do lobo e os dispositivos vêm do estado
+autoritativo; a apresentação não aplica dano. Corrente Elétrica usa segmentos
+emissivos entre os pontos da descarga, e a Tempestade tem avisos de área próprios.
+`TalentTree3D` guarda os kits e 84 escolhas; os aliases de animação são criados em
+bibliotecas locais de cada ator, preservando os clipes e modelos aprovados.
+
 **Gandalfalo** usa a opção 5 aprovada, **Sábio Errante**, com óculos, barba grisalha,
 chapéu dobrado, manto azul-petróleo, bolsa de couro e cajado com cristal azul.
 O modelo Tripo HD v3.1 tem 28.980 triângulos e texturas PBR 2K. O rig local tem
@@ -210,10 +228,12 @@ acomodam mais efeitos, e a projeção também evita as áreas ocupadas pelo HUD.
 `dot_timers_3d` verifica essas regras de apresentação; `dot_timers_3d_network`
 testa entrada tardia, reaplicação e reconexão em dois processos ENet.
 
-`UI/Skills` contém oito atlas quadrados com quatro células cada: um para as
-skills de cada herói e outro para ações comuns. A arte foi criada com a ferramenta
+`UI/Skills` contém doze atlas quadrados com quatro células cada: um para as
+skills de cada herói, quatro para especializações e outro para ações comuns. A arte foi criada com a ferramenta
 integrada de imagens; prompts completos, origem e hashes ficam em
 `Source/UI/SkillIcons`; o atlas de gelo tem seu prompt em `Source/Gandalfalo`.
+Os atlas `Blood`, `Guardian`, `Pack` e `Storm` têm prompts e hashes em
+`Source/Specializations/provenance.json` e mantêm a mesma grade e molduras.
 `SkillIcons3D` calcula as regiões pela resolução real do
 atlas e segue a ordem das quatro habilidades em `HeroCatalog3D`. A barra e os DoTs
 usam os mesmos recursos, com mipmaps, compressão VRAM de alta qualidade e recorte

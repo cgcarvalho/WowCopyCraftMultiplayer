@@ -5,6 +5,10 @@ static var textures: Dictionary = {}
 
 static func icon(id: String) -> Texture2D:
 	if textures.has(id):return textures[id]
+	var spec_skill=TalentTree3D.ability(id)
+	if not spec_skill.is_empty():
+		var source=spec_skill.icon.split(":")
+		return cell(id,source[0],int(source[1]))
 	for hero in HeroCatalog3D.ORDER:
 		var index=HeroCatalog3D.HEROES[hero].skills.find(id)
 		if index>=0:return cell(id,hero,index)

@@ -42,7 +42,16 @@ func sparks(color: Color, count: int = 10, y: float = 0.6) -> void:
 		part(mesh, Vector3(0, y, 0), color, "spark", 0.8, Vector3(cos(angle) * 1.6, 0.5 + float(index % 3) * 0.3, sin(angle) * 1.6))
 
 func build(kind: String, color: Color = Color("ffe5b3")) -> void:
-	if kind in ["ice_shatter", "ice_critical", "frost_lance"]:
+	if kind in ["storm_tempest","lightning_impact"]:
+		lifetime=0.65 if kind=="storm_tempest" else 0.35
+		ring(2.3 if kind=="storm_tempest" else 0.3,0.04,color)
+		for index in 10:
+			var angle=TAU*index/10
+			var beam=BoxMesh.new();beam.size=Vector3(0.025,0.45 if kind=="storm_tempest" else 0.15,0.025)
+			var radius=1.5 if kind=="storm_tempest" else 0.20
+			var segment=part(beam,Vector3(cos(angle)*radius,0.4,sin(angle)*radius),Color("c6f6ff"),"beam",0.85)
+			segment.rotation.z=sin(angle)*0.6
+	elif kind in ["ice_shatter", "ice_critical", "frost_lance"]:
 		lifetime = 0.55 if kind == "ice_shatter" else 0.3
 		var flash = ring(0.30 if kind == "ice_shatter" else 0.16, 0, Color("c5f5ff"))
 		flash.rotation.x = PI * 0.5

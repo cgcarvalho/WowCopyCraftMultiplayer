@@ -1,0 +1,103 @@
+extends Node3D
+
+var actor
+var root: Node3D
+var wolf: Node3D
+var wolf_player: AnimationPlayer
+var turret: Node3D
+var drone: Node3D
+var beacon_light: Node3D
+var current = ""
+var age = 0.0
+var previous_pet = Vector3.ZERO
+
+func _ready() -> void:
+	actor=get_parent()
+	if DisplayServer.get_name()=="headless":set_process(false);return
+	set_as_top_level(true);global_transform=Transform3D.IDENTITY
+
+func material(color: String,metallic: float = 0.0) -> StandardMaterial3D:
+	var result=StandardMaterial3D.new();result.albedo_color=Color(color);result.metallic=metallic;result.roughness=0.55
+	return result
+
+func piece(parent: Node3D,mesh: Mesh,point: Vector3,mat: Material) -> MeshInstance3D:
+	var node=MeshInstance3D.new();node.mesh=mesh;node.position=point;node.material_override=mat;parent.add_child(node)
+	return node
+
+func machine(flying: bool) -> Node3D:
+	var model=Node3D.new();root.add_child(model)
+	var brass=material("b78445",0.6);var steel=material("384e58",0.7)
+	var base=CylinderMesh.new();base.top_radius=0.18;base.bottom_radius=0.26;base.height=0.14
+	piece(model,base,Vector3(0,0.12,0),brass)
+	for index in 4:
+		var angle=index*TAU/4
+		var leg=BoxMesh.new();leg.size=Vector3(0.10,0.12,0.4 if flying else 0.32)
+		var node=piece(model,leg,Vector3(sin(angle)*0.2,0.10,cos(angle)*0.2),steel);node.rotation.y=angle
+		if flying:
+			var rotor=CylinderMesh.new();rotor.top_radius=0.11;rotor.bottom_radius=0.11;rotor.height=0.015
+			piece(model,rotor,Vector3(sin(angle)*0.32,0.18,cos(angle)*0.32),brass)
+	var mast=CylinderMesh.new();mast.top_radius=0.065;mast.bottom_radius=0.075;mast.height=0.35
+	piece(model,mast,Vector3(0,0.32,0),steel)
+	var head=SphereMesh.new();head.radius=0.18;head.height=0.27
+	piece(model,head,Vector3(0,0.56,0),brass)
+	for sign_ in [-1,1]:
+		var barrel=CylinderMesh.new();barrel.top_radius=0.035;barrel.bottom_radius=0.045;barrel.height=0.4
+		piece(model,barrel,Vector3(sign_*0.08,0.56,-0.19),steel).rotation.x=PI*.5
+	var lens=SphereMesh.new();lens.radius=0.045;lens.height=0.09
+	var glow=material("7ee8df");glow.emission_enabled=true;glow.emission=Color("7ee8df")
+	piece(model,lens,Vector3(0,0.56,-0.17),glow)
+	return model
+
+func rebuild(spec: String) -> void:
+	if root!=null:remove_child(root);root.queue_free()
+	root=Node3D.new();add_child(root);wolf=null;wolf_player=null;turret=null;drone=null;beacon_light=null
+	current=spec
+	if spec=="pack":
+		wolf=HeroCatalog3D.instantiate_model("PackWolf");root.add_child(wolf)
+		wolf.global_position=actor.kit.pet_position;previous_pet=actor.kit.pet_position
+		var players=wolf.find_children("*","AnimationPlayer",true,false)
+		if not players.is_empty():
+			wolf_player=players[0]
+			for clip in ["idle","run"]:wolf_player.get_animation(clip).loop_mode=Animation.LOOP_LINEAR
+	if spec=="mechanist":turret=machine(false);drone=machine(true)
+	if spec=="holy":
+		beacon_light=Node3D.new();root.add_child(beacon_light)
+		beacon_light.add_child(Tiagolas3D.torus(0.45,Color("ffe9a4")))
+		var glow=material("ffe9a4");glow.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;glow.emission_enabled=true;glow.emission=Color("ffe9a4")
+		for index in 2:
+			var cross=BoxMesh.new();cross.size=Vector3(0.07,0.28,0.035) if index==0 else Vector3(0.23,0.07,0.035)
+			piece(beacon_light,cross,Vector3(0,0.35,0),glow)
+
+func _process(delta: float) -> void:
+	var spec=actor.build.get("spec","")
+	if spec!=current:rebuild(spec)
+	if root==null:return
+	root.visible=actor.alive() and actor.arena.phase=="active"
+	if not root.visible:return
+	age+=delta
+	if beacon_light!=null:
+		var recipient=actor.arena.actors.get(actor.kit.pet_target)
+		beacon_light.visible=recipient!=null and recipient.alive() and actor.kit.beacon_time>0
+		if beacon_light.visible:beacon_light.global_position=recipient.position+Vector3.UP*0.04;beacon_light.rotation.y=age
+	if wolf!=null:
+		var destination: Vector3=actor.kit.pet_position
+		wolf.global_position=destination if wolf.global_position.distance_to(destination)>4 else wolf.global_position.lerp(destination,minf(1,delta*16))
+		var speed=destination.distance_to(previous_pet)/maxf(0.001,delta)
+		var target=actor.arena.actors.get(actor.kit.pet_target if actor.kit.marks.has(actor.kit.pet_target) else actor.target_id)
+		var biting=target!=null and target.enemy and target.alive() and destination.distance_to(target.position)<1.5 and actor.kit.pet_recall<=0
+		var direction: Vector3=(target.global_position-wolf.global_position) if biting else destination-previous_pet
+		if direction.length_squared()>0.00001:wolf.rotation.y=lerp_angle(wolf.rotation.y,atan2(-direction.x,-direction.z),minf(1,delta*12))
+		if wolf_player!=null:
+			var clip="attack" if biting else ("run" if speed>0.2 else "idle")
+			if wolf_player.current_animation!=clip or not wolf_player.is_playing():wolf_player.play(clip,0.1)
+			wolf_player.speed_scale=clampf(speed/2.0,0.8,2.2) if clip=="run" else 1.0
+		previous_pet=destination
+	if turret!=null:
+		turret.visible=actor.kit.device_time>0;turret.global_position=actor.kit.device
+		var targets=actor.kit.enemies(actor.kit.device,6)
+		if not targets.is_empty():
+			var direction: Vector3=targets[0].position-turret.global_position
+			turret.rotation.y=atan2(-direction.x,-direction.z)
+		drone.visible=actor.kit.buffs.has("drone")
+		drone.global_position=actor.global_position+Vector3(cos(age*2)*0.6,1.65+sin(age*4)*0.08,sin(age*2)*0.6)
+		drone.rotation.y=age*3

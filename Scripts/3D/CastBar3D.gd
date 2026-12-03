@@ -92,8 +92,8 @@ func refresh(actor, delta: float, active: bool) -> void:
 		clear()
 		return
 	var id: String = actor.kit.cast_id
-	var skill = HeroCatalog3D.ability(id)
-	var total = float(skill.get("cast",0))
+	var skill = actor.ability(id)
+	var total = float(skill.get("channel",skill.get("cast",0)))
 	# Instant abilities and procs never create an authoritative cast_id.
 	if id.is_empty() or total<=0 or actor.kit.cast_remaining<=0:
 		clear()
@@ -112,6 +112,7 @@ func refresh(actor, delta: float, active: bool) -> void:
 	authoritative_remaining = next_remaining
 	# Only a server snapshot can finish a cast; a late packet cannot fake success.
 	ratio = clampf(1.0-remaining/duration,0,.995)
+	if skill.has("channel"):ratio=clampf(remaining/duration,0,1)
 	accent = Color(HeroCatalog3D.HEROES[actor.hero_id].color)
 	fill_style.bg_color = accent
 	icon.texture = Icons.icon(id)

@@ -1,0 +1,41 @@
+{
+  "created": "2026-12-03",
+  "purpose": "Four skill atlases for the 14 mutually exclusive 3D specializations",
+  "icons": [
+    {
+      "sheet": "Storm",
+      "prompt": "One square 2x2 fantasy RPG ability icon atlas, exactly four equal square cells, same hand-painted game UI style and precise quadrant layout as the reference. Restrained thin aged-gold cell frames on dark navy backgrounds, rich painted shading, strong readable centered silhouettes at 48px. No text, letters, numerals, keycaps, faces of people, labels, watermarks, external margins or extra cells. This is one cohesive UI sheet. Lightning wizard palette electric blue, pale gold and cool white. Top left: one jagged focused lightning bolt. Top right: branching chain lightning connecting three charged metal spheres. Bottom left: a wizard boot made of lightning leaping through a sharp electric arc. Bottom right: storm vortex with thundercloud and lightning striking its dark center. Replace all frost motifs; no snow or icicles.",
+      "tool": "OpenAI imagegen",
+      "file": "Art3D/UI/Skills/Storm.png",
+      "layout": "2 x 2; top-left, top-right, bottom-left, bottom-right",
+      "sha256": "7705f4fa56c5c9c2da626280a5ff39407f797db4eaa61c23fe2aa34271c2b6c7"
+    },
+    {
+      "sheet": "Pack",
+      "prompt": "One square 2x2 fantasy RPG ability icon atlas, exactly four equal square cells, same hand-painted game UI style and precise quadrant layout as the reference. Restrained thin aged-gold cell frames on dark navy backgrounds, rich painted shading, strong readable centered silhouettes at 48px. No text, letters, numerals, keycaps, faces of people, labels, watermarks, external margins or extra cells. This is one cohesive UI sheet. Forest hunter palette silver-gray fur, emerald green, warm amber. Top left: a single archery arrow through a glowing green hunter's mark. Top right: snarling silver wolf muzzle with powerful fangs, clearly an animal. Bottom left: protective emerald circular whistle with a small wolf paw rune and leather cord. Bottom right: silver wolf howling beneath a full moon framed by green forest energy. Each tile distinct; no humans.",
+      "tool": "OpenAI imagegen",
+      "file": "Art3D/UI/Skills/Pack.png",
+      "layout": "2 x 2; top-left, top-right, bottom-left, bottom-right",
+      "sha256": "08467effb90f7e42d20047cbcf8cca9ce59a3af406e6f8ca604ba41f3741f881"
+    },
+    {
+      "sheet": "Blood",
+      "prompt": "One square 2x2 fantasy RPG ability icon atlas, exactly four equal square cells, same hand-painted game UI style and precise quadrant layout as the reference. Restrained thin aged-gold cell frames on dark navy backgrounds, rich painted shading, strong readable centered silhouettes at 48px. No text, letters, numerals, keycaps, labels, watermarks, external margins or extra cells. This is one cohesive UI sheet. Dual sword warrior bleeding specialization, crimson red, dark steel, restrained ruby highlights. Top left: two sharp crossed swords with small crimson blood trails. Top right: a slashing sword moving diagonally through a red speed trail. Bottom left: three crimson droplets drawn into a protective steel crescent. Bottom right: an exploding red wound rune encircled by two steel sword tips. No gore, no severed parts, no faces; symbolic fantasy combat.",
+      "tool": "OpenAI imagegen",
+      "file": "Art3D/UI/Skills/Blood.png",
+      "layout": "2 x 2; top-left, top-right, bottom-left, bottom-right",
+      "sha256": "32bb1806f66ee1fa706e361fd17c0dfe1cc39909f02de5c47168775197da3961"
+    },
+    {
+      "sheet": "Guardian",
+      "prompt": "One square 2x2 fantasy RPG ability icon atlas, exactly four equal square cells, same hand-painted game UI style and precise quadrant layout as the reference. Restrained thin aged-gold cell frames on dark navy backgrounds, rich painted shading, strong readable centered silhouettes at 48px. No text, letters, numerals, keycaps, labels, watermarks, external margins or extra cells. This is one cohesive UI sheet. Bald warrior shield tank specialization, dark blue steel, warm brass and orange highlights. Top left: a massive steel shield striking with an outward impact shockwave. Top right: a roaring brass lion emblem surrounded by an aggressive circular challenge aura. Bottom left: an upright blue steel tower shield with crossed reinforced braces, clear defensive silhouette. Bottom right: three interlocking shields forming an unbreakable defensive wall with warm light behind it. No people or portraits.",
+      "tool": "OpenAI imagegen",
+      "file": "Art3D/UI/Skills/Guardian.png",
+      "layout": "2 x 2; top-left, top-right, bottom-left, bottom-right",
+      "sha256": "a1ff8b71f875790f3f056aa478cd33aefd55533ea1b5c4bece47c384bcec3ef0"
+    }
+  ],
+  "animation_policy": "Existing approved hero GLBs are unchanged; per-actor animation aliases select their existing clips. Wolf animation is locally authored in Blender.",
+  "validation": "validation.json",
+  "previews": "Previews/"
+}
