@@ -3,6 +3,7 @@ extends Node
 var arena
 var directory=""
 var failures=0
+var ui_only=false
 
 func frames(count: int = 4) -> void:
 	for index in count:await get_tree().process_frame
@@ -16,6 +17,7 @@ func _ready() -> void:
 	directory=ProjectSettings.globalize_path("user://specializations-preview")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--output="):directory=arg.trim_prefix("--output=")
+		if arg=="--ui-only":ui_only=true
 	DirAccess.make_dir_recursive_absolute(directory)
 	arena=preload("res://Scenes/3D/Arena3D.tscn").instantiate();add_child(arena)
 	arena.select_arena("garden");arena.set_physics_process(false)
@@ -28,7 +30,15 @@ func _ready() -> void:
 			for button in panel.node_buttons:fits=fits and panel.panel.get_global_rect().encloses(button.get_global_rect())
 			if not fits:failures+=1;push_error("Talent tree overflow "+spec+" "+str(dimensions)+" panel="+str(panel.panel.get_global_rect()))
 			if dimensions.x==1280 or spec in ["pack","storm","guardian"]:await capture(spec+"-"+str(dimensions.x))
+			if ui_only and spec in ["pack","storm"]:
+				panel.node_buttons[5].grab_focus();await capture(spec+"-tooltip-"+str(dimensions.x))
+			if ui_only and spec=="holy":
+				panel.select_talent(2,1);panel.skill_buttons[3].grab_focus()
+				await capture(spec+"-channel-tooltip-"+str(dimensions.x))
 			panel.hide()
+	if ui_only:
+		print("SPECIALIZATIONS_PREVIEW_OK failures=",failures)
+		get_tree().quit(1 if failures else 0);return
 	get_window().size=Vector2i(1280,720)
 	for spec in ["pack","storm","mechanist","guardian","holy","blood"]:
 		arena.disconnect_game();arena.select_hero(TalentTree3D.TREES[spec].hero)

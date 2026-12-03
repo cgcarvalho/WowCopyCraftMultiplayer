@@ -37,5 +37,10 @@
   ],
   "animation_policy": "Existing approved hero GLBs are unchanged; per-actor animation aliases select their existing clips. Wolf animation is locally authored in Blender.",
   "validation": "validation.json",
-  "previews": "Previews/"
+  "previews": "Previews/",
+  "talent_presentation": {
+    "artwork": "Existing skill atlases, selected by affected skill in SkillIcons3D.TALENT_ART",
+    "badges": "Native Godot vector drawing in TalentIcon3D; no new raster generation",
+    "validation": "icon-ui-validation.json"
+  }
 }

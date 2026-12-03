@@ -2,6 +2,40 @@ extends RefCounted
 
 const DIRECTORY = "res://Art3D/UI/Skills/"
 static var textures: Dictionary = {}
+const SPECIALIZATION_ART = {
+	"affliction":"aff_corruption","destruction":"dest_bolt",
+	"berserker":"fury_storm","guardian":"guard_block",
+	"protection":"prot_throw","holy":"holy_mend",
+	"duelist":"duel_cross","blood":"blood_hemorrhage",
+	"precision":"marks_aim","pack":"pack_hunt",
+	"frost":"blizzard","storm":"storm_tempest",
+	"artillery":"art_grenade","mechanist":"mech_turret"
+}
+
+static func specialization(spec: String) -> Texture2D:
+	return icon(SPECIALIZATION_ART[spec])
+
+# Retain each affected skill's artwork; vector badges distinguish its modifiers.
+const TALENT_ART = {
+	"affliction":[["aff_corruption","attack"],["aff_agony","spread"],["aff_drain","heal"],["aff_drain","speed"]],
+	"destruction":[["dest_bolt","spread"],["dest_bolt","speed"],["dest_pact","guard"],["dest_bolt","attack"]],
+	"berserker":[["fury_execute","attack"],["fury_cleave","spread"],["fury_rage","speed"],["fury_rage","heal"]],
+	"guardian":[["guard_bash","spread"],["guard_bash","heal"],["guard_taunt","spread"],["guard_block","guard"]],
+	"protection":[["prot_throw","spread"],["prot_throw","attack"],["prot_aegis","speed"],["prot_aegis","guard"]],
+	"holy":[["holy_mend","speed"],["holy_mend","heal"],["holy_pulse","guard"],["holy_beacon","heal"]],
+	"duelist":[["duel_cross","speed"],["duel_cross","spread"],["duel_step","attack"],["duel_step","guard"]],
+	"blood":[["blood_rend","attack"],["blood_rend","spread"],["blood_leech","heal"],["blood_step","speed"]],
+	"precision":[["marks_aim","speed"],["marks_pierce","spread"],["marks_disengage","guard"],["marks_disengage","speed"]],
+	"pack":[["pack_mark","speed"],["pack_recall","guard"],["pack_recall","heal"],["pack_bite","attack"]],
+	"frost":[["frost_lance","spread"],["ice_shatter","attack"],["glacial_armor","guard"],["glacial_armor","speed"]],
+	"storm":[["storm_chain","spread"],["storm_chain","attack"],["storm_step","guard"],["storm_step","speed"]],
+	"artillery":[["art_repeater","speed"],["art_grenade","spread"],["art_vent","speed"],["art_vent","guard"]],
+	"mechanist":[["mech_turret","spread"],["mech_turret","speed"],["mech_repair","heal"],["mech_beacon","guard"]]
+}
+
+static func talent(spec: String,tier: int,option: int) -> Dictionary:
+	var row: Array=TALENT_ART[spec][tier*2+option] if tier<2 else [TalentTree3D.TREES[spec].skills[3] if option==0 else TalentTree3D.TREES[spec].alternate,"ultimate"]
+	return {"texture":icon(row[0]),"skill":row[0],"glyph":row[1]}
 
 static func icon(id: String) -> Texture2D:
 	if textures.has(id):return textures[id]

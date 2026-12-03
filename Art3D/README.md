@@ -234,6 +234,14 @@ integrada de imagens; prompts completos, origem e hashes ficam em
 `Source/UI/SkillIcons`; o atlas de gelo tem seu prompt em `Source/Gandalfalo`.
 Os atlas `Blood`, `Guardian`, `Pack` e `Storm` têm prompts e hashes em
 `Source/Specializations/provenance.json` e mantêm a mesma grade e molduras.
+`TalentIcon3D` reaproveita essas artes para os 84 talentos, combinando a skill
+afetada com símbolos vetoriais de cura, defesa, velocidade, área e ultimate.
+`TalentPanel3D` desenha as conexões e destaca as escolhas com borda dourada e
+confirmação. As descrições ficam em um tooltip compartilhado, acessível por
+mouse ou foco do teclado, limitado à janela e sem capturar o mouse. A prévia
+das quatro skills mostra custo, recarga e conjuração/canalização em seus tooltips.
+Capturas nas três resoluções ficam em `Source/Specializations/Previews`; a
+validação desta apresentação fica em `Source/Specializations/icon-ui-validation.json`.
 `SkillIcons3D` calcula as regiões pela resolução real do
 atlas e segue a ordem das quatro habilidades em `HeroCatalog3D`. A barra e os DoTs
 usam os mesmos recursos, com mipmaps, compressão VRAM de alta qualidade e recorte

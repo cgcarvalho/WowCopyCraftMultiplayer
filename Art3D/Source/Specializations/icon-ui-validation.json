@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-03",
+  "engine": "Godot 4.7.1 stable",
+  "change": "Icon-based talent tree with connected choices, vector modifier badges, shared hover/focus tooltip, keyboard selection and 1/2/3/R loadout preview",
+  "checks": 1038,
+  "suites": [
+    {
+      "suite": "talent_ui_3d",
+      "checks": 515,
+      "result": "passed"
+    },
+    {
+      "suite": "skill_icons_3d",
+      "checks": 120,
+      "result": "passed"
+    },
+    {
+      "suite": "specializations_3d",
+      "checks": 403,
+      "result": "passed"
+    }
+  ],
+  "native_preview": {
+    "scene": "tests/specializations_3d_preview.tscn",
+    "arguments": "--ui-only",
+    "specializations": 14,
+    "layouts": 42,
+    "resolutions": [
+      [
+        1280,
+        720
+      ],
+      [
+        800,
+        600
+      ],
+      [
+        960,
+        540
+      ]
+    ],
+    "overflows": 0,
+    "captures": 29,
+    "tooltip_examples": [
+      "Previews/pack-tooltip.png",
+      "Previews/storm-tooltip-960.png",
+      "Previews/holy-channel-tooltip-800.png"
+    ]
+  },
+  "behavior": "Hover opens after 0.14 s; keyboard focus opens immediately; Enter selects without losing focus; leaving/hiding dismisses; tooltip stays inside the viewport and ignores pointer input."
+}

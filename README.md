@@ -34,9 +34,15 @@ Cada jogador pode escolher uma classe diferente ou repetir a classe do aliado.
 Abra **Talentos** na seleção ou no lobby. Cada personagem tem duas especializações;
 cada uma muda o kit das teclas **1 / 2 / 3 / R**, a passiva e, quando necessário,
 vida, dano básico, alcance e geração de recurso. Depois, escolha um talento de
-cada uma das três linhas: são **84 talentos**, com três escolhas simultâneas por
-build. A última linha oferece um ultimate aprimorado ou uma habilidade substituta.
-Os quatro ícones da prévia mudam ao selecionar esse talento.
+cada um dos três níveis: são **84 talentos**, com três escolhas simultâneas por
+build. O último nível oferece um ultimate aprimorado ou uma habilidade substituta.
+A árvore usa seis ícones conectados; borda dourada e marca de confirmação destacam
+as escolhas. Pequenos símbolos distinguem cura, defesa, velocidade e ataques em área.
+Nome, efeito e habilidade afetada aparecem em **tooltip**, ao passar o mouse ou
+focar o ícone pelo teclado. Os botões de especialização também explicam sua mecânica
+em tooltip. Use Tab/setas para navegar, Enter para escolher e Esc para fechar.
+A prévia lateral das teclas **1 / 2 / 3 / R** acompanha as escolhas e permite consultar
+descrição, custo, recarga e tempo de conjuração de cada habilidade.
 
 **Aplicar** confirma a build. Trocas são gratuitas na seleção, no lobby e entre
 rodadas; durante o combate ficam bloqueadas pelo servidor. As escolhas são mantidas
@@ -96,6 +102,8 @@ dos novos kits reaproveitam os movimentos do personagem por meio de aliases
 locais, sem alterar os arquivos dos modelos aprovados.
 
 ![Árvore da Matilha no Godot](Art3D/Source/Specializations/Previews/pack.png)
+
+![Tooltip de talento na árvore](Art3D/Source/Specializations/Previews/pack-tooltip.png)
 
 Fontes e prompts dos ícones ficam em `Art3D/Source/Specializations`; o original
 Tripo, a malha decodificada e o Blender do lobo ficam em `Art3D/Source/PackWolf`.
