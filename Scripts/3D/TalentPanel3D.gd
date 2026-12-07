@@ -55,7 +55,7 @@ func open() -> void:
 	hero=arena.selected_hero
 	var build=arena.selected_builds.get(hero,{})
 	chosen_spec=build.get("spec",TalentTree3D.branches(hero)[0])
-	choices=build.get("choices",[0,0,0]).duplicate()
+	choices=build.get("choices",TalentTree3D.default_choices(chosen_spec)).duplicate()
 	show();arrange()
 
 func text(value: String,font: int = 13,color: Color = Color("c2ced9")) -> Label:
@@ -91,7 +91,7 @@ func rebuild() -> void:
 		wire_tip(button)
 		button.pressed.connect(func():
 			if chosen_spec==id:return
-			chosen_spec=id;choices=[0,0,0];rebuild()
+			chosen_spec=id;choices=TalentTree3D.default_choices(id);rebuild()
 			content.find_child("Branch_"+id,true,false).grab_focus())
 	var guide=HBoxContainer.new();content.add_child(guide)
 	var hint=text("Escolha um talento por nível",12,Color("e1c68f"));hint.size_flags_horizontal=Control.SIZE_EXPAND_FILL;guide.add_child(hint)
@@ -107,7 +107,7 @@ func rebuild() -> void:
 			var node=tree.nodes[tier][option];var art=Icons.talent(chosen_spec,tier,option)
 			var button=Tile.new();button.name="Tier%dChoice%d" % [tier,option]
 			button.title=node[1];button.description=node[2];button.category="Nível %d • %s" % [tier+1,tree.name]
-			button.detail="Substitui o ultimate" if tier==2 and option==1 else "Aprimora "+HeroCatalog3D.ability(art.skill).name
+			button.detail="Substitui o ultimate" if tier==2 and option==1 and not tree.alternate.is_empty() else "Aprimora "+HeroCatalog3D.ability(art.skill).name
 			button.art=art.texture;button.glyph=art.glyph;button.chosen=choices[tier]==option
 			tree_area.add_child(button);node_buttons.append(button);wire_tip(button)
 			button.pressed.connect(func():select_talent(tier,option))
@@ -119,7 +119,7 @@ func rebuild() -> void:
 	skill_grid.add_theme_constant_override("h_separation",12);skill_grid.add_theme_constant_override("v_separation",12)
 	skill_grid.size_flags_horizontal=Control.SIZE_SHRINK_CENTER;loadout.add_child(skill_grid)
 	refresh_loadout()
-	var note=text("A última escolha pode\ntrocar seu ultimate.",11,Color("899cac"));note.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;loadout.add_child(note)
+	var note=text("Os talentos aprimoram\nsuas habilidades." if tree.alternate.is_empty() else "A última escolha pode\ntrocar seu ultimate.",11,Color("899cac"));note.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;loadout.add_child(note)
 	var footer=HBoxContainer.new();footer.add_theme_constant_override("separation",14);content.add_child(footer)
 	var summary=text("3/3 talentos  •  Troca gratuita fora do combate",11);summary.size_flags_horizontal=Control.SIZE_EXPAND_FILL;footer.add_child(summary)
 	var apply=Button.new();apply.name="ApplyBuild";apply.text="Aplicar "+tree.name
@@ -130,7 +130,7 @@ func rebuild() -> void:
 func select_talent(tier: int,option: int) -> void:
 	choices[tier]=option
 	for index in node_buttons.size():node_buttons[index].set_chosen(choices[index/2]==index%2)
-	if tier==2:refresh_loadout()
+	if tier==2 or hero=="Aurora":refresh_loadout()
 	tree_area.queue_redraw()
 	if tip.visible and is_instance_valid(tip_tile):show_tip(tip_tile)
 
@@ -140,7 +140,7 @@ func refresh_loadout() -> void:
 	var keys=["1","2","3","R"]
 	var ids=TalentTree3D.skills({"spec":chosen_spec,"choices":choices})
 	for index in 4:
-		var skill=HeroCatalog3D.ability(ids[index]);var button=Tile.new()
+		var skill=TalentTree3D.build_ability({"spec":chosen_spec,"choices":choices},ids[index]);var button=Tile.new()
 		button.name="SkillPreview"+keys[index];button.art=Icons.icon(ids[index]);button.key=keys[index]
 		button.title=skill.name;button.description=skill.description;button.category="Habilidade • tecla "+keys[index]
 		var timing="Canalização %.1f s" % skill.duration if ids[index]=="holy_communion" else ("Instantânea" if float(skill.cast)==0 else "Conjuração %.1f s" % skill.cast)

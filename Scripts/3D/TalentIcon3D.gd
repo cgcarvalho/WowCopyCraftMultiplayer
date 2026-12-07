@@ -68,6 +68,9 @@ func draw_badges() -> void:
 func draw_glyph(center: Vector2) -> void:
 	var ink=Color("f4db9f")
 	match glyph:
+		"clock":
+			badges.draw_arc(center,5.5,0,TAU,20,ink,1.5,true)
+			badges.draw_polyline(PackedVector2Array([center+Vector2(0,-4),center,center+Vector2(3,2)]),ink,1.5,true)
 		"heal":
 			badges.draw_line(center+Vector2(-5,0),center+Vector2(5,0),ink,3,true)
 			badges.draw_line(center+Vector2(0,-5),center+Vector2(0,5),ink,3,true)

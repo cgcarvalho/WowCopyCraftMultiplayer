@@ -1,4 +1,5 @@
 extends Node3D
+var visual_scale = 1.0
 
 const IMPACT_TIME = .36
 const TRAIL_LENGTH = 1.4
@@ -58,7 +59,7 @@ func advance(delta: float, progress: float, camera: Camera3D) -> void:
 	face_material.set_shader_parameter("morph",morph)
 	face_material.set_shader_parameter("effect_time",age)
 	trail_material.set_shader_parameter("effect_time",age)
-	face.global_basis = camera.global_basis
+	face.global_basis = camera.global_basis.scaled(Vector3.ONE*visual_scale)
 	var point = global_position
 	if history.is_empty() or history[0].distance_squared_to(point)>.0001:
 		history.push_front(point)

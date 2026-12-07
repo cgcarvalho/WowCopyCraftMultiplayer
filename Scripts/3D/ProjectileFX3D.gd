@@ -32,9 +32,10 @@ func _ready() -> void:
 			var node=mesh_part(segment,electric,self);node.set_as_top_level(true);lightning.append(node)
 		return
 	# Basic attacks keep their small anticipation orb; the actual spell gets the skull.
-	if kind=="shadow_bolt" and windup<=0:
+	if kind in ["shadow_bolt","chaos_bolt"] and windup<=0:
 		shadow_visual = preload("res://Scripts/3D/ShadowBoltFX3D.gd").new()
 		body.add_child(shadow_visual)
+		if kind=="chaos_bolt":shadow_visual.scale=Vector3.ONE*1.6;shadow_visual.visual_scale=1.6
 		return
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = color

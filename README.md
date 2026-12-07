@@ -5,7 +5,7 @@ Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 ## Protótipo 3D — sete heróis e seis arenas
 
 Os sete heróis têm materiais PBR, ataques próprios e **14 especializações**, com
-**70 habilidades e variações de ultimate**. Aurora voltou ao modelo original de chapéu lilás, cabelo castanho
+**68 habilidades e variações de ultimate**. Aurora voltou ao modelo original de chapéu lilás, cabelo castanho
 e escudo com coração, mantendo a altura menor de 1,18 m e as animações atuais.
 Sir Gura é careca; Téo tem um modelo humano completo com seus equipamentos.
 As fontes da Aurora ativa ficam em `Art3D/Source/RestoredAurora`; as referências,
@@ -36,6 +36,7 @@ cada uma muda o kit das teclas **1 / 2 / 3 / R**, a passiva e, quando necessári
 vida, dano básico, alcance e geração de recurso. Depois, escolha um talento de
 cada um dos três níveis: são **84 talentos**, com três escolhas simultâneas por
 build. O último nível oferece um ultimate aprimorado ou uma habilidade substituta.
+Na Aurora, as duas opções do último nível aprimoram o kit e mantêm o mesmo ultimate.
 A árvore usa seis ícones conectados; borda dourada e marca de confirmação destacam
 as escolhas. Pequenos símbolos distinguem cura, defesa, velocidade e ataques em área.
 Nome, efeito e habilidade afetada aparecem em **tooltip**, ao passar o mouse ou
@@ -50,12 +51,26 @@ por personagem enquanto a sala está aberta, inclusive entre rodadas e reconexã
 do mesmo cliente. O menu aplica a primeira especialização se você iniciar sem
 editar os talentos. Não é preciso distribuir pontos extras para começar.
 
-- **Aurora — Aflição ou Destruição.** Aflição usa Corrupção, Agonia, Drenar e
-  Epidemia; mantém DoTs, gera Tormento e acelera os ticks. Pode espalhar camadas
-  na morte ou trocar Epidemia por Colheita, que consome apenas seus próprios
-  efeitos. Destruição usa Shadow Bolt, Onda do Caos, Pacto e Cataclismo; acertos
-  diretos geram Ruína para liberar um Bolt instantâneo fortalecido. Pode conjurar
-  em movimento e trocar o impacto único por uma Fenda de três explosões.
+- **Aurora — Aflição ou Destruição.** Aflição usa **1 Assombrar, 2 Corrupção,
+  3 Agonia e R Epidemia**. Os dois DoTs geram Tormento até 6, com limite de uma
+  carga por segundo. Assombrar consome até 3 cargas e acelera os DoTs no alvo
+  por 6 s. Corrupção não acumula camadas; Agonia cresce a cada 3 s e mantém seu
+  estágio ao renovar. Epidemia renova apenas os DoTs da própria Aurora e concede
+  +30% de dano periódico por 8 s. Talentos oferecem +15% de dano dos DoTs ou
+  +25% no impacto de Assombrar; Transe com 10% de chance por tick ou recarga fixa
+  de 4 s; e Epidemia com +50% de dano ou redução adicional de recarga.
+  Transe guarda um Assombrar instantâneo por até 8 s, mantém o custo de 12 Mana
+  e tem intervalo mínimo de 3 s entre ativações. Um proc recebido durante uma
+  conjuração fica reservado para a próxima, sem apagar a barra atual.
+  Destruição usa **1 Shadow Bolt, 2 Esfera do Caos, 3 Véu do Vazio e R Cataclismo
+  Sombrio**. Apenas Shadow Bolt gera Ruína, até 3; Esfera consome as cargas e
+  explode no alvo e ao redor. Véu concede escudo e permite conjurar Bolt/Esfera
+  caminhando. Cataclismo causa dano em área e concede 3 Ruínas. Talentos aumentam
+  dano, encurtam a conjuração, prolongam Véu ou fazem a primeira Esfera após o
+  ultimate preservar Ruína, mantendo custo e recarga.
+  As sugestões iniciais são **Maldições profundas / Transe / Sussurros** em
+  Aflição e **Caos concentrado / Conjuração ágil / Impacto catastrófico** em
+  Destruição; todas as seis opções de cada árvore estão disponíveis.
 - **Sir Gura — Berserker ou Guardião.** Berserker usa Executar, Cutilada Giratória,
   Enfurecer e Tempestade; troca segurança por ataques mais rápidos e fortes. Pode
   trocar a Tempestade por Salto Devastador. Guardião tem 195 PV, mitigação,
@@ -247,7 +262,7 @@ Os arquivos originais da pasta de modelos são preservados. O projeto Blender ed
 e o pipeline de reexportação estão em [Art3D](Art3D/README.md).
 
 Validação: `python tests/run_checks.py --godot <caminho-do-Godot> --network` inclui
-as 70 habilidades das especializações, os kits anteriores, passivas, combate 3D,
+as 68 habilidades das especializações, os kits anteriores, passivas, combate 3D,
 animações, colisões, tamanhos de
 janela e testes com dois processos ENet, incluindo classes diferentes, cura entre
 jogadores, campos, seleção no lobby, entrada tardia e reconexão, além das regressões 2D.
@@ -262,6 +277,12 @@ tardia, estado separado por autor, reconexão e rejeição de alterações do cl
 ameaça, cura, sangramentos, companheiro, dispositivos, escolhas na interface e
 reconexão em dois processos ENet. A apresentação nativa das 14 árvores é verificada
 em 1280 × 720, 800 × 600 e 960 × 540.
+`aurora_kits_3d` cobre os oito conjuntos de talentos de cada especialização,
+Tormento, dano fracionário dos DoTs, Agonia, renovação por autor, Transe recebido
+durante uma conjuração, Ruína, explosão em área, Véu e preservação de cargas.
+`aurora_kits_3d_network` exercita os dois kits juntos, procs, recargas, maldições
+de duas Auroras, troca no lobby, rejeição de skill indevida e reconexão.
+As capturas e a validação ficam em `Art3D/Source/AuroraSkills`.
 
 ## Executar
 

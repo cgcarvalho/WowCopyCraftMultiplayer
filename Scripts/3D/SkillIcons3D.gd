@@ -17,8 +17,8 @@ static func specialization(spec: String) -> Texture2D:
 
 # Retain each affected skill's artwork; vector badges distinguish its modifiers.
 const TALENT_ART = {
-	"affliction":[["aff_corruption","attack"],["aff_agony","spread"],["aff_drain","heal"],["aff_drain","speed"]],
-	"destruction":[["dest_bolt","spread"],["dest_bolt","speed"],["dest_pact","guard"],["dest_bolt","attack"]],
+	"affliction":[["aff_corruption","attack"],["aff_haunt","attack"],["aff_haunt","speed"],["aff_haunt","clock"],["aff_epidemic","ultimate"],["aff_epidemic","clock"]],
+	"destruction":[["dest_chaos","attack"],["dest_bolt","attack"],["dest_bolt","speed"],["dest_veil","guard"],["dest_cataclysm","ultimate"],["dest_cataclysm","speed"]],
 	"berserker":[["fury_execute","attack"],["fury_cleave","spread"],["fury_rage","speed"],["fury_rage","heal"]],
 	"guardian":[["guard_bash","spread"],["guard_bash","heal"],["guard_taunt","spread"],["guard_block","guard"]],
 	"protection":[["prot_throw","spread"],["prot_throw","attack"],["prot_aegis","speed"],["prot_aegis","guard"]],
@@ -34,7 +34,7 @@ const TALENT_ART = {
 }
 
 static func talent(spec: String,tier: int,option: int) -> Dictionary:
-	var row: Array=TALENT_ART[spec][tier*2+option] if tier<2 else [TalentTree3D.TREES[spec].skills[3] if option==0 else TalentTree3D.TREES[spec].alternate,"ultimate"]
+	var row: Array=TALENT_ART[spec][tier*2+option] if tier<2 or TALENT_ART[spec].size()==6 else [TalentTree3D.TREES[spec].skills[3] if option==0 else TalentTree3D.TREES[spec].alternate,"ultimate"]
 	return {"texture":icon(row[0]),"skill":row[0],"glyph":row[1]}
 
 static func icon(id: String) -> Texture2D:

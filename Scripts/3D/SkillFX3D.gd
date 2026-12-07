@@ -42,7 +42,12 @@ func sparks(color: Color, count: int = 10, y: float = 0.6) -> void:
 		part(mesh, Vector3(0, y, 0), color, "spark", 0.8, Vector3(cos(angle) * 1.6, 0.5 + float(index % 3) * 0.3, sin(angle) * 1.6))
 
 func build(kind: String, color: Color = Color("ffe5b3")) -> void:
-	if kind in ["storm_tempest","lightning_impact"]:
+	if kind in ["chaos_impact","shadow_trance"]:
+		lifetime=0.65 if kind=="chaos_impact" else 0.45
+		ring(1.6 if kind=="chaos_impact" else 0.45,0.04,Color("7938bb"))
+		ring(0.7 if kind=="chaos_impact" else 0.3,0.08,Color("b48be4"))
+		sparks(Color("8b4bc4"),16 if kind=="chaos_impact" else 7)
+	elif kind in ["storm_tempest","lightning_impact"]:
 		lifetime=0.65 if kind=="storm_tempest" else 0.35
 		ring(2.3 if kind=="storm_tempest" else 0.3,0.04,color)
 		for index in 10:

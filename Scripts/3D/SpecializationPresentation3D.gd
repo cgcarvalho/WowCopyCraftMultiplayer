@@ -7,6 +7,8 @@ var wolf_player: AnimationPlayer
 var turret: Node3D
 var drone: Node3D
 var beacon_light: Node3D
+var aurora_aura: Node3D
+var aurora_charges: Array[Node3D] = []
 var current = ""
 var age = 0.0
 var previous_pet = Vector3.ZERO
@@ -51,7 +53,15 @@ func machine(flying: bool) -> Node3D:
 func rebuild(spec: String) -> void:
 	if root!=null:remove_child(root);root.queue_free()
 	root=Node3D.new();add_child(root);wolf=null;wolf_player=null;turret=null;drone=null;beacon_light=null
+	aurora_aura=null;aurora_charges.clear()
 	current=spec
+	if spec in ["affliction","destruction"]:
+		aurora_aura=Tiagolas3D.torus(0.43,Color("8a52bb"));root.add_child(aurora_aura)
+		var glow=material("8c55b8");glow.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow.emission_enabled=true;glow.emission=Color("793ab0")
+		for index in (6 if spec=="affliction" else 3):
+			var mesh=SphereMesh.new();mesh.radius=0.035;mesh.height=0.07
+			aurora_charges.append(piece(root,mesh,Vector3.ZERO,glow))
 	if spec=="pack":
 		wolf=HeroCatalog3D.instantiate_model("PackWolf");root.add_child(wolf)
 		wolf.global_position=actor.kit.pet_position;previous_pet=actor.kit.pet_position
@@ -75,6 +85,15 @@ func _process(delta: float) -> void:
 	root.visible=actor.alive() and actor.arena.phase=="active"
 	if not root.visible:return
 	age+=delta
+	if aurora_aura!=null:
+		aurora_aura.global_position=actor.position+Vector3.UP*0.04
+		aurora_aura.visible=actor.kit.buffs.has("epidemic") or actor.kit.buffs.has("void_walk") or actor.kit.buffs.has("haunt_proc")
+		aurora_aura.scale=Vector3.ONE*(1.0+sin(age*5)*0.06)
+		var charge_count=actor.kit.count("torment" if spec=="affliction" else "ruin")
+		for index in aurora_charges.size():
+			var charge=aurora_charges[index];charge.visible=index<charge_count
+			var angle=age*1.2+index*TAU/aurora_charges.size()
+			charge.global_position=actor.position+Vector3(cos(angle)*0.48,float(HeroCatalog3D.MODEL_HEIGHTS[actor.hero_id])*0.7+sin(age*2+index)*0.05,sin(angle)*0.48)
 	if beacon_light!=null:
 		var recipient=actor.arena.actors.get(actor.kit.pet_target)
 		beacon_light.visible=recipient!=null and recipient.alive() and actor.kit.beacon_time>0

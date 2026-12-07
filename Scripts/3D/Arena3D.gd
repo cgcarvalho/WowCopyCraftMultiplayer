@@ -160,7 +160,7 @@ func select_build(build: Dictionary) -> bool:
 	return true
 
 func prepare_build() -> void:
-	if selected_builds.get(selected_hero,{}).is_empty():select_build({"spec":TalentTree3D.branches(selected_hero)[0],"choices":[0,0,0]})
+	if selected_builds.get(selected_hero,{}).is_empty():select_build(TalentTree3D.default_build(selected_hero))
 
 @rpc("any_peer","call_remote","reliable")
 func choose_build(build: Dictionary) -> void:
@@ -706,12 +706,13 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 	if not actors.has(id) or phase != "active" or (token >= 0 and token != round_id):
 		return
 	var actor = actors[id]
+	if skill=="aff_epidemic":target=id
 	var color = Color("ff8473") if actor.enemy else Color(HeroCatalog3D.HEROES[actor.hero_id].color)
 	if skill.begins_with("blood_"):color=Color("c83758")
 	if skill.begins_with("storm_"):color=Color("8be1ff")
 	var original=skill
 	if TalentTree3D.SKILLS.has(skill):
-		var aliases={"aff_corruption":"corruption","aff_agony":"curse_of_death","aff_drain":"shadow_bolt","aff_epidemic":"soul_reap","aff_reap":"soul_reap","dest_bolt":"shadow_bolt","dest_wave":"soul_reap","dest_cataclysm":"valve_burst","dest_rift":"valve_burst","dest_pact":"corruption","guard_taunt":"blade_guard","guard_wall":"arrow_rain","prot_ground":"arrow_rain","holy_beacon":"holy_light","holy_pulse":"divine_dawn","holy_dawn":"divine_dawn","holy_communion":"holy_light","blood_rend":"twin_cross","blood_leech":"second_wind","blood_hemorrhage":"twin_cross","blood_dance":"blade_dance","marks_disengage":"steel_step","storm_bolt":"frost_lance","storm_chain":"lightning_impact","storm_step":"steel_step","storm_tempest":"storm_tempest","storm_judgment":"lightning_impact"}
+		var aliases={"aff_corruption":"corruption","aff_agony":"curse_of_death","aff_haunt":"shadow_bolt","aff_epidemic":"soul_reap","dest_bolt":"shadow_bolt","dest_chaos":"shadow_bolt","dest_cataclysm":"valve_burst","dest_veil":"blade_guard","guard_taunt":"blade_guard","guard_wall":"arrow_rain","prot_ground":"arrow_rain","holy_beacon":"holy_light","holy_pulse":"divine_dawn","holy_dawn":"divine_dawn","holy_communion":"holy_light","blood_rend":"twin_cross","blood_leech":"second_wind","blood_hemorrhage":"twin_cross","blood_dance":"blade_dance","marks_disengage":"steel_step","storm_bolt":"frost_lance","storm_chain":"lightning_impact","storm_step":"steel_step","storm_tempest":"storm_tempest","storm_judgment":"lightning_impact"}
 		skill=aliases.get(skill,TalentTree3D.ability(skill).animation)
 		if original in ["fury_slam","art_grenade","art_rocket"]:skill="valve_burst"
 		if original=="marks_rain":skill="arrow_rain"
@@ -726,7 +727,7 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 	var node = SkillFX.new()
 	node.build(skill, color)
 	var recipient = actors.get(target, actor)
-	if skill in ["impact", "holy_light", "corruption", "curse_of_death", "soul_reap", "ice_shatter", "ice_critical", "lightning_impact"]:
+	if skill in ["impact", "holy_light", "corruption", "curse_of_death", "soul_reap", "ice_shatter", "ice_critical", "lightning_impact","chaos_impact"]:
 		recipient.add_child(node)
 		if skill in ["impact", "ice_shatter", "ice_critical", "lightning_impact"]:
 			node.position.y = recipient.effect_height()

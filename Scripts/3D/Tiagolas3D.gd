@@ -104,7 +104,7 @@ func _ready() -> void:
 	add_child(nameplate)
 	if not enemy:
 		if hero_id != "Tiagolas" or not build.is_empty():
-			var kit_script = "SpecializationKit3D" if not build.is_empty() else ("GandalfaloKit3D" if hero_id == "Gandalfalo" else "ClassKit3D")
+			var kit_script = ("AuroraKit3D" if hero_id=="Aurora" else "SpecializationKit3D") if not build.is_empty() else ("GandalfaloKit3D" if hero_id == "Gandalfalo" else "ClassKit3D")
 			kit = load("res://Scripts/3D/%s.gd" % kit_script).new(self)
 			var presentation = load("res://Scripts/3D/ClassPresentation3D.gd").new()
 			add_child(presentation)
@@ -125,7 +125,7 @@ func set_build(value: Dictionary) -> bool:
 	if build==value:return true
 	build=value.duplicate(true)
 	if not build.is_empty():
-		kit=load("res://Scripts/3D/SpecializationKit3D.gd").new(self)
+		kit=load("res://Scripts/3D/%s.gd" % ("AuroraKit3D" if hero_id=="Aurora" else "SpecializationKit3D")).new(self)
 		max_hp=int(kit.data().hp)
 		if not get_children().any(func(child):return child.get_script()==preload("res://Scripts/3D/ClassPresentation3D.gd")):
 			add_child(preload("res://Scripts/3D/ClassPresentation3D.gd").new())

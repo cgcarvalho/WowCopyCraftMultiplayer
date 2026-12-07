@@ -4,14 +4,14 @@ extends RefCounted
 # A specialization changes the whole loadout. Three independent pairs then
 # change its mechanics; no numerical client stats are accepted over the network.
 const TREES = {
-	"affliction": {"hero":"Aurora", "name":"Aflição", "role":"Dano periódico", "mechanic":"Mantenha Corrupção e Agonia. Ticks geram Tormento; o ultimate espalha ou consome suas maldições.", "skills":["aff_corruption","aff_agony","aff_drain","aff_epidemic"], "alternate":"aff_reap", "stats":{"hp":105,"damage":5,"regen":4}, "nodes":[
-		[["aff_stack","Maldição profunda","Reaplicar Corrupção acumula até 3 camadas, renovando a duração."],["aff_spread","Contágio fatal","Inimigos derrotados espalham seus DoTs para até 2 inimigos próximos."]],
-		[["aff_siphon","Sede compartilhada","Drenar também cura o aliado mais ferido a até 3 m."],["aff_quicken","Vozes das sombras","A cada 4 ticks, seu próximo Drenar se torna instantâneo."]],
-		[["aff_epidemic","Epidemia","Tormento aumenta a duração dos DoTs espalhados por Epidemia."],["aff_reap","Colheita de almas","Troca Epidemia por Colheita: consome seus DoTs e causa o dano restante imediatamente."]]]},
-	"destruction": {"hero":"Aurora", "name":"Destruição", "role":"Dano direto", "mechanic":"Acertos diretos acumulam Ruína. Com 3 cargas, o próximo Shadow Bolt é instantâneo e consome Ruína para explodir.", "skills":["dest_bolt","dest_wave","dest_pact","dest_cataclysm"], "alternate":"dest_rift", "stats":{"hp":95,"damage":7,"regen":4}, "nodes":[
-		[["dest_cleave","Eco sombrio","Shadow Bolt fortalecido atinge mais 1 inimigo próximo."],["dest_mobile","Conjuração em movimento","Você pode conjurar Shadow Bolt enquanto se move."]],
-		[["dest_pact","Pacto protetor","Pacto também concede um escudo pessoal de 18 por 5 s."],["dest_ruin","Ruína persistente","O Shadow Bolt fortalecido preserva 1 carga de Ruína."]],
-		[["dest_meteor","Impacto catastrófico","Cataclismo detona Ruína para acrescentar 10 de dano por carga."],["dest_rift","Fenda do vazio","Troca Cataclismo por Fenda: três explosões sucessivas na área escolhida."]]]},
+	"affliction": {"hero":"Aurora", "name":"Aflição", "role":"DoTs e Assombrar", "mechanic":"Mantenha Corrupção e Agonia para gerar Tormento. Assombrar acelera seus DoTs no alvo; Epidemia renova seus efeitos e aumenta o dano deles.", "skills":["aff_haunt","aff_corruption","aff_agony","aff_epidemic"], "alternate":"", "defaults":[0,0,1], "stats":{"hp":105,"damage":5,"regen":4}, "nodes":[
+		[["aff_deep","Maldições profundas","Corrupção e Agonia causam 15% mais dano."],["aff_cruel","Assombração cruel","O dano direto de Assombrar aumenta em 25%."]],
+		[["aff_trance","Transe sombrio","Cada tick tem 10% de chance de zerar a recarga e liberar 1 Assombrar instantâneo por 8 s. Mantém o custo de Mana; intervalo mínimo de 3 s entre ativações."],["aff_relentless","Assédio implacável","A recarga de Assombrar cai de 6 s para 4 s. Sua conjuração permanece em 0,8 s."]],
+		[["aff_epidemic_damage","Epidemia devastadora","O bônus de dano dos DoTs durante os 8 s de Epidemia sobe de 30% para 50%."],["aff_whispers","Sussurros da epidemia","Durante Epidemia, cada tick reduz a recarga de Assombrar em 0,25 s, até 0,5 s por segundo. O bônus de dano permanece em 30%."]]]},
+	"destruction": {"hero":"Aurora", "name":"Destruição", "role":"Chamas do Vazio", "mechanic":"Shadow Bolt gera Ruína até 3. Esfera do Caos consome as cargas; Véu permite conjurar em movimento e Cataclismo prepara outra explosão.", "skills":["dest_bolt","dest_chaos","dest_veil","dest_cataclysm"], "alternate":"", "defaults":[0,0,0], "stats":{"hp":95,"damage":7,"regen":4}, "nodes":[
+		[["dest_chaos_damage","Caos concentrado","Esfera do Caos lançada com 3 Ruínas causa 20% mais dano."],["dest_bolt_damage","Chamas vorazes","Shadow Bolt causa 15% mais dano."]],
+		[["dest_quick","Conjuração ágil","A conjuração de Shadow Bolt cai de 0,8 s para 0,6 s. Sua recarga continua em 1,5 s."],["dest_long_veil","Véu prolongado","Véu permite conjurar em movimento por 5 s, em vez de 3 s. O escudo também dura 5 s, em vez de 4 s."]],
+		[["dest_impact","Impacto catastrófico","Cataclismo Sombrio causa 25% mais dano e continua concedendo 3 Ruínas."],["dest_overflow","Ruína transbordante","Após Cataclismo, a próxima Esfera lançada em até 8 s preserva Ruína. Mantém o custo de Mana e a recarga de 6 s."]]]},
 	"berserker": {"hero":"SirGura", "name":"Berserker", "role":"Dano corpo a corpo", "mechanic":"Gere Raiva com básicos. Enfurecer acelera seus ataques, mas aumenta o dano recebido. Execute alvos feridos.", "skills":["fury_execute","fury_cleave","fury_rage","fury_storm"], "alternate":"fury_slam", "stats":{"hp":140,"damage":11,"interval":0.9}, "nodes":[
 		[["fury_execute","Carrasco","Executar devolve 15 Raiva ao acertar um alvo abaixo de 35% de vida."],["fury_sweep","Golpe abrangente","Executar também atinge 1 inimigo próximo por metade do dano."]],
 		[["fury_chain","Frenesi crescente","Cada básico durante Enfurecer prolonga o efeito em 0,3 s, até 9 s."],["fury_recovery","Fôlego sangrento","Básicos durante Enfurecer recuperam 2 de vida."]],
@@ -65,16 +65,14 @@ const TREES = {
 # Compact records: name, cooldown, resource, cast, target, range(cm), power,
 # radius(cm), duration, icon source, animation source, description.
 const SKILLS = {
-	"aff_corruption":["Corrupção",2,8,0,"ENEMY",650,2,0,12,"Aurora:1","corruption","Aplica dano por segundo. Reaplicar renova suas próprias marcas."],
-	"aff_agony":["Agonia",4,12,0,"ENEMY",650,2,0,12,"Aurora:2","curse_of_death","Maldição que cresce em dano a cada 3 ticks, até 5 por tick."],
-	"aff_drain":["Drenar Sombras",5,8,0.8,"ENEMY",650,14,0,0,"Aurora:0","shadow_bolt","Causa 14 de dano e recupera 8 de vida ao acertar."],
-	"aff_epidemic":["Epidemia",35,30,1,"ENEMY",650,0,230,0,"Aurora:3","soul_reap","Acelera seus DoTs por 4 s e os espalha para inimigos próximos. Consome Tormento."],
-	"aff_reap":["Colheita de Almas",35,30,1,"ENEMY",650,0,0,0,"Aurora:3","soul_reap","Consome os DoTs próprios no alvo e aplica todo o dano restante de uma vez."],
-	"dest_bolt":["Shadow Bolt",2,10,0.7,"ENEMY",650,20,0,0,"Aurora:0","shadow_bolt","20 de dano direto. Com 3 Ruínas, é instantâneo e causa mais 15."],
-	"dest_wave":["Onda do Caos",7,15,0,"ENEMY",650,16,150,0,"Aurora:3","soul_reap","Explosão de dano direto em torno do alvo. Gera Ruína por lançamento que acerta."],
-	"dest_pact":["Pacto Sombrio",16,0,0,"SELF",0,25,0,0,"Aurora:2","curse_of_death","Sacrifica até 10 de vida, sem matar você, e recupera 25 Mana."],
-	"dest_cataclysm":["Cataclismo Sombrio",35,35,1.4,"GROUND",650,60,200,0,"Aurora:3","soul_reap","Uma grande explosão de 60 de dano na área escolhida."],
-	"dest_rift":["Fenda do Vazio",35,35,1.1,"GROUND",650,23,200,3,"Aurora:3","soul_reap","Três explosões de 23 de dano na área escolhida."],
+	"aff_haunt":["Assombrar",6,12,0.8,"ENEMY",650,18,0,0,"Aurora:0","shadow_bolt","18 de dano direto. Consome até 3 Tormentos; cada carga acelera seus DoTs no alvo em 20% por 6 s."],
+	"aff_corruption":["Corrupção",3,8,0,"ENEMY",650,3,0,12,"Aurora:1","corruption","3 de dano por segundo durante 12 s. Reaplicar renova a duração, sem acumular camadas."],
+	"aff_agony":["Agonia",4,12,0,"ENEMY",650,2,0,12,"Aurora:2","curse_of_death","DoT de 12 s: começa em 2 de dano e cresce a cada 3 s, até 5. Renovações preservam o estágio alcançado."],
+	"aff_epidemic":["Epidemia",40,30,1,"SELF",0,0,0,8,"Aurora:3","soul_reap","Renova seus DoTs ativos à duração original e aumenta seu dano em 30% por 8 s. Preserva o estágio de Agonia."],
+	"dest_bolt":["Shadow Bolt",1.5,8,0.8,"ENEMY",650,20,0,0,"Aurora:0","shadow_bolt","20 de dano direto e 1 Ruína ao acertar. Máximo de 3 Ruínas."],
+	"dest_chaos":["Esfera do Caos",6,15,0.6,"ENEMY",650,20,160,0,"Aurora:3","shadow_bolt","Explode no alvo e em inimigos a até 1,6 m: 20 de dano +12 por Ruína consumida."],
+	"dest_veil":["Véu do Vazio",16,12,0,"SELF",0,24,0,4,"Aurora:2","curse_of_death","24 de escudo por 4 s. Permite conjurar Shadow Bolt e Esfera do Caos caminhando por 3 s."],
+	"dest_cataclysm":["Cataclismo Sombrio",45,35,1.5,"GROUND",650,60,250,0,"Aurora:3","soul_reap","60 de dano na área de 2,5 m. Ao concluir a conjuração, concede 3 Ruínas."],
 	"fury_execute":["Executar",5,25,0,"ENEMY",165,24,0,0,"SirGura:1","cleave","24 de dano direto; causa mais 18 contra alvos abaixo de 35% de vida."],
 	"fury_cleave":["Cutilada Giratória",7,20,0,"SELF",0,18,160,0,"SirGura:1","cleave","18 de dano em todos os inimigos a até 1,6 m."],
 	"fury_rage":["Enfurecer",18,15,0,"SELF",0,0,0,6,"SirGura:2","second_wind","Por 6 s, básicos mais rápidos e fortes; você recebe 15% mais dano."],
@@ -151,8 +149,43 @@ static func has(build: Dictionary, talent: String) -> bool:
 static func skills(build: Dictionary) -> Array:
 	if build.is_empty():return []
 	var result = TREES[build.spec].skills.duplicate()
-	if build.choices[2]==1:result[3]=TREES[build.spec].alternate
+	if build.choices[2]==1 and not TREES[build.spec].alternate.is_empty():result[3]=TREES[build.spec].alternate
 	return result
+
+static func default_choices(spec: String) -> Array:
+	return TREES[spec].get("defaults",[0,0,0]).duplicate()
+
+static func default_build(hero: String) -> Dictionary:
+	var spec=branches(hero)[0]
+	return {"spec":spec,"choices":default_choices(spec)}
+
+static func build_ability(build: Dictionary,id: String) -> Dictionary:
+	var skill=HeroCatalog3D.ability(id).duplicate(true)
+	if skill.is_empty() or build.is_empty() or TREES[build.spec].hero!="Aurora":return skill
+	match id:
+		"aff_haunt":
+			if has(build,"aff_relentless"):skill.cd=4
+			if has(build,"aff_cruel"):skill.power=roundi(skill.power*1.25);skill.description+="\nTalento: +25% de dano direto."
+		"aff_corruption","aff_agony":
+			if has(build,"aff_deep"):skill.description+="\nTalento: +15% de dano periódico."
+		"aff_epidemic":
+			skill.dot_bonus=0.5 if has(build,"aff_epidemic_damage") else 0.3
+			skill.description="Renova todos os seus DoTs ativos, preservando o estágio de Agonia. +%d%% de dano periódico por 8 s." % roundi(skill.dot_bonus*100)
+			if has(build,"aff_whispers"):skill.description+="\nTicks reduzem a recarga de Assombrar em até 0,5 s por segundo."
+		"dest_bolt":
+			if has(build,"dest_quick"):skill.cast=0.6
+			if has(build,"dest_bolt_damage"):skill.power=roundi(skill.power*1.15);skill.description+="\nTalento: +15% de dano."
+		"dest_chaos":
+			skill.full_ruin_multiplier=1.2 if has(build,"dest_chaos_damage") else 1.0
+			if has(build,"dest_chaos_damage"):skill.description+="\nTalento: com 3 Ruínas, +20% de dano."
+		"dest_veil":
+			skill.duration=5 if has(build,"dest_long_veil") else 4
+			skill.move_duration=5 if has(build,"dest_long_veil") else 3
+			skill.description="24 de escudo por %d s. Permite conjurar Shadow Bolt e Esfera do Caos caminhando por %d s." % [skill.duration,skill.move_duration]
+		"dest_cataclysm":
+			if has(build,"dest_impact"):skill.power=roundi(skill.power*1.25);skill.description+="\nTalento: +25% de dano."
+			if has(build,"dest_overflow"):skill.description+="\nA próxima Esfera em até 8 s preserva Ruína; mantém custo e recarga."
+	return skill
 
 static func ability(id: String) -> Dictionary:
 	if not SKILLS.has(id):return {}

@@ -282,7 +282,7 @@ func cycle_hero(direction: int) -> void:
 func choose_hero(id: String) -> void:
 	if arena.phase not in ["menu","lobby"]:return
 	if arena.selected_builds.get(id,{}).is_empty():
-		arena.selected_builds[id]={"spec":TalentTree3D.branches(id)[0],"choices":[0,0,0]}
+		arena.selected_builds[id]=TalentTree3D.default_build(id)
 	arena.select_hero(id)
 
 func resize_layout() -> void:
@@ -325,7 +325,7 @@ func _process(delta: float) -> void:
 	if arena.rules.marks.has(arena.multiplayer.get_unique_id()):
 		arena_status.text += " • Maldição da Lua %.0f s" % ceilf(arena.rules.marks[arena.multiplayer.get_unique_id()])
 	var selected: Dictionary = HeroCatalog3D.HEROES[arena.selected_hero]
-	var selected_build: Dictionary=arena.selected_builds.get(arena.selected_hero,{"spec":TalentTree3D.branches(arena.selected_hero)[0],"choices":[0,0,0]})
+	var selected_build: Dictionary=arena.selected_builds.get(arena.selected_hero,TalentTree3D.default_build(arena.selected_hero))
 	talent_button.text="Talentos • "+TalentTree3D.title(selected_build)
 	hero_title.text = selected.name + "  %d/%d" % [HeroCatalog3D.ORDER.find(arena.selected_hero) + 1, HeroCatalog3D.ORDER.size()]
 	var descriptions: Array[String] = []
@@ -378,6 +378,7 @@ func _process(delta: float) -> void:
 		var skill: Dictionary = player.ability(id)
 		var cd = float(player.cooldowns.get(id, 0))
 		var instant_proc = id=="shadow_bolt" and player.kit!=null and player.kit.shadow_ready
+		if id=="aff_haunt" and player.kit!=null:instant_proc=player.kit.buffs.has("haunt_proc")
 		if instant_proc:cd=0
 		var available = player.alive() and cd <= 0 and player.fury >= int(skill.mana)
 		var beacon_missing = id=="overload" and (player.kit.beacon_time<=0 or player.position.distance_to(player.kit.beacon)>4.8)
@@ -394,9 +395,9 @@ func _process(delta: float) -> void:
 		elif insufficient:cost="Sem "+hero.resource
 		elif beacon_missing:cost="Requer Baliza"
 		elif not requirement.is_empty():cost=requirement
-		elif instant_proc:cost="10 Mana • Proc"
+		elif instant_proc:cost="%d %s • Instantâneo" % [skill.mana,hero.resource]
 		skill_buttons[index].state(available,cd,float(skill.cd),cost,insufficient,instant_proc or arena.aiming_skill==id or (player.kit!=null and player.kit.cast_id==id))
-		skill_buttons[index].tooltip_text = HeroCatalog3D.description(id) + "\nAlcance: %.2f m • Recarga: %.1f s • %d %s" % [float(skill.range) * 0.01, float(skill.cd), skill.mana, hero.resource]
+		skill_buttons[index].tooltip_text = skill.description + "\nAlcance: %.2f m • Recarga: %.1f s • %d %s" % [float(skill.range) * 0.01, float(skill.cd), skill.mana, hero.resource]
 	attack_button.bind("basic","Ataque","DIR",Icons.basic(player.hero_id),Color("bfcad4"))
 	attack_button.state(player.alive(),0,1,"Ativo" if arena.local_attacking else "Desligado",false,arena.local_attacking)
 	attack_button.tooltip_text="Botão direito: ligar ou desligar os ataques básicos."

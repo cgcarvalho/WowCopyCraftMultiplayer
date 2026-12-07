@@ -1,0 +1,271 @@
+{
+  "date": "2026-12-07",
+  "approval": "User approved both kits and talent trees after the interactive preview",
+  "defaults": {
+    "affliction": [
+      0,
+      0,
+      1
+    ],
+    "destruction": [
+      0,
+      0,
+      0
+    ]
+  },
+  "branches": {
+    "affliction": {
+      "hero": "Aurora",
+      "name": "Aflição",
+      "role": "DoTs e Assombrar",
+      "mechanic": "Mantenha Corrupção e Agonia para gerar Tormento. Assombrar acelera seus DoTs no alvo; Epidemia renova seus efeitos e aumenta o dano deles.",
+      "skills": [
+        "aff_haunt",
+        "aff_corruption",
+        "aff_agony",
+        "aff_epidemic"
+      ],
+      "alternate": "",
+      "defaults": [
+        0,
+        0,
+        1
+      ],
+      "stats": {
+        "hp": 105,
+        "damage": 5,
+        "regen": 4
+      },
+      "nodes": [
+        [
+          [
+            "aff_deep",
+            "Maldições profundas",
+            "Corrupção e Agonia causam 15% mais dano."
+          ],
+          [
+            "aff_cruel",
+            "Assombração cruel",
+            "O dano direto de Assombrar aumenta em 25%."
+          ]
+        ],
+        [
+          [
+            "aff_trance",
+            "Transe sombrio",
+            "Cada tick tem 10% de chance de zerar a recarga e liberar 1 Assombrar instantâneo por 8 s. Mantém o custo de Mana; intervalo mínimo de 3 s entre ativações."
+          ],
+          [
+            "aff_relentless",
+            "Assédio implacável",
+            "A recarga de Assombrar cai de 6 s para 4 s. Sua conjuração permanece em 0,8 s."
+          ]
+        ],
+        [
+          [
+            "aff_epidemic_damage",
+            "Epidemia devastadora",
+            "O bônus de dano dos DoTs durante os 8 s de Epidemia sobe de 30% para 50%."
+          ],
+          [
+            "aff_whispers",
+            "Sussurros da epidemia",
+            "Durante Epidemia, cada tick reduz a recarga de Assombrar em 0,25 s, até 0,5 s por segundo. O bônus de dano permanece em 30%."
+          ]
+        ]
+      ]
+    },
+    "destruction": {
+      "hero": "Aurora",
+      "name": "Destruição",
+      "role": "Chamas do Vazio",
+      "mechanic": "Shadow Bolt gera Ruína até 3. Esfera do Caos consome as cargas; Véu permite conjurar em movimento e Cataclismo prepara outra explosão.",
+      "skills": [
+        "dest_bolt",
+        "dest_chaos",
+        "dest_veil",
+        "dest_cataclysm"
+      ],
+      "alternate": "",
+      "defaults": [
+        0,
+        0,
+        0
+      ],
+      "stats": {
+        "hp": 95,
+        "damage": 7,
+        "regen": 4
+      },
+      "nodes": [
+        [
+          [
+            "dest_chaos_damage",
+            "Caos concentrado",
+            "Esfera do Caos lançada com 3 Ruínas causa 20% mais dano."
+          ],
+          [
+            "dest_bolt_damage",
+            "Chamas vorazes",
+            "Shadow Bolt causa 15% mais dano."
+          ]
+        ],
+        [
+          [
+            "dest_quick",
+            "Conjuração ágil",
+            "A conjuração de Shadow Bolt cai de 0,8 s para 0,6 s. Sua recarga continua em 1,5 s."
+          ],
+          [
+            "dest_long_veil",
+            "Véu prolongado",
+            "Véu permite conjurar em movimento por 5 s, em vez de 3 s. O escudo também dura 5 s, em vez de 4 s."
+          ]
+        ],
+        [
+          [
+            "dest_impact",
+            "Impacto catastrófico",
+            "Cataclismo Sombrio causa 25% mais dano e continua concedendo 3 Ruínas."
+          ],
+          [
+            "dest_overflow",
+            "Ruína transbordante",
+            "Após Cataclismo, a próxima Esfera lançada em até 8 s preserva Ruína. Mantém o custo de Mana e a recarga de 6 s."
+          ]
+        ]
+      ]
+    }
+  },
+  "skills": {
+    "aff_haunt": [
+      "Assombrar",
+      6,
+      12,
+      0.8,
+      "ENEMY",
+      650,
+      18,
+      0,
+      0,
+      "Aurora:0",
+      "shadow_bolt",
+      "18 de dano direto. Consome até 3 Tormentos; cada carga acelera seus DoTs no alvo em 20% por 6 s."
+    ],
+    "aff_corruption": [
+      "Corrupção",
+      3,
+      8,
+      0,
+      "ENEMY",
+      650,
+      3,
+      0,
+      12,
+      "Aurora:1",
+      "corruption",
+      "3 de dano por segundo durante 12 s. Reaplicar renova a duração, sem acumular camadas."
+    ],
+    "aff_agony": [
+      "Agonia",
+      4,
+      12,
+      0,
+      "ENEMY",
+      650,
+      2,
+      0,
+      12,
+      "Aurora:2",
+      "curse_of_death",
+      "DoT de 12 s: começa em 2 de dano e cresce a cada 3 s, até 5. Renovações preservam o estágio alcançado."
+    ],
+    "aff_epidemic": [
+      "Epidemia",
+      40,
+      30,
+      1,
+      "SELF",
+      0,
+      0,
+      0,
+      8,
+      "Aurora:3",
+      "soul_reap",
+      "Renova seus DoTs ativos à duração original e aumenta seu dano em 30% por 8 s. Preserva o estágio de Agonia."
+    ],
+    "dest_bolt": [
+      "Shadow Bolt",
+      1.5,
+      8,
+      0.8,
+      "ENEMY",
+      650,
+      20,
+      0,
+      0,
+      "Aurora:0",
+      "shadow_bolt",
+      "20 de dano direto e 1 Ruína ao acertar. Máximo de 3 Ruínas."
+    ],
+    "dest_chaos": [
+      "Esfera do Caos",
+      6,
+      15,
+      0.6,
+      "ENEMY",
+      650,
+      20,
+      160,
+      0,
+      "Aurora:3",
+      "shadow_bolt",
+      "Explode no alvo e em inimigos a até 1,6 m: 20 de dano +12 por Ruína consumida."
+    ],
+    "dest_veil": [
+      "Véu do Vazio",
+      16,
+      12,
+      0,
+      "SELF",
+      0,
+      24,
+      0,
+      4,
+      "Aurora:2",
+      "curse_of_death",
+      "24 de escudo por 4 s. Permite conjurar Shadow Bolt e Esfera do Caos caminhando por 3 s."
+    ],
+    "dest_cataclysm": [
+      "Cataclismo Sombrio",
+      45,
+      35,
+      1.5,
+      "GROUND",
+      650,
+      60,
+      250,
+      0,
+      "Aurora:3",
+      "soul_reap",
+      "60 de dano na área de 2,5 m. Ao concluir a conjuração, concede 3 Ruínas."
+    ]
+  },
+  "record_format": [
+    "name",
+    "cooldown_seconds",
+    "mana",
+    "cast_seconds",
+    "target_mode",
+    "range_cm",
+    "power",
+    "radius_cm",
+    "duration_seconds",
+    "icon_source",
+    "animation_source",
+    "description"
+  ],
+  "artwork": "Existing approved Aurora model, skeletal clips, skill atlases and dark-purple skull projectile; Chaos adds a 1.6x variant. Native vector badges and resource orbits.",
+  "implementation": "Scripts/3D/AuroraKit3D.gd",
+  "scope": "Godot 3D; existing 2D class remains available"
+}

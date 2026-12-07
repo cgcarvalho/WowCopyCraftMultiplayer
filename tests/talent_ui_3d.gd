@@ -63,6 +63,11 @@ func _ready() -> void:
 			if not fits and spec=="affliction":print("GEOMETRY: panel=",panel.panel.get_global_rect()," tree=",panel.tree_area.get_global_rect()," first=",panel.node_buttons[0].get_global_rect()," last=",panel.node_buttons[5].get_global_rect()," apply=",panel.content.find_child("ApplyBuild",true,false).get_global_rect())
 			check(fits,spec+" talent choices and Apply fit "+str(dimensions))
 			var tooltips_fit=true
+			if hero=="Aurora":
+				panel.node_buttons[2].pressed.emit()
+				tooltips_fit=tooltips_fit and panel.skill_buttons[0].detail.contains("Recarga 6.0 s" if spec=="affliction" else "Conjuração 0.6 s")
+				panel.node_buttons[3].pressed.emit()
+				tooltips_fit=tooltips_fit and panel.skill_buttons[0].detail.contains("Recarga 4.0 s" if spec=="affliction" else "Conjuração 0.8 s")
 			for button in panel.node_buttons+panel.skill_buttons:
 				button.grab_focus();await frames()
 				tooltips_fit=tooltips_fit and panel.tip.visible and panel.tip_body.text==button.description and get_viewport().get_visible_rect().encloses(panel.tip.get_global_rect()) and button.art!=null

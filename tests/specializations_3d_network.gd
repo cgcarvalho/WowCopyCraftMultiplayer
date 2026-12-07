@@ -60,7 +60,10 @@ func flow() -> void:
 		await until(func():return own().cooldowns.has(id))
 		await get_tree().create_timer(.35).timeout
 		check(own().kit.cast_id.is_empty() and own().cooldowns[id]>0,spec+" primary skill commits through the normal client command")
-		if spec=="affliction":check(own().kit.dots.size()==1,"Affliction ownership and DoT timer replicate")
+		if spec=="affliction":
+			arena.request_skill("aff_corruption")
+			await until(func():return own().kit.dots.size()==1)
+			check(own().kit.dots[0].id=="aff_corruption","Affliction ownership and DoT timer replicate after its separate curse command")
 		elif spec=="pack":check(own().kit.pet_target==-1 and own().kit.pet_position.distance_to(own().position)>.2,"Matilha replicates its selected target and wolf position")
 		elif spec=="mechanist":check(own().kit.device_time>14,"Mechanist reconstructs the deployed turret")
 		elif spec=="holy":check(own().hp>50,"healer primary restores real health on both peers")

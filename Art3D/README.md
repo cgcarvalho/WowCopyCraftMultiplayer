@@ -242,6 +242,14 @@ mouse ou foco do teclado, limitado à janela e sem capturar o mouse. A prévia
 das quatro skills mostra custo, recarga e conjuração/canalização em seus tooltips.
 Capturas nas três resoluções ficam em `Source/Specializations/Previews`; a
 validação desta apresentação fica em `Source/Specializations/icon-ui-validation.json`.
+As duas árvores aprovadas da Aurora ficam documentadas em `Source/AuroraSkills`.
+Os talentos aprimoram o kit sem trocar o ultimate; a prévia das skills aplica
+as mesmas alterações de custo, recarga, conjuração e descrição usadas pelo combate.
+Assombrar e Shadow Bolt mantêm a esfera roxa escura que forma a caveira no trajeto;
+Esfera do Caos usa uma versão 1,6× maior e um impacto em área. Cargas de Tormento
+e Ruína orbitam Aurora; um anel sinaliza Transe, Epidemia e a janela de Véu.
+Os clipes aprovados da Aurora são reaproveitados por aliases locais, preservando
+o modelo original e suas fontes.
 `SkillIcons3D` calcula as regiões pela resolução real do
 atlas e segue a ordem das quatro habilidades em `HeroCatalog3D`. A barra e os DoTs
 usam os mesmos recursos, com mipmaps, compressão VRAM de alta qualidade e recorte

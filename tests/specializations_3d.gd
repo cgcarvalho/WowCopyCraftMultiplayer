@@ -33,7 +33,7 @@ func _ready() -> void:
 				hero.reset_combat();hero.fury=int(hero.kit.data().cap)
 				hero.kit.pet_position=arena.actors[-1].position
 				hero.kit.device_time=16
-				if id in ["aff_epidemic","aff_reap"]:hero.kit.add_dot("aff_corruption",-1,2,12)
+				if id=="aff_epidemic":hero.kit.add_dot("aff_corruption",-1,3,12)
 				if id=="blood_hemorrhage":hero.kit.add_bleed(-1)
 				hero.hp=maxi(1,hero.max_hp-30)
 				var skill=hero.ability(id)

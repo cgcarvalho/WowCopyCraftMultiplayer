@@ -11,6 +11,7 @@ import time
 
 PROJECT = Path(__file__).resolve().parents[1]
 OFFLINE = [
+    ('aurora_kits_3d', 'Aurora kits 3D failures: 0'),
     ('specializations_3d', 'Specialization 3D failures: 0'),
     ('specialization_mechanics_3d', 'Specialization mechanics 3D failures: 0'),
     ('talent_ui_3d', 'Talent UI 3D failures: 0'),
@@ -48,6 +49,7 @@ OFFLINE = [
     ('dual_warrior', 'Dual warrior failures: 0'),
 ]
 NETWORK = [
+    ('aurora_kits_3d_network', 'AURORA_NETWORK'),
     ('specializations_3d_network', 'SPECS3D_NETWORK'),
     ('gandalfalo_3d_network', 'GANDALFALO3D_NETWORK'),
     ('cast_bar_3d_network', 'CAST_BAR3D_NETWORK'),

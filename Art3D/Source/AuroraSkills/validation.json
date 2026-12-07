@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-07",
+  "engine": "Godot 4.7.1 stable",
+  "result": "passed",
+  "checks": 3297,
+  "command": "python tests/run_checks.py --godot <Godot executable> --network",
+  "suites": [
+    {
+      "suite": "aurora_kits_3d",
+      "checks": 118
+    },
+    {
+      "suite": "specializations_3d",
+      "checks": 403
+    },
+    {
+      "suite": "specialization_mechanics_3d",
+      "checks": 42
+    },
+    {
+      "suite": "talent_ui_3d",
+      "checks": 515
+    },
+    {
+      "suite": "gandalfalo_3d",
+      "checks": 46
+    },
+    {
+      "suite": "shadow_bolt_3d",
+      "checks": 31
+    },
+    {
+      "suite": "cast_bar_3d",
+      "checks": 124
+    },
+    {
+      "suite": "skill_icons_3d",
+      "checks": 120
+    },
+    {
+      "suite": "dot_timers_3d",
+      "checks": 35
+    },
+    {
+      "suite": "health_bars_3d",
+      "checks": 32
+    },
+    {
+      "suite": "arenas_3d",
+      "checks": 73
+    },
+    {
+      "suite": "locomotion_3d",
+      "checks": 125
+    },
+    {
+      "suite": "jefferson_3d",
+      "checks": 36
+    },
+    {
+      "suite": "combat_animations_3d",
+      "checks": 80
+    },
+    {
+      "suite": "roster_3d",
+      "checks": 85
+    },
+    {
+      "suite": "arena_3d",
+      "checks": 64
+    },
+    {
+      "suite": "entry_3d",
+      "checks": 6
+    },
+    {
+      "suite": "regression",
+      "checks": 18
+    },
+    {
+      "suite": "boss_fight",
+      "checks": 32
+    },
+    {
+      "suite": "jefferson_tactics",
+      "checks": 37
+    },
+    {
+      "suite": "jefferson_animations",
+      "checks": 33
+    },
+    {
+      "suite": "dot_presentation",
+      "checks": 13
+    },
+    {
+      "suite": "hero_classes",
+      "checks": 63
+    },
+    {
+      "suite": "session_loop",
+      "checks": 56
+    },
+    {
+      "suite": "talents_report",
+      "checks": 51
+    },
+    {
+      "suite": "skill_tooltips",
+      "checks": 119
+    },
+    {
+      "suite": "selection_carousel",
+      "checks": 24
+    },
+    {
+      "suite": "arena_view",
+      "checks": 18
+    },
+    {
+      "suite": "arenas",
+      "checks": 50
+    },
+    {
+      "suite": "autoattack_resume",
+      "checks": 64
+    },
+    {
+      "suite": "warrior_animations",
+      "checks": 29
+    },
+    {
+      "suite": "passive_clarity",
+      "checks": 62
+    },
+    {
+      "suite": "fluid_combat",
+      "checks": 49
+    },
+    {
+      "suite": "engineer",
+      "checks": 20
+    },
+    {
+      "suite": "masteries_minions",
+      "checks": 58
+    },
+    {
+      "suite": "dual_warrior",
+      "checks": 50
+    },
+    {
+      "suite": "aurora_kits_3d_network",
+      "checks": 22
+    },
+    {
+      "suite": "specializations_3d_network",
+      "checks": 51
+    },
+    {
+      "suite": "gandalfalo_3d_network",
+      "checks": 17
+    },
+    {
+      "suite": "cast_bar_3d_network",
+      "checks": 15
+    },
+    {
+      "suite": "dot_timers_3d_network",
+      "checks": 12
+    },
+    {
+      "suite": "arenas_3d_network",
+      "checks": 24
+    },
+    {
+      "suite": "roster_3d_network",
+      "checks": 42
+    },
+    {
+      "suite": "arena_3d_network",
+      "checks": 55
+    },
+    {
+      "suite": "boss_network",
+      "checks": 11
+    },
+    {
+      "suite": "class_network",
+      "checks": 14
+    },
+    {
+      "suite": "session_network",
+      "checks": 27
+    },
+    {
+      "suite": "warrior_animation_network",
+      "checks": 13
+    },
+    {
+      "suite": "passive_network",
+      "checks": 13
+    },
+    {
+      "suite": "fluid_network",
+      "checks": 13
+    },
+    {
+      "suite": "arena_network",
+      "checks": 8
+    },
+    {
+      "suite": "engineer_network",
+      "checks": 15
+    },
+    {
+      "suite": "party_report_network",
+      "checks": 13
+    },
+    {
+      "suite": "conductors_network",
+      "checks": 81
+    },
+    {
+      "suite": "masteries_minions_network",
+      "checks": 46
+    },
+    {
+      "suite": "dual_warrior_network",
+      "checks": 24
+    }
+  ],
+  "final_ui_repeat": {
+    "scene": "tests/talent_ui_3d.tscn",
+    "checks": 515,
+    "result": "passed",
+    "scope": "Includes immediate talent changes to preview cooldowns and cast times"
+  },
+  "native_preview": {
+    "scene": "tests/aurora_kits_3d_preview.tscn",
+    "layouts": 6,
+    "resolutions": [
+      [
+        1280,
+        720
+      ],
+      [
+        800,
+        600
+      ],
+      [
+        960,
+        540
+      ]
+    ],
+    "overflows": 0,
+    "captures": 16
+  },
+  "art_policy": "Existing Aurora GLB and textures preserved; existing clips aliased locally; established skull projectile reused at 1.6x for Chaos"
+}

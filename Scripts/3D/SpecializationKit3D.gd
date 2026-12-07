@@ -37,8 +37,6 @@ func data() -> Dictionary:
 func ability(id: String) -> Dictionary:
 	var skill = HeroCatalog3D.ability(id).duplicate(true)
 	if skill.is_empty():return skill
-	if id=="aff_drain" and buffs.get("drain_proc",0)>0:skill.cast=0
-	if id=="dest_bolt" and count("ruin")>=3:skill.cast=0
 	if id=="holy_mend" and buffs.get("grace_proc",0)>0:skill.cast=0
 	if id=="marks_aim" and has("marks_mobile") and count("aim")>=3:skill.cast=0
 	if id=="holy_communion":skill.channel=4.0
@@ -58,7 +56,7 @@ func reset() -> void:
 	pet_position=actor.position+Vector3(0.7,0,0.5)
 
 func can_move_cast() -> bool:
-	return (cast_id=="dest_bolt" and has("dest_mobile")) or (cast_id=="holy_mend" and has("holy_mobile"))
+	return cast_id=="holy_mend" and has("holy_mobile")
 
 func tick(delta: float) -> void:
 	if not actor.multiplayer.is_server():return
@@ -74,7 +72,7 @@ func tick(delta: float) -> void:
 	if actor.move_input.length_squared()>0.01:
 		if spec()=="precision" and not buffs.has("preserve_aim"):counters.aim=0
 		fields=fields.filter(func(field):return field.id!="holy_communion")
-	if (spec()=="affliction" and has("aff_spread")) or (spec()=="blood" and has("blood_spread")):
+	if spec()=="blood" and has("blood_spread"):
 		spread_dead_dots()
 	super(delta)
 	after_tick()
@@ -133,13 +131,6 @@ func projectile_hit(projectile: Dictionary,target) -> bool:
 	if not landed:return false
 	match projectile.id:
 		"offhand":pass
-		"aff_drain":
-			heal(actor,8)
-			if has("aff_siphon"):heal(lowest_ally(actor.position,3),6)
-		"dest_bolt":
-			if projectile.get("empowered",false) and has("dest_cleave"):
-				for other in enemies(target.position,1.8):
-					if other!=target:hit(other,power/2);break
 		"frost_lance":
 			if last_critical and has("frost_echo"):
 				for other in enemies(target.position,1.8):
@@ -180,7 +171,6 @@ func hit(target,power: int, guaranteed: bool = false) -> bool:
 	last_critical=critical
 	var before=target.hp+target.shield+target.aux_shield
 	if not actor.arena.hit(actor,target,power,critical):return false
-	if spec()=="destruction":add_count("ruin",1)
 	if spec()=="frost" and critical:
 		crystals=mini(3,crystals+1);crystal_time=10;actor.gain_fury(3)
 		if has("frost_focus") and focus_time>0:
@@ -199,20 +189,7 @@ func heal(target,power: int, mirror: bool = true) -> int:
 	return actual
 
 func dot_hit(dot: Dictionary,target) -> bool:
-	var power=int(dot.power)*int(dot.get("stacks",1))
-	if dot.id=="aff_agony":
-		dot.age=int(dot.get("age",0))+1;power+=mini(3,dot.age/3)
-	var landed=actor.arena.hit(actor,target,power)
-	if landed and spec()=="affliction":
-		add_count("torment",1,6)
-		add_count("ticks",1,4)
-		if count("ticks")>=4:
-			counters.ticks=0
-			if has("aff_quicken"):buffs.drain_proc=8.0
-	return landed
-
-func dot_interval() -> float:
-	return 0.5 if buffs.has("epidemic") else 1.0
+	return actor.arena.hit(actor,target,int(dot.power)*int(dot.get("stacks",1)))
 
 func field_hit(field: Dictionary,target) -> bool:
 	if field.id in ["holy_communion","holy_afterglow","guard_wall"]:return false
@@ -254,7 +231,7 @@ func validate(id: String,target_id: int,aim: Vector3) -> String:
 	return requirement(id,target_id)
 
 func requirement(id: String,target_id: int) -> String:
-	if id in ["aff_epidemic","aff_reap","blood_hemorrhage"] and not dots.any(func(dot):return dot.target==target_id and dot.time>0):return "Requer efeito periódico"
+	if id=="blood_hemorrhage" and not dots.any(func(dot):return dot.target==target_id and dot.time>0):return "Requer efeito periódico"
 	if id=="pack_bite":
 		var target=actor.arena.actors.get(target_id)
 		if target!=null and pet_position.distance_to(target.position)>1.6:return "O lobo precisa alcançar o alvo"
@@ -275,34 +252,11 @@ func commit(id: String,target_id: int,aim: Vector3) -> void:
 	actor.play_action(id,float(skill.duration) if id in ["holy_communion","fury_storm","duel_blades","blood_dance"] else -1)
 	var target=actor.arena.actors.get(target_id)
 	match id:
-		"aff_corruption","aff_agony":
-			add_dot(id,target_id,int(skill.power),float(skill.duration),3 if id=="aff_corruption" and has("aff_stack") else 1)
-		"aff_drain":buffs.erase("drain_proc");launch(id,target,int(skill.power))
-		"aff_epidemic":
-			buffs.epidemic=4.0
-			var extension=count("torment")*0.5 if has("aff_epidemic") else 0.0
-			for dot in dots:
-				if dot.target==target_id:dot.time+=extension
-			for dot in dots.duplicate(true):
-				if dot.target==target_id:
-					for other in enemies(target.position,2.3):
-						if other!=target:copy_dot(dot,other.actor_id,dot.time)
-			counters.torment=0
-		"aff_reap","blood_hemorrhage":
+		"blood_hemorrhage":
 			var power=consume_dots(target_id)
 			if power>0:hit(target,power)
-			if id=="blood_hemorrhage" and has("blood_burst") and target.alive():actor.gain_fury(15)
-		"dest_bolt":
-			var empowered=count("ruin")>=3
-			if empowered:counters.ruin=1 if has("dest_ruin") else 0
-			launch(id,target,int(skill.power)+(15 if empowered else 0));projectiles.back().empowered=empowered
-		"dest_wave":area(target.position,1.5,int(skill.power))
-		"dest_pact":
-			actor.hp=maxi(1,actor.hp-10);actor.gain_fury(25)
-			if has("dest_pact"):protect(18,5)
-		"dest_cataclysm":
-			area(aim,2,int(skill.power)+(count("ruin")*10 if has("dest_meteor") else 0));counters.ruin=0
-		"dest_rift","fury_storm","duel_blades","blood_dance","marks_rain","blizzard","storm_tempest","art_barrage":
+			if has("blood_burst") and target.alive():actor.gain_fury(15)
+		"fury_storm","duel_blades","blood_dance","marks_rain","blizzard","storm_tempest","art_barrage":
 			var point: Vector3=actor.position if skill.mode=="SELF" else aim
 			var power=int(skill.power)
 			if id=="storm_tempest":
@@ -477,8 +431,7 @@ func consume_dots(target_id: int) -> int:
 		var dot=dots[index]
 		if dot.target!=target_id:continue
 		var ticks=maxi(0,1+floori((float(dot.time)-float(dot.tick)+0.00001)))
-		var age=int(dot.get("age",0))
-		for index2 in ticks:power+=(int(dot.power)+(mini(3,(age+index2+1)/3) if dot.id=="aff_agony" else 0))*int(dot.get("stacks",1))
+		power+=int(dot.power)*ticks*int(dot.get("stacks",1))
 		dots.remove_at(index)
 	return power
 

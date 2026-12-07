@@ -100,7 +100,7 @@ func tick(delta: float) -> void:
 		while dot.tick <= 0.00001:
 			if dot_hit(dot,target) and actor.hero_id == "Aurora" and actor.build.is_empty() and randf() < proc_chance:
 				shadow_ready = true
-			dot.tick += dot_interval()
+			dot.tick += dot_interval(dot)
 		if dot.time <= 0:
 			dots.remove_at(index)
 	for index in range(fields.size() - 1, -1, -1):
@@ -130,7 +130,7 @@ func can_move_cast() -> bool:
 func dot_hit(dot: Dictionary,target) -> bool:
 	return actor.arena.hit(actor,target,dot.power)
 
-func dot_interval() -> float:
+func dot_interval(_dot: Dictionary = {}) -> float:
 	return 1.0
 
 func field_heal(_field: Dictionary,_target) -> void:
