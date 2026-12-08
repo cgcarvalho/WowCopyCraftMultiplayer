@@ -1,0 +1,151 @@
+{
+  "height": 1.85,
+  "remove_parts": [
+    "tripo_part_6",
+    "tripo_part_15",
+    "tripo_part_22",
+    "tripo_part_28",
+    "tripo_part_31",
+    "tripo_part_38",
+    "tripo_part_39",
+    "tripo_part_68"
+  ],
+  "equipment": {
+    "Charger_Hammer": [
+      "tripo_part_0",
+      "tripo_part_36"
+    ],
+    "Charger_Shield": [
+      "tripo_part_9",
+      "tripo_part_18",
+      "tripo_part_21",
+      "tripo_part_23",
+      "tripo_part_41",
+      "tripo_part_48",
+      "tripo_part_49",
+      "tripo_part_55",
+      "tripo_part_58",
+      "tripo_part_60",
+      "tripo_part_62",
+      "tripo_part_63",
+      "tripo_part_65",
+      "tripo_part_67"
+    ]
+  },
+  "profile": {
+    "height": 1.85,
+    "hip": 0.45,
+    "shoulder": 0.72,
+    "neck": 0.77,
+    "right": [
+      -0.2,
+      -0.1,
+      0.59
+    ],
+    "left": [
+      0.15,
+      -0.03,
+      0.48
+    ],
+    "right_elbow": [
+      -0.25,
+      0.03,
+      0.57
+    ],
+    "left_elbow": [
+      0.22,
+      0.06,
+      0.6
+    ]
+  },
+  "head_translation": [
+    -0.025,
+    0,
+    -0.07
+  ],
+  "headwear": {
+    "parts": [
+      "tripo_part_10",
+      "tripo_part_13",
+      "tripo_part_42",
+      "tripo_part_56"
+    ],
+    "origin": [
+      -0.03,
+      0.05,
+      1.65
+    ],
+    "scale": [
+      1.15,
+      1.15,
+      1
+    ]
+  },
+  "sockets": [
+    [
+      -0.26,
+      -0.08,
+      0.74
+    ],
+    [
+      0.23,
+      -0.1,
+      0.49
+    ]
+  ],
+  "rigid_hand_parts": {
+    "RightHand": [
+      "tripo_part_16",
+      "tripo_part_53",
+      "tripo_part_59",
+      "tripo_part_61"
+    ],
+    "LeftHand": [
+      "tripo_part_44",
+      "tripo_part_47",
+      "tripo_part_72"
+    ]
+  },
+  "grips": [
+    {
+      "bone": "RightHand",
+      "center": [
+        -0.38,
+        -0.18,
+        1.08
+      ],
+      "radius": 0.1,
+      "fade": 0.15
+    },
+    {
+      "bone": "LeftHand",
+      "center": [
+        0.27,
+        -0.06,
+        0.9
+      ],
+      "radius": 0.09,
+      "fade": 0.14
+    }
+  ],
+  "garments": [
+    {
+      "parts": [
+        "tripo_part_11",
+        "tripo_part_25",
+        "tripo_part_29",
+        "tripo_part_33",
+        "tripo_part_46",
+        "tripo_part_50",
+        "tripo_part_51",
+        "tripo_part_57",
+        "tripo_part_69"
+      ],
+      "lower": 0.43,
+      "upper": 0.56,
+      "bone": "Hips"
+    }
+  ],
+  "body_budget": 60000,
+  "prop_budget": 10000
+}

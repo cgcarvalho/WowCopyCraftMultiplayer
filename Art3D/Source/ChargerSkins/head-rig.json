@@ -1,0 +1,10 @@
+{
+  "hero": "Charger",
+  "skin": "head",
+  "source_sha256": "813306d377858a141ccd9c285f376c7d8020ab425bbcd0827b37cc91274efdb4",
+  "geometry_quality": "detailed",
+  "texture_resolution": 4096,
+  "source_maps": "Original HD UVs/PBR maps; segmented maps discarded",
+  "triangles": 39999,
+  "output_sha256": "06daad53d050f46dd467c4f21c60231fae98096df1007479ea0148b4a86b386d"
+}

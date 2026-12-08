@@ -1,0 +1,54 @@
+{
+  "hero": "Charger",
+  "skin": "winter",
+  "source_sha256": "89efd562422e8edf93a491afc34fd9022152ec5836cf889b438c3c0e09038b4e",
+  "geometry_quality": "detailed",
+  "texture_resolution": 4096,
+  "source_maps": "Original HD UVs/PBR maps; segmented maps discarded",
+  "head_sha256": "06daad53d050f46dd467c4f21c60231fae98096df1007479ea0148b4a86b386d",
+  "head_translation": [
+    0,
+    0,
+    0
+  ],
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "dash",
+    "spin",
+    "guard",
+    "cross",
+    "cast",
+    "shoot",
+    "dual_attack",
+    "hit",
+    "death",
+    "attack",
+    "backpedal",
+    "strafe_left",
+    "strafe_right",
+    "holy_light",
+    "judgement",
+    "consecration",
+    "divine_dawn",
+    "prepare_holy_light",
+    "prepare_divine_dawn"
+  ],
+  "continuous_seams": 3708,
+  "rigid_hand_parts": {
+    "RightHand": [
+      "tripo_part_18",
+      "tripo_part_33",
+      "tripo_part_39",
+      "tripo_part_47",
+      "tripo_part_7"
+    ],
+    "LeftHand": [
+      "tripo_part_43",
+      "tripo_part_13"
+    ]
+  },
+  "triangles": 119999,
+  "output_sha256": "9a486a87060a2781f948d832549472eb35a2b890077dd89bf9c466bc5dd84106"
+}

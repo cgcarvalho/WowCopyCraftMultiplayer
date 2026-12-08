@@ -1,0 +1,47 @@
+{
+  "hero": "Charger",
+  "skin": "gladiator",
+  "source_sha256": "9b2df629366af2a6ab2a854d8ffb38fd1d574d9ac5a9db9e1cdd63fa91f50619",
+  "geometry_quality": "detailed",
+  "texture_resolution": 4096,
+  "source_maps": "Original HD UVs/PBR maps; segmented maps discarded",
+  "head_sha256": "06daad53d050f46dd467c4f21c60231fae98096df1007479ea0148b4a86b386d",
+  "head_translation": [
+    0,
+    0,
+    -0.065
+  ],
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "dash",
+    "spin",
+    "guard",
+    "cross",
+    "cast",
+    "shoot",
+    "dual_attack",
+    "hit",
+    "death",
+    "attack",
+    "backpedal",
+    "strafe_left",
+    "strafe_right",
+    "holy_light",
+    "judgement",
+    "consecration",
+    "divine_dawn",
+    "prepare_holy_light",
+    "prepare_divine_dawn"
+  ],
+  "continuous_seams": 3676,
+  "rigid_hand_parts": {
+    "RightHand": [
+      "tripo_part_46",
+      "tripo_part_48"
+    ]
+  },
+  "triangles": 120236,
+  "output_sha256": "9af244a54b0caf193acc24c77a09e0968352331693ace518e21bef22407e75e3"
+}

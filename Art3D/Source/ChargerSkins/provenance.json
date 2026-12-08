@@ -1,0 +1,188 @@
+{
+  "hero": "Charger",
+  "approved_concepts": "Five alternate costumes, second proposal",
+  "generator": "Tripo Studio HD v3.5-20261108",
+  "geometry_quality": "detailed",
+  "texture_quality": "detailed",
+  "texture_resolution": 4096,
+  "source_triangle_limit": 500000,
+  "shared_head_source": "brewmaster",
+  "runtime_triangle_budget": 125000,
+  "assets": [
+    {
+      "id": "gladiator",
+      "generation": {
+        "task": {
+          "create_time": "2026-12-08T03:12:42.5Z",
+          "finish_time": "2026-12-08T03:14:42.086Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a253a5-7523-7cf5-8991-a2be1ad5a3d7"
+          ],
+          "model_version": "v3.5-20261108",
+          "status": "success",
+          "task_id": "01a253a3-9ccf-7a46-81f3-219bd13ac163",
+          "task_type": "image_to_model",
+          "update_time": "2026-12-08T03:14:42.086Z"
+        }
+      },
+      "segmentation": {
+        "task": {
+          "create_time": "2026-12-08T03:15:57.699Z",
+          "finish_time": "2026-12-08T03:17:34.284Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a253a8-15ca-77fd-916c-0e6a6db734c4"
+          ],
+          "model_version": "v2.0-20260430",
+          "status": "success",
+          "task_id": "01a253a6-9c1f-7522-8b0c-cfbe6253f176",
+          "task_type": "segment_model",
+          "update_time": "2026-12-08T03:17:34.284Z"
+        }
+      },
+      "master_sha256": "40032a615b9195d350e535ecacd0296ff76b3165382dd8615a04bf0a0ee05ca5",
+      "segmentation_sha256": "d542fda968370f7200800518922b0d2b9c63b089de04bc150bda85784972669b"
+    },
+    {
+      "id": "winter",
+      "generation": {
+        "task": {
+          "create_time": "2026-12-08T03:19:00.282Z",
+          "finish_time": "2026-12-08T03:21:09.339Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a253ab-5dd8-7854-81e8-3a3c823e597d"
+          ],
+          "model_version": "v3.5-20261108",
+          "status": "success",
+          "task_id": "01a253a9-6288-72a4-af39-1c4b50523f01",
+          "task_type": "image_to_model",
+          "update_time": "2026-12-08T03:21:09.339Z"
+        }
+      },
+      "segmentation": {
+        "task": {
+          "create_time": "2026-12-08T03:25:57.183Z",
+          "finish_time": "2026-12-08T03:27:02.07Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a253b0-bfb4-767b-9670-0aef6f8b53ae"
+          ],
+          "model_version": "v2.0-20260430",
+          "status": "success",
+          "task_id": "01a253af-c1e9-7be5-ae0c-423e5bb3c4d7",
+          "task_type": "segment_model",
+          "update_time": "2026-12-08T03:27:02.07Z"
+        }
+      },
+      "master_sha256": "057a387ce98290f87f315e156a042c642863cbd40a5fe6dbe71e9dc3cd40290c",
+      "segmentation_sha256": "9f8478ef1c1eb9d728df1697514f387d39534aa041908af6b756df0239ee5e6e"
+    },
+    {
+      "id": "dunes",
+      "generation": {
+        "task": {
+          "create_time": "2026-12-08T03:19:01.485Z",
+          "finish_time": "2026-12-08T03:21:13.807Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a253ab-6f4d-726c-840a-35a4530f155e"
+          ],
+          "model_version": "v3.5-20261108",
+          "status": "success",
+          "task_id": "01a253a9-6762-7d97-b42f-da065c870be8",
+          "task_type": "image_to_model",
+          "update_time": "2026-12-08T03:21:13.807Z"
+        }
+      },
+      "segmentation": {
+        "task": {
+          "create_time": "2026-12-08T03:29:00.086Z",
+          "finish_time": "2026-12-08T03:30:50.606Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a253b4-3c6b-7842-9d52-5169726d54c1"
+          ],
+          "model_version": "v2.0-20260430",
+          "status": "success",
+          "task_id": "01a253b2-8c52-720a-b24f-9ab948a69299",
+          "task_type": "segment_model",
+          "update_time": "2026-12-08T03:30:50.606Z"
+        }
+      },
+      "master_sha256": "d54688cd3821d0c632ffd41de67e763be1723f4c9175f55952a04990cf465cc2",
+      "segmentation_sha256": "d38a89fb2800459dab3819c72e6f5440ba8f385868ae3acc897a6acaee149d86"
+    },
+    {
+      "id": "brewmaster",
+      "generation": {
+        "task": {
+          "create_time": "2026-12-08T03:12:40.743Z",
+          "finish_time": "2026-12-08T03:14:44.203Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a253a5-7d69-7908-9524-65dffdda8471"
+          ],
+          "model_version": "v3.5-20261108",
+          "status": "success",
+          "task_id": "01a253a3-94a8-74fc-a23e-353e578c79f3",
+          "task_type": "image_to_model",
+          "update_time": "2026-12-08T03:14:44.203Z"
+        }
+      },
+      "segmentation": {
+        "task": {
+          "create_time": "2026-12-08T03:15:53.297Z",
+          "finish_time": "2026-12-08T03:17:34.708Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a253a8-1772-72e1-8157-f4d1215bf0a7"
+          ],
+          "model_version": "v2.0-20260430",
+          "status": "success",
+          "task_id": "01a253a6-8ae3-7f09-a6ed-ec02bfcf1731",
+          "task_type": "segment_model",
+          "update_time": "2026-12-08T03:17:34.708Z"
+        }
+      },
+      "master_sha256": "c1bf198d7c83de53212569ebf224bf415b28da50c90d9f7a9dc28307e176a759",
+      "segmentation_sha256": "1248f4a1caba4ba668eba378d7832013fb0edf87608b671ee574894e435b3a46"
+    },
+    {
+      "id": "noble",
+      "generation": {
+        "task": {
+          "create_time": "2026-12-08T03:25:56.688Z",
+          "finish_time": "2026-12-08T03:27:54.72Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a253b1-8d5e-7470-824d-d1c2a284fdd6"
+          ],
+          "model_version": "v3.5-20261108",
+          "status": "success",
+          "task_id": "01a253af-bcf8-72d3-8aed-fcb1049c7729",
+          "task_type": "image_to_model",
+          "update_time": "2026-12-08T03:27:54.72Z"
+        }
+      },
+      "segmentation": {
+        "task": {
+          "create_time": "2026-12-08T03:29:00.653Z",
+          "finish_time": "2026-12-08T03:30:42.501Z",
+          "model_family": "hd",
+          "model_ids": [
+            "01a253b4-1cc3-7578-9be3-0860d2195237"
+          ],
+          "model_version": "v2.0-20260430",
+          "status": "success",
+          "task_id": "01a253b2-8e90-76ad-ba55-2bfceaddc269",
+          "task_type": "segment_model",
+          "update_time": "2026-12-08T03:30:42.501Z"
+        }
+      },
+      "master_sha256": "4ef4663bef094c42a7fffdf484632aa68b53d78030072e442eb3a3594ff74e28",
+      "segmentation_sha256": "9ac3c7e762ef540396dae90fe7e626e967e522b4beede05ec8901c0ff4497adb"
+    }
+  ]
+}

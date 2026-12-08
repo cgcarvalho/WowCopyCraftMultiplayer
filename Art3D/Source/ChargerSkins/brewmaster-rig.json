@@ -1,0 +1,52 @@
+{
+  "hero": "Charger",
+  "skin": "brewmaster",
+  "source_sha256": "813306d377858a141ccd9c285f376c7d8020ab425bbcd0827b37cc91274efdb4",
+  "geometry_quality": "detailed",
+  "texture_resolution": 4096,
+  "source_maps": "Original HD UVs/PBR maps; segmented maps discarded",
+  "head_sha256": "06daad53d050f46dd467c4f21c60231fae98096df1007479ea0148b4a86b386d",
+  "head_translation": [
+    0,
+    0,
+    0
+  ],
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "dash",
+    "spin",
+    "guard",
+    "cross",
+    "cast",
+    "shoot",
+    "dual_attack",
+    "hit",
+    "death",
+    "attack",
+    "backpedal",
+    "strafe_left",
+    "strafe_right",
+    "holy_light",
+    "judgement",
+    "consecration",
+    "divine_dawn",
+    "prepare_holy_light",
+    "prepare_divine_dawn"
+  ],
+  "continuous_seams": 3743,
+  "rigid_hand_parts": {
+    "RightHand": [
+      "tripo_part_39"
+    ],
+    "LeftHand": [
+      "tripo_part_17",
+      "tripo_part_37",
+      "tripo_part_38",
+      "tripo_part_40"
+    ]
+  },
+  "triangles": 119997,
+  "output_sha256": "a4a8061b56421fa98cfe05a494fe471f5f606147282b44627479e34812f42a9c"
+}

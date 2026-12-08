@@ -1,0 +1,314 @@
+{
+  "engine": "Godot 4.7.1 stable",
+  "regression_checks": 3599,
+  "suites": [
+    {
+      "name": "charger_skins_3d",
+      "checks": 135
+    },
+    {
+      "name": "aurora_skins_3d",
+      "checks": 127
+    },
+    {
+      "name": "aurora_kits_3d",
+      "checks": 118
+    },
+    {
+      "name": "specializations_3d",
+      "checks": 403
+    },
+    {
+      "name": "specialization_mechanics_3d",
+      "checks": 42
+    },
+    {
+      "name": "talent_ui_3d",
+      "checks": 515
+    },
+    {
+      "name": "gandalfalo_3d",
+      "checks": 46
+    },
+    {
+      "name": "shadow_bolt_3d",
+      "checks": 31
+    },
+    {
+      "name": "cast_bar_3d",
+      "checks": 124
+    },
+    {
+      "name": "skill_icons_3d",
+      "checks": 120
+    },
+    {
+      "name": "dot_timers_3d",
+      "checks": 35
+    },
+    {
+      "name": "health_bars_3d",
+      "checks": 32
+    },
+    {
+      "name": "arenas_3d",
+      "checks": 73
+    },
+    {
+      "name": "locomotion_3d",
+      "checks": 125
+    },
+    {
+      "name": "jefferson_3d",
+      "checks": 36
+    },
+    {
+      "name": "combat_animations_3d",
+      "checks": 80
+    },
+    {
+      "name": "roster_3d",
+      "checks": 85
+    },
+    {
+      "name": "arena_3d",
+      "checks": 64
+    },
+    {
+      "name": "entry_3d",
+      "checks": 6
+    },
+    {
+      "name": "regression",
+      "checks": 18
+    },
+    {
+      "name": "boss_fight",
+      "checks": 32
+    },
+    {
+      "name": "jefferson_tactics",
+      "checks": 37
+    },
+    {
+      "name": "jefferson_animations",
+      "checks": 33
+    },
+    {
+      "name": "dot_presentation",
+      "checks": 13
+    },
+    {
+      "name": "hero_classes",
+      "checks": 63
+    },
+    {
+      "name": "session_loop",
+      "checks": 56
+    },
+    {
+      "name": "talents_report",
+      "checks": 51
+    },
+    {
+      "name": "skill_tooltips",
+      "checks": 119
+    },
+    {
+      "name": "selection_carousel",
+      "checks": 24
+    },
+    {
+      "name": "arena_view",
+      "checks": 18
+    },
+    {
+      "name": "arenas",
+      "checks": 50
+    },
+    {
+      "name": "autoattack_resume",
+      "checks": 64
+    },
+    {
+      "name": "warrior_animations",
+      "checks": 29
+    },
+    {
+      "name": "passive_clarity",
+      "checks": 62
+    },
+    {
+      "name": "fluid_combat",
+      "checks": 49
+    },
+    {
+      "name": "engineer",
+      "checks": 20
+    },
+    {
+      "name": "masteries_minions",
+      "checks": 58
+    },
+    {
+      "name": "dual_warrior",
+      "checks": 50
+    },
+    {
+      "name": "charger_skins_3d_network",
+      "checks": 20
+    },
+    {
+      "name": "aurora_skins_3d_network",
+      "checks": 20
+    },
+    {
+      "name": "aurora_kits_3d_network",
+      "checks": 22
+    },
+    {
+      "name": "specializations_3d_network",
+      "checks": 51
+    },
+    {
+      "name": "gandalfalo_3d_network",
+      "checks": 17
+    },
+    {
+      "name": "cast_bar_3d_network",
+      "checks": 15
+    },
+    {
+      "name": "dot_timers_3d_network",
+      "checks": 12
+    },
+    {
+      "name": "arenas_3d_network",
+      "checks": 24
+    },
+    {
+      "name": "roster_3d_network",
+      "checks": 42
+    },
+    {
+      "name": "arena_3d_network",
+      "checks": 55
+    },
+    {
+      "name": "boss_network",
+      "checks": 11
+    },
+    {
+      "name": "class_network",
+      "checks": 14
+    },
+    {
+      "name": "session_network",
+      "checks": 27
+    },
+    {
+      "name": "warrior_animation_network",
+      "checks": 13
+    },
+    {
+      "name": "passive_network",
+      "checks": 13
+    },
+    {
+      "name": "fluid_network",
+      "checks": 13
+    },
+    {
+      "name": "arena_network",
+      "checks": 8
+    },
+    {
+      "name": "engineer_network",
+      "checks": 15
+    },
+    {
+      "name": "party_report_network",
+      "checks": 13
+    },
+    {
+      "name": "conductors_network",
+      "checks": 81
+    },
+    {
+      "name": "masteries_minions_network",
+      "checks": 46
+    },
+    {
+      "name": "dual_warrior_network",
+      "checks": 24
+    }
+  ],
+  "preview": {
+    "renderer": "Vulkan Forward+",
+    "failures": 0,
+    "menu_and_lobby_sizes": [
+      [
+        1280,
+        720
+      ],
+      [
+        960,
+        640
+      ],
+      [
+        800,
+        600
+      ]
+    ],
+    "comparison": "in-game.png",
+    "animations": [
+      "idle",
+      "run",
+      "strafe_left",
+      "prot_throw",
+      "prot_ground",
+      "prepare_holy_mend",
+      "holy_mend",
+      "holy_dawn",
+      "death",
+      "back"
+    ]
+  },
+  "models": [
+    {
+      "id": "gladiator",
+      "sha256": "9af244a54b0caf193acc24c77a09e0968352331693ace518e21bef22407e75e3",
+      "triangles": 120236,
+      "bones": 18,
+      "clips": 21
+    },
+    {
+      "id": "winter",
+      "sha256": "9a486a87060a2781f948d832549472eb35a2b890077dd89bf9c466bc5dd84106",
+      "triangles": 119999,
+      "bones": 18,
+      "clips": 21
+    },
+    {
+      "id": "dunes",
+      "sha256": "8c7991ba0b854ec1e22b3635241b5d94588e8762a91a8ad78aba251527fac13a",
+      "triangles": 119998,
+      "bones": 18,
+      "clips": 21
+    },
+    {
+      "id": "brewmaster",
+      "sha256": "a4a8061b56421fa98cfe05a494fe471f5f606147282b44627479e34812f42a9c",
+      "triangles": 119997,
+      "bones": 18,
+      "clips": 21
+    },
+    {
+      "id": "noble",
+      "sha256": "e0e04ac93cc2a08525b0b9e2c5b02de4ee52022005ee700d748cde8c068f21f6",
+      "triangles": 119997,
+      "bones": 18,
+      "clips": 21
+    }
+  ]
+}

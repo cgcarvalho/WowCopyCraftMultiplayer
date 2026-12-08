@@ -1,0 +1,52 @@
+{
+  "hero": "Charger",
+  "skin": "dunes",
+  "source_sha256": "a64bb349075583e716f5ed8c39b72a730e207871f1819c660da28092ebe9f84b",
+  "geometry_quality": "detailed",
+  "texture_resolution": 4096,
+  "source_maps": "Original HD UVs/PBR maps; segmented maps discarded",
+  "head_sha256": "06daad53d050f46dd467c4f21c60231fae98096df1007479ea0148b4a86b386d",
+  "head_translation": [
+    0,
+    0,
+    0
+  ],
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "dash",
+    "spin",
+    "guard",
+    "cross",
+    "cast",
+    "shoot",
+    "dual_attack",
+    "hit",
+    "death",
+    "attack",
+    "backpedal",
+    "strafe_left",
+    "strafe_right",
+    "holy_light",
+    "judgement",
+    "consecration",
+    "divine_dawn",
+    "prepare_holy_light",
+    "prepare_divine_dawn"
+  ],
+  "continuous_seams": 3435,
+  "rigid_hand_parts": {
+    "RightHand": [
+      "tripo_part_61",
+      "tripo_part_83",
+      "tripo_part_86"
+    ],
+    "LeftHand": [
+      "tripo_part_23",
+      "tripo_part_90"
+    ]
+  },
+  "triangles": 119998,
+  "output_sha256": "8c7991ba0b854ec1e22b3635241b5d94588e8762a91a8ad78aba251527fac13a"
+}

@@ -1,0 +1,11 @@
+{
+  "height": 1.85,
+  "budget": 40000,
+  "neck_cut_z": 1.37,
+  "keep_parts": [
+    "tripo_part_2",
+    "tripo_part_14",
+    "tripo_part_32",
+    "tripo_part_41"
+  ]
+}
