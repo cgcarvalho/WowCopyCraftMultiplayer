@@ -1,0 +1,49 @@
+{
+  "skin": "scarlet",
+  "source_sha256": "84a40c9ea41ccb12301c2e457f4f39187077830bcfcc817475c13b79106c13a9",
+  "geometry_quality": "detailed",
+  "texture_resolution": 4096,
+  "removed_regions": [
+    "tripo_part_3",
+    "tripo_part_8",
+    "tripo_part_31",
+    "tripo_part_38",
+    "tripo_part_40",
+    "tripo_part_44",
+    "tripo_part_45"
+  ],
+  "texture_source": "Original HD master UVs and PBR maps; segmentation textures discarded",
+  "head_sha256": "654d009d4efd57385adfaa6c9934ff11fdd73c96a9edafc32cbbaf966a5cb40d",
+  "head_translation": [
+    0.04,
+    0.025,
+    0.504
+  ],
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "dash",
+    "spin",
+    "guard",
+    "cross",
+    "cast",
+    "shoot",
+    "dual_attack",
+    "hit",
+    "death",
+    "attack",
+    "backpedal",
+    "strafe_left",
+    "strafe_right",
+    "shadow_bolt",
+    "corruption",
+    "curse_of_death",
+    "soul_reap",
+    "prepare_shadow_bolt",
+    "prepare_soul_reap"
+  ],
+  "continuous_skin_seams": 3967,
+  "triangles": 123999,
+  "output_sha256": "1ee17a5e739c44db82548f3f47eb38e5a8e8674ab7571bfead9bbc838775f297"
+}

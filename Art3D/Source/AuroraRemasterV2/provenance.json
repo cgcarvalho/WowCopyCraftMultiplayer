@@ -1,0 +1,528 @@
+{
+  "date": "2026-12-07",
+  "hero": "Aurora",
+  "approved_reference": "New base with fuller hair and five approved costumes",
+  "model_version": "v3.5-20261108",
+  "geometry_quality": "detailed",
+  "master_face_limit": 500000,
+  "texture_quality": "detailed",
+  "texture_resolution": 4096,
+  "unavailable_tier": {
+    "texture_quality": "extreme",
+    "resolution": 8192,
+    "reason": "Tripo entitlement_rejected; no task created"
+  },
+  "identity": "One complete canonical head and hair, reused without rescaling or reshaping in all six runtime models",
+  "selection": "Existing cosmetic IDs, persistence and multiplayer selection",
+  "models": [
+    {
+      "id": "head",
+      "reference": {
+        "file": "head-reference.webp",
+        "sha256": "c62c270f9061885c0d23426bcda1e369b1e5e427f16fb75af6803824a9049b04"
+      },
+      "generation": {
+        "model_id": "01a25355-0520-702f-8f93-3a10074c6c3e",
+        "task_id": "01a25352-2b3e-74a4-91a9-4a0a6d858e92",
+        "model_version": "v3.5-20261108",
+        "file": "head-raw.glb",
+        "sha256": "65fe6921b1c38f3e24c4a02cd5409d9ceb10b9d517cb715e465e49e382efd12d"
+      },
+      "segmentation": {
+        "model_id": "01a25357-3751-7f04-a03d-398d39c6000f",
+        "task_id": "01a25355-b30e-7ccc-a33c-751ca67cf37c",
+        "model_version": "v3.5-20261108",
+        "file": "head-parts-raw.glb",
+        "sha256": "a8afc756cf74d9ef3d0f219651e50ddc60b4365409bcecfecd2d08a0a4fb43bc"
+      }
+    },
+    {
+      "id": "original",
+      "reference": {
+        "file": "original-reference.webp",
+        "sha256": "ac1363f3037d242befc5e5133fcfc2b51b496eff6816bb9bf0081eea6d1cef3f"
+      },
+      "generation": {
+        "model_id": "01a25356-ee58-75e2-8958-dc496711ceb9",
+        "task_id": "01a25354-d6f1-7946-8bae-75eb34a82719",
+        "model_version": "v3.5-20261108",
+        "file": "original-raw.glb",
+        "sha256": "47e5b261cb36e9a5882bfd7ffb8719fec04384cb65943ae38fb1818a1c1fb20b"
+      },
+      "segmentation": {
+        "model_id": "01a2535a-729e-7a0b-a24f-36a4f450b1b9",
+        "task_id": "01a25357-e02c-73b4-9142-9acdea42b2d9",
+        "model_version": "v3.5-20261108",
+        "file": "original-parts-raw.glb",
+        "sha256": "d79ad4f8914474d6e6aa37a6f44c9ed59168e57051c292ca4d16b3f93a3a6edc"
+      },
+      "runtime": {
+        "skin": "original",
+        "source_sha256": "20988abdf5c5e4a5b69224c7167965dcb10bfa0c84f947a9eef5786ca13c4583",
+        "geometry_quality": "detailed",
+        "texture_resolution": 4096,
+        "removed_regions": [
+          "tripo_part_6",
+          "tripo_part_8",
+          "tripo_part_9",
+          "tripo_part_14",
+          "tripo_part_15",
+          "tripo_part_17",
+          "tripo_part_18",
+          "tripo_part_19",
+          "tripo_part_25",
+          "tripo_part_26",
+          "tripo_part_27",
+          "tripo_part_28",
+          "tripo_part_29",
+          "tripo_part_30",
+          "tripo_part_31",
+          "tripo_part_32",
+          "tripo_part_35",
+          "tripo_part_36",
+          "tripo_part_39",
+          "tripo_part_40",
+          "tripo_part_41",
+          "tripo_part_42",
+          "tripo_part_47",
+          "tripo_part_48",
+          "tripo_part_50",
+          "tripo_part_51",
+          "tripo_part_53"
+        ],
+        "texture_source": "Original HD master UVs and PBR maps; segmentation textures discarded",
+        "head_sha256": "654d009d4efd57385adfaa6c9934ff11fdd73c96a9edafc32cbbaf966a5cb40d",
+        "head_translation": [
+          0.02,
+          0.02,
+          0.458
+        ],
+        "bones": 18,
+        "clips": [
+          "idle",
+          "run",
+          "dash",
+          "spin",
+          "guard",
+          "cross",
+          "cast",
+          "shoot",
+          "dual_attack",
+          "hit",
+          "death",
+          "attack",
+          "backpedal",
+          "strafe_left",
+          "strafe_right",
+          "shadow_bolt",
+          "corruption",
+          "curse_of_death",
+          "soul_reap",
+          "prepare_shadow_bolt",
+          "prepare_soul_reap"
+        ],
+        "continuous_skin_seams": 4216,
+        "triangles": 123999,
+        "output_sha256": "6f843c2b971b9727036fbce915299ed5f6a07c22471e59969a967a77c3f02c01"
+      }
+    },
+    {
+      "id": "scarlet",
+      "reference": {
+        "file": "scarlet-reference.webp",
+        "sha256": "e5fa30125ce10d917aaa561996e1c2989b7a6a53bb73f5e55c207336546db7b8"
+      },
+      "generation": {
+        "model_id": "01a25359-f959-7ecc-a691-9b81b4dac64d",
+        "task_id": "01a25357-dc92-757a-9edc-767f7ba88087",
+        "model_version": "v3.5-20261108",
+        "file": "scarlet-raw.glb",
+        "sha256": "d61d59ae9e0eb606b647c302f7f4c4797253ee07b00aec8ec67ffacfaf80756e"
+      },
+      "segmentation": {
+        "model_id": "01a2535c-e0b5-7d88-99af-b15f7cf5f0fe",
+        "task_id": "01a2535b-bd33-74d3-a523-61197e8812d3",
+        "model_version": "v3.5-20261108",
+        "file": "scarlet-parts-raw.glb",
+        "sha256": "f4d9657417b57b0c0b9e6512d63735a9229216ea101242349163ea0817db13b4"
+      },
+      "runtime": {
+        "skin": "scarlet",
+        "source_sha256": "84a40c9ea41ccb12301c2e457f4f39187077830bcfcc817475c13b79106c13a9",
+        "geometry_quality": "detailed",
+        "texture_resolution": 4096,
+        "removed_regions": [
+          "tripo_part_3",
+          "tripo_part_8",
+          "tripo_part_31",
+          "tripo_part_38",
+          "tripo_part_40",
+          "tripo_part_44",
+          "tripo_part_45"
+        ],
+        "texture_source": "Original HD master UVs and PBR maps; segmentation textures discarded",
+        "head_sha256": "654d009d4efd57385adfaa6c9934ff11fdd73c96a9edafc32cbbaf966a5cb40d",
+        "head_translation": [
+          0.04,
+          0.025,
+          0.504
+        ],
+        "bones": 18,
+        "clips": [
+          "idle",
+          "run",
+          "dash",
+          "spin",
+          "guard",
+          "cross",
+          "cast",
+          "shoot",
+          "dual_attack",
+          "hit",
+          "death",
+          "attack",
+          "backpedal",
+          "strafe_left",
+          "strafe_right",
+          "shadow_bolt",
+          "corruption",
+          "curse_of_death",
+          "soul_reap",
+          "prepare_shadow_bolt",
+          "prepare_soul_reap"
+        ],
+        "continuous_skin_seams": 3967,
+        "triangles": 123999,
+        "output_sha256": "1ee17a5e739c44db82548f3f47eb38e5a8e8674ab7571bfead9bbc838775f297"
+      }
+    },
+    {
+      "id": "eclipse",
+      "reference": {
+        "file": "eclipse-reference.webp",
+        "sha256": "3495ab520da1fbc427858fa48f68fa7b4faa2a05052a34056d7c3211f658c0bc"
+      },
+      "generation": {
+        "model_id": "01a2535c-8906-7cb0-a40f-6c4f26ca171d",
+        "task_id": "01a2535a-4753-78e9-b8c1-e2caf60cd22f",
+        "model_version": "v3.5-20261108",
+        "file": "eclipse-raw.glb",
+        "sha256": "83d9576da83bc8824945b2c0e01c41eb53a8732b4a662bfaffcd9dbe79ac6855"
+      },
+      "segmentation": {
+        "model_id": "01a2535f-b054-726a-bd75-510e4de0f56b",
+        "task_id": "01a2535e-0750-7d72-8e78-3e99422599f5",
+        "model_version": "v3.5-20261108",
+        "file": "eclipse-parts-raw.glb",
+        "sha256": "c408ec33c7c84748f9a8be3251085dc5ee8e46c365d2bafe347a0de9802813e0"
+      },
+      "runtime": {
+        "skin": "eclipse",
+        "source_sha256": "f2157eab4a3bf880bc4ed64e5e395b5a5b51aea0e38149bfe05537c48d2cf81a",
+        "geometry_quality": "detailed",
+        "texture_resolution": 4096,
+        "removed_regions": [
+          "tripo_part_0",
+          "tripo_part_2",
+          "tripo_part_12",
+          "tripo_part_13",
+          "tripo_part_14",
+          "tripo_part_19",
+          "tripo_part_27",
+          "tripo_part_30",
+          "tripo_part_33",
+          "tripo_part_37",
+          "tripo_part_44",
+          "tripo_part_54",
+          "tripo_part_68",
+          "tripo_part_70",
+          "tripo_part_83"
+        ],
+        "texture_source": "Original HD master UVs and PBR maps; segmentation textures discarded",
+        "head_sha256": "654d009d4efd57385adfaa6c9934ff11fdd73c96a9edafc32cbbaf966a5cb40d",
+        "head_translation": [
+          0.03,
+          0.055,
+          0.505
+        ],
+        "bones": 18,
+        "clips": [
+          "idle",
+          "run",
+          "dash",
+          "spin",
+          "guard",
+          "cross",
+          "cast",
+          "shoot",
+          "dual_attack",
+          "hit",
+          "death",
+          "attack",
+          "backpedal",
+          "strafe_left",
+          "strafe_right",
+          "shadow_bolt",
+          "corruption",
+          "curse_of_death",
+          "soul_reap",
+          "prepare_shadow_bolt",
+          "prepare_soul_reap"
+        ],
+        "continuous_skin_seams": 4718,
+        "triangles": 123998,
+        "output_sha256": "14206118af5392228845eb009c779a3dbf107c87907be36f94a63248dcf15040"
+      }
+    },
+    {
+      "id": "explorer",
+      "reference": {
+        "file": "explorer-reference.webp",
+        "sha256": "be552d70e43a5129b02f693749183af352ca80694e821d76fc85af8775c85b7d"
+      },
+      "generation": {
+        "model_id": "01a2535f-323d-7958-ac27-de6cd57fa37c",
+        "task_id": "01a2535d-4f80-75cb-8c5b-d5a26751593b",
+        "model_version": "v3.5-20261108",
+        "file": "explorer-raw.glb",
+        "sha256": "cd07b67b6eb5b101aec7409fead4e79e0b87e45c63a5a3d466bf67616c08e2b5"
+      },
+      "segmentation": {
+        "model_id": "01a25361-94eb-7058-956a-859b4576ae81",
+        "task_id": "01a25360-3361-75e4-80ef-ffdb0e155f6f",
+        "model_version": "v3.5-20261108",
+        "file": "explorer-parts-raw.glb",
+        "sha256": "8a938b7df51c6281215de43c6d0d6458f21d24d79e5c53041f49119aff287340"
+      },
+      "runtime": {
+        "skin": "explorer",
+        "source_sha256": "ce7f3a7f2c2c7e9650158bf194c00eaf506e3ede9d6935e889bb3137fdf459b2",
+        "geometry_quality": "detailed",
+        "texture_resolution": 4096,
+        "removed_regions": [
+          "tripo_part_0",
+          "tripo_part_14",
+          "tripo_part_32",
+          "tripo_part_33",
+          "tripo_part_34",
+          "tripo_part_35",
+          "tripo_part_36"
+        ],
+        "texture_source": "Original HD master UVs and PBR maps; segmentation textures discarded",
+        "head_sha256": "654d009d4efd57385adfaa6c9934ff11fdd73c96a9edafc32cbbaf966a5cb40d",
+        "head_translation": [
+          0.04,
+          0.04,
+          0.505
+        ],
+        "bones": 18,
+        "clips": [
+          "idle",
+          "run",
+          "dash",
+          "spin",
+          "guard",
+          "cross",
+          "cast",
+          "shoot",
+          "dual_attack",
+          "hit",
+          "death",
+          "attack",
+          "backpedal",
+          "strafe_left",
+          "strafe_right",
+          "shadow_bolt",
+          "corruption",
+          "curse_of_death",
+          "soul_reap",
+          "prepare_shadow_bolt",
+          "prepare_soul_reap"
+        ],
+        "continuous_skin_seams": 4170,
+        "triangles": 123999,
+        "output_sha256": "06e303747edb6a14f5834084c39e2fe79754cab0f1927af60685ed67fb9ac52a"
+      }
+    },
+    {
+      "id": "snow",
+      "reference": {
+        "file": "snow-reference.webp",
+        "sha256": "b04d71d11d5dbb7718d3dcf8745e39810df4e09f124a1c11b7376d62f7c72c85"
+      },
+      "generation": {
+        "model_id": "01a25362-2fed-7ddb-9f3d-21904cb6e64d",
+        "task_id": "01a25360-2a9f-79f8-81e4-848cbdc566dc",
+        "model_version": "v3.5-20261108",
+        "file": "snow-raw.glb",
+        "sha256": "3eee27a5e9be3140766b774a32f7ebd425dda15f2c5b7da2255dbecc7705baec"
+      },
+      "segmentation": {
+        "model_id": "01a25363-e4bf-7589-a9c6-882df5da9056",
+        "task_id": "01a25362-f545-7ebd-8c67-4ff54402b31f",
+        "model_version": "v3.5-20261108",
+        "file": "snow-parts-raw.glb",
+        "sha256": "26a03dadef36b1dc207510b648b0a68f3050e75d12c15c1f5173739169db737c"
+      },
+      "runtime": {
+        "skin": "snow",
+        "source_sha256": "89d056bd106e08571f7c7667e850a4fd451cc3093638a8b3bf306dc77af95d9f",
+        "geometry_quality": "detailed",
+        "texture_resolution": 4096,
+        "removed_regions": [
+          "tripo_part_15",
+          "tripo_part_16",
+          "tripo_part_19",
+          "tripo_part_21",
+          "tripo_part_23",
+          "tripo_part_35"
+        ],
+        "texture_source": "Original HD master UVs and PBR maps; segmentation textures discarded",
+        "head_sha256": "654d009d4efd57385adfaa6c9934ff11fdd73c96a9edafc32cbbaf966a5cb40d",
+        "head_translation": [
+          0.03,
+          0.03,
+          0.5
+        ],
+        "bones": 18,
+        "clips": [
+          "idle",
+          "run",
+          "dash",
+          "spin",
+          "guard",
+          "cross",
+          "cast",
+          "shoot",
+          "dual_attack",
+          "hit",
+          "death",
+          "attack",
+          "backpedal",
+          "strafe_left",
+          "strafe_right",
+          "shadow_bolt",
+          "corruption",
+          "curse_of_death",
+          "soul_reap",
+          "prepare_shadow_bolt",
+          "prepare_soul_reap"
+        ],
+        "continuous_skin_seams": 3257,
+        "triangles": 123999,
+        "output_sha256": "333fb8ab46fa1c35c6c29b48e5cf44009141f755b61fcb6f4961fe9df4ae3620"
+      }
+    },
+    {
+      "id": "twilight",
+      "reference": {
+        "file": "twilight-reference.webp",
+        "sha256": "b8170a9429dd77a908c916fdaec2e71a0cc09f21ad91c1069d9f3e3d748a8e51"
+      },
+      "generation": {
+        "model_id": "01a25364-08a2-7bf7-bb97-6998382a2193",
+        "task_id": "01a25362-214e-799c-be04-ff01caabd9cd",
+        "model_version": "v3.5-20261108",
+        "file": "twilight-raw.glb",
+        "sha256": "f8e72536e519ecc691bea8c31e7909fb10c66a9f751e880a22d33656e45a1f2b"
+      },
+      "segmentation": {
+        "model_id": "01a25366-6e9a-705b-a64a-170bffef40df",
+        "task_id": "01a25364-74ca-7a8f-b4e0-9c84e56187a3",
+        "model_version": "v3.5-20261108",
+        "file": "twilight-parts-raw.glb",
+        "sha256": "cc5e8163778cf13e07860b7a11282376d516d16ba73ac96bfe1e97072248b70e"
+      },
+      "runtime": {
+        "skin": "twilight",
+        "source_sha256": "b1021ad5040b1eaebba72cf045c9e117a3f6c28d8d3c2ae68715a703fe5c30c9",
+        "geometry_quality": "detailed",
+        "texture_resolution": 4096,
+        "removed_regions": [
+          "tripo_part_0",
+          "tripo_part_1",
+          "tripo_part_8",
+          "tripo_part_17",
+          "tripo_part_19",
+          "tripo_part_20",
+          "tripo_part_35",
+          "tripo_part_38",
+          "tripo_part_46",
+          "tripo_part_55",
+          "tripo_part_63",
+          "tripo_part_66",
+          "tripo_part_72",
+          "tripo_part_76",
+          "tripo_part_79",
+          "tripo_part_80"
+        ],
+        "texture_source": "Original HD master UVs and PBR maps; segmentation textures discarded",
+        "head_sha256": "654d009d4efd57385adfaa6c9934ff11fdd73c96a9edafc32cbbaf966a5cb40d",
+        "head_translation": [
+          0.005,
+          0.05,
+          0.515
+        ],
+        "bones": 18,
+        "clips": [
+          "idle",
+          "run",
+          "dash",
+          "spin",
+          "guard",
+          "cross",
+          "cast",
+          "shoot",
+          "dual_attack",
+          "hit",
+          "death",
+          "attack",
+          "backpedal",
+          "strafe_left",
+          "strafe_right",
+          "shadow_bolt",
+          "corruption",
+          "curse_of_death",
+          "soul_reap",
+          "prepare_shadow_bolt",
+          "prepare_soul_reap"
+        ],
+        "continuous_skin_seams": 3990,
+        "triangles": 123999,
+        "output_sha256": "e342bbf6c8313f16ca8ad28a3cf9f3b8d77823e8dfc2a949c6b85dae98fede46"
+      }
+    }
+  ],
+  "shared_head_normals": [
+    {
+      "id": "original",
+      "vertices": 42812,
+      "normals_uv_sha256": "aa4fd155d5dc87940cbf6148c1a53dceeaf729186f381943bbe41348455c3b9d"
+    },
+    {
+      "id": "scarlet",
+      "vertices": 42812,
+      "normals_uv_sha256": "aa4fd155d5dc87940cbf6148c1a53dceeaf729186f381943bbe41348455c3b9d"
+    },
+    {
+      "id": "eclipse",
+      "vertices": 42812,
+      "normals_uv_sha256": "aa4fd155d5dc87940cbf6148c1a53dceeaf729186f381943bbe41348455c3b9d"
+    },
+    {
+      "id": "explorer",
+      "vertices": 42812,
+      "normals_uv_sha256": "aa4fd155d5dc87940cbf6148c1a53dceeaf729186f381943bbe41348455c3b9d"
+    },
+    {
+      "id": "snow",
+      "vertices": 42812,
+      "normals_uv_sha256": "aa4fd155d5dc87940cbf6148c1a53dceeaf729186f381943bbe41348455c3b9d"
+    },
+    {
+      "id": "twilight",
+      "vertices": 42812,
+      "normals_uv_sha256": "aa4fd155d5dc87940cbf6148c1a53dceeaf729186f381943bbe41348455c3b9d"
+    }
+  ]
+}

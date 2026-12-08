@@ -1,0 +1,44 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://dyjfqv1ax1hus"
+path.s3tc="res://.godot/imported/Aurora_ORM_01a25354-d6f1-7946-8bae-75eb34a82719.jpg-748d9d6053068df66be8843876de2e1c.s3tc.ctex"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "788e4aa7a6d27bccd345d9ad75b0b27e"
+}
+
+[deps]
+
+source_file="res://Art3D/Aurora/Aurora_ORM_01a25354-d6f1-7946-8bae-75eb34a82719.jpg"
+dest_files=["res://.godot/imported/Aurora_ORM_01a25354-d6f1-7946-8bae-75eb34a82719.jpg-748d9d6053068df66be8843876de2e1c.s3tc.ctex"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0

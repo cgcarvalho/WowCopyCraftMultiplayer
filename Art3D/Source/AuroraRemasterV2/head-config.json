@@ -1,0 +1,13 @@
+{
+  "height": 0.52,
+  "budget": 45000,
+  "remove_parts": [
+    "tripo_part_2",
+    "tripo_part_3",
+    "tripo_part_16",
+    "tripo_part_18",
+    "tripo_part_41",
+    "tripo_part_46",
+    "tripo_part_50"
+  ]
+}

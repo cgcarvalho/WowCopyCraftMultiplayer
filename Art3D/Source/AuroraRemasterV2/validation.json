@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-07",
+  "engine": "Godot 4.7.1 stable",
+  "authoring": "Blender 5.3",
+  "test_command": "python tests/run_checks.py --godot <Godot 4.7.1 console> --network",
+  "checks": 3444,
+  "suites": 58,
+  "network": true,
+  "visual_captures": 61,
+  "archived_previews": 22,
+  "visual_failures": 0,
+  "resolutions": [
+    [
+      1280,
+      720
+    ],
+    [
+      960,
+      640
+    ],
+    [
+      800,
+      600
+    ]
+  ],
+  "checked": [
+    "Complete canonical head geometry, normals, UV topology and actual 4K texture bytes across all six appearances",
+    "Movement, casting, staff/shield attachment, hand deformation, back and death poses",
+    "Selection, persistence, per-hero validation, combat state preservation and multiplayer reconnect",
+    "Gameplay collision and health-bar height unchanged"
+  ],
+  "runtime": [
+    {
+      "id": "original",
+      "sha256": "6f843c2b971b9727036fbce915299ed5f6a07c22471e59969a967a77c3f02c01",
+      "bytes": 16755716,
+      "triangles": 123999,
+      "bones": 18,
+      "clips": 21
+    },
+    {
+      "id": "scarlet",
+      "sha256": "1ee17a5e739c44db82548f3f47eb38e5a8e8674ab7571bfead9bbc838775f297",
+      "bytes": 18774372,
+      "triangles": 123999,
+      "bones": 18,
+      "clips": 21
+    },
+    {
+      "id": "eclipse",
+      "sha256": "14206118af5392228845eb009c779a3dbf107c87907be36f94a63248dcf15040",
+      "bytes": 19386016,
+      "triangles": 123998,
+      "bones": 18,
+      "clips": 21
+    },
+    {
+      "id": "explorer",
+      "sha256": "06e303747edb6a14f5834084c39e2fe79754cab0f1927af60685ed67fb9ac52a",
+      "bytes": 19489820,
+      "triangles": 123999,
+      "bones": 18,
+      "clips": 21
+    },
+    {
+      "id": "snow",
+      "sha256": "333fb8ab46fa1c35c6c29b48e5cf44009141f755b61fcb6f4961fe9df4ae3620",
+      "bytes": 20523132,
+      "triangles": 123999,
+      "bones": 18,
+      "clips": 21
+    },
+    {
+      "id": "twilight",
+      "sha256": "e342bbf6c8313f16ca8ad28a3cf9f3b8d77823e8dfc2a949c6b85dae98fede46",
+      "bytes": 18986064,
+      "triangles": 123999,
+      "bones": 18,
+      "clips": 21
+    }
+  ]
+}

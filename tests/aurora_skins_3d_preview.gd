@@ -105,13 +105,13 @@ func _ready() -> void:
 	await capture("five-skins-in-game")
 	get_window().size = Vector2i(1800, 600)
 	for actor_id in arena.actors.keys(): arena.remove_actor(actor_id)
-	arena.camera.size = 1.0
+	arena.camera.size = 1.24
 	arena.camera.position = Vector3(0, 1.02, 4)
 	arena.camera.look_at(Vector3(0, .80, 0))
 	for index in 6:
 		var skin_id: String = SkinCatalog3D.AURORA[index]
-		var hero = arena.spawn_actor(index + 1, false, Vector3((index - 2.5) * .47, .15 if index == 0 else 0, 0), "Aurora", "boss", {}, skin_id)
-		if index == 0: hero.scale = Vector3.ONE * .90
+		var head_offsets = [.047, .001, 0.0, 0.0, .005, -.01]
+		var hero = arena.spawn_actor(index + 1, false, Vector3((index - 2.5) * .58, head_offsets[index], 0), "Aurora", "boss", {}, skin_id)
 		hero.visual.rotation.y = PI
 		hero.ring.hide()
 		hero.nameplate.hide()
@@ -124,7 +124,7 @@ func _ready() -> void:
 		caption.font_size = 30
 		caption.pixel_size = .0012
 		caption.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		caption.position.y = 1.14
+		caption.position.y = 1.24
 		caption.no_depth_test = true
 		hero.add_child(caption)
 	await capture("base-face-comparison")

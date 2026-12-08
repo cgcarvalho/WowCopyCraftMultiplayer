@@ -1,0 +1,18 @@
+{
+  "skin": "head",
+  "source_sha256": "182664e534ec32689a946ddbd864bb0f702a165aca23a5c9ccde911b3960b76e",
+  "geometry_quality": "detailed",
+  "texture_resolution": 4096,
+  "removed_regions": [
+    "tripo_part_2",
+    "tripo_part_3",
+    "tripo_part_16",
+    "tripo_part_18",
+    "tripo_part_41",
+    "tripo_part_46",
+    "tripo_part_50"
+  ],
+  "texture_source": "Original HD master UVs and PBR maps; segmentation textures discarded",
+  "triangles": 45000,
+  "output_sha256": "654d009d4efd57385adfaa6c9934ff11fdd73c96a9edafc32cbbaf966a5cb40d"
+}

@@ -1,0 +1,83 @@
+{
+  "height": 1.02,
+  "remove_parts": [
+    "tripo_part_3",
+    "tripo_part_8",
+    "tripo_part_31",
+    "tripo_part_38",
+    "tripo_part_40",
+    "tripo_part_44",
+    "tripo_part_45"
+  ],
+  "equipment": {
+    "Aurora_Staff": [
+      "tripo_part_4",
+      "tripo_part_11",
+      "tripo_part_24",
+      "tripo_part_29",
+      "tripo_part_30"
+    ],
+    "Aurora_Shield": [
+      "tripo_part_6",
+      "tripo_part_9",
+      "tripo_part_18",
+      "tripo_part_20",
+      "tripo_part_33"
+    ]
+  },
+  "headwear": {
+    "parts": [
+      "tripo_part_1"
+    ],
+    "origin": [
+      0.04,
+      0.02,
+      0.63
+    ],
+    "scale": [
+      1.3,
+      1.15,
+      1.08
+    ]
+  },
+  "head_translation": [
+    0.04,
+    0.025,
+    0.504
+  ],
+  "body_budget": 55000,
+  "prop_budget": 12000,
+  "profile": {
+    "height": 1.02,
+    "hip": 0.36,
+    "shoulder": 0.58,
+    "neck": 0.62,
+    "right": [
+      -0.16,
+      -0.16,
+      0.5
+    ],
+    "left": [
+      0.2,
+      -0.04,
+      0.46
+    ]
+  },
+  "sockets": [
+    [
+      -0.23,
+      -0.15,
+      0.76
+    ],
+    [
+      0.21,
+      -0.07,
+      0.41
+    ]
+  ],
+  "rigid_hand_parts": {
+    "RightHand": [
+      "tripo_part_16"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "skin": "snow",
+  "source_sha256": "89d056bd106e08571f7c7667e850a4fd451cc3093638a8b3bf306dc77af95d9f",
+  "geometry_quality": "detailed",
+  "texture_resolution": 4096,
+  "removed_regions": [
+    "tripo_part_15",
+    "tripo_part_16",
+    "tripo_part_19",
+    "tripo_part_21",
+    "tripo_part_23",
+    "tripo_part_35"
+  ],
+  "texture_source": "Original HD master UVs and PBR maps; segmentation textures discarded",
+  "head_sha256": "654d009d4efd57385adfaa6c9934ff11fdd73c96a9edafc32cbbaf966a5cb40d",
+  "head_translation": [
+    0.03,
+    0.03,
+    0.5
+  ],
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "dash",
+    "spin",
+    "guard",
+    "cross",
+    "cast",
+    "shoot",
+    "dual_attack",
+    "hit",
+    "death",
+    "attack",
+    "backpedal",
+    "strafe_left",
+    "strafe_right",
+    "shadow_bolt",
+    "corruption",
+    "curse_of_death",
+    "soul_reap",
+    "prepare_shadow_bolt",
+    "prepare_soul_reap"
+  ],
+  "continuous_skin_seams": 3257,
+  "triangles": 123999,
+  "output_sha256": "333fb8ab46fa1c35c6c29b48e5cf44009141f755b61fcb6f4961fe9df4ae3620"
+}
