@@ -10,6 +10,8 @@ const RenderQuality = preload("res://Scripts/3D/RenderQuality3D.gd")
 const Rules = preload("res://Scripts/3D/ArenaRules3D.gd")
 var selected_hero = "Tiagolas"
 var selected_builds: Dictionary = {}
+var selected_skins: Dictionary = {}
+var skin_profile_path = SkinCatalog3D.PROFILE_PATH
 var threat: Dictionary = {}
 var taunts: Dictionary = {}
 var selected_arena = "ruins"
@@ -50,6 +52,7 @@ var previous_graphics: Dictionary = {}
 
 func _ready() -> void:
 	name = "Arena3D"
+	selected_skins = SkinCatalog3D.load_choices(skin_profile_path)
 	previous_scale_mode = get_window().content_scale_mode
 	previous_graphics = RenderQuality.apply(get_viewport())
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
@@ -117,7 +120,7 @@ func apply_remote_arena(id: String, revision: int) -> bool:
 
 func connected() -> void:
 	connection_pending = false
-	choose_hero.rpc_id(1, selected_hero, selected_builds.get(selected_hero,{}))
+	choose_hero.rpc_id(1, selected_hero, selected_builds.get(selected_hero,{}), skin_for(selected_hero))
 	message("Conectado. Aguardando o anfitrião.")
 
 func select_hero(id: String) -> void:
@@ -126,27 +129,61 @@ func select_hero(id: String) -> void:
 	selected_hero = id
 	if phase == "lobby":
 		if multiplayer.is_server():
-			apply_hero(1,id,selected_builds.get(id,{}))
+			apply_hero(1,id,selected_builds.get(id,{}),skin_for(id))
 		else:
-			choose_hero.rpc_id(1,id,selected_builds.get(id,{}))
+			choose_hero.rpc_id(1,id,selected_builds.get(id,{}),skin_for(id))
 	show_preview()
 
-@rpc("any_peer", "call_remote", "reliable")
-func choose_hero(id: String, build: Dictionary = {}) -> void:
-	if multiplayer.is_server():
-		apply_hero(multiplayer.get_remote_sender_id(),id,build)
+func skin_for(hero: String) -> String:
+	return SkinCatalog3D.normalize(hero, selected_skins.get(hero, SkinCatalog3D.ORIGINAL))
 
-func apply_hero(sender: int,id: String,build: Dictionary = {}) -> bool:
+func select_skin(id: String) -> bool:
+	if phase not in ["menu", "lobby", "victory", "defeat"] or not SkinCatalog3D.available(selected_hero, id):
+		return false
+	if phase != "menu":
+		if multiplayer.is_server():
+			if not apply_skin(1, id):
+				return false
+		else:
+			choose_skin.rpc_id(1, id)
+	selected_skins[selected_hero] = id
+	if SkinCatalog3D.save_choices(selected_skins, skin_profile_path) != OK:
+		message("Visual aplicado. Não foi possível salvar a preferência neste computador.")
+	if phase == "menu":
+		show_preview()
+	return true
+
+@rpc("any_peer", "call_remote", "reliable")
+func choose_skin(id: String) -> void:
+	if multiplayer.is_server():
+		apply_skin(multiplayer.get_remote_sender_id(), id)
+
+func apply_skin(sender: int, id: String) -> bool:
+	if phase not in ["lobby", "victory", "defeat"] or sender <= 0 or not actors.has(sender):
+		return false
+	if not actors[sender].set_skin(id):
+		return false
+	broadcast_roster()
+	return true
+
+@rpc("any_peer", "call_remote", "reliable")
+func choose_hero(id: String, build: Dictionary = {}, skin_id: String = "original") -> void:
+	if multiplayer.is_server():
+		apply_hero(multiplayer.get_remote_sender_id(),id,build,skin_id)
+
+func apply_hero(sender: int,id: String,build: Dictionary = {},skin_id: String = "original") -> bool:
 	if not actors.has(sender) or sender <= 0 or not HeroCatalog3D.HEROES.has(id) or (phase != "lobby" and not pending_hero.has(sender)):
 		return false
 	if not TalentTree3D.valid(id,build):return false
+	if not SkinCatalog3D.available(id,skin_id):return false
 	pending_hero.erase(sender)
 	if actors[sender].hero_id != id:
 		var point: Vector3 = actors[sender].position
 		remove_actor(sender)
-		spawn_actor(sender,false,point,id,"boss",build)
+		spawn_actor(sender,false,point,id,"boss",build,skin_id)
 	else:
 		actors[sender].set_build(build)
+		actors[sender].set_skin(skin_id)
 	broadcast_roster()
 	return true
 
@@ -174,11 +211,12 @@ func apply_build(sender: int,build: Dictionary) -> bool:
 
 func show_preview() -> void:
 	if is_instance_valid(selection_preview):
+		remove_child(selection_preview)
 		selection_preview.queue_free()
-	selection_preview = HeroCatalog3D.instantiate_model(selected_hero)
+	selection_preview = HeroCatalog3D.instantiate_model(selected_hero, skin_for(selected_hero))
 	selection_preview.position = Vector3(3.1, 0, 1)
 	selection_preview.rotation.y = PI - 0.35
-	selection_preview.scale = Vector3.ONE * 1.8
+	selection_preview.scale = Vector3.ONE * (3.0 if selected_hero == "Aurora" else 1.8)
 	add_child(selection_preview)
 	var players = selection_preview.find_children("*", "AnimationPlayer", true, false)
 	if not players.is_empty():
@@ -230,7 +268,7 @@ func join_game(address: String) -> Error:
 	return OK
 
 func initialize_world() -> void:
-	spawn_actor(1,false,spawn_point(0),selected_hero,"boss",selected_builds.get(selected_hero,{}))
+	spawn_actor(1,false,spawn_point(0),selected_hero,"boss",selected_builds.get(selected_hero,{}),skin_for(selected_hero))
 	spawn_actor(-1, true, Vector3(0, 0, -2.0))
 	actors[-1].max_hp = 600
 	actors[-1].hp = 600
@@ -239,7 +277,7 @@ func initialize_world() -> void:
 func spawn_point(index: int) -> Vector3:
 	return Vector3(-1.1 if index == 0 else 1.1, 0, 2.5)
 
-func spawn_actor(id: int,is_enemy: bool,point: Vector3,hero: String = "Tiagolas",kind: String = "boss",build: Dictionary = {}) -> Tiagolas3D:
+func spawn_actor(id: int,is_enemy: bool,point: Vector3,hero: String = "Tiagolas",kind: String = "boss",build: Dictionary = {},skin_id: String = "original") -> Tiagolas3D:
 	var actor = Actor.new()
 	actor.configure_hero(hero)
 	actor.build=build.duplicate(true) if TalentTree3D.valid(hero,build) and not is_enemy else {}
@@ -248,6 +286,7 @@ func spawn_actor(id: int,is_enemy: bool,point: Vector3,hero: String = "Tiagolas"
 	actor.actor_id = id
 	actor.enemy = is_enemy
 	actor.enemy_kind = kind
+	actor.skin_id = SkinCatalog3D.normalize(hero, skin_id) if not is_enemy else SkinCatalog3D.ORIGINAL
 	actor.position = point
 	add_child(actor)
 	actors[id] = actor
@@ -312,7 +351,7 @@ func apply_actor_states(states: Array, immediate: bool) -> void:
 		if actors.has(id) and (actors[id].hero_id != state.get("hero", "Tiagolas") or actors[id].enemy_kind != state.get("enemy_kind", "boss")):
 			remove_actor(id)
 		if not actors.has(id):
-			spawn_actor(id, bool(state.enemy), state.p, state.get("hero", "Tiagolas"), state.get("enemy_kind", "boss"))
+			spawn_actor(id, bool(state.enemy), state.p, state.get("hero", "Tiagolas"), state.get("enemy_kind", "boss"), {}, state.get("skin", "original"))
 		actors[id].apply_snapshot(state, immediate)
 	for id in actors.keys():
 		if not ids.has(id):

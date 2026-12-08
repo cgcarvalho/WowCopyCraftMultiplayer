@@ -147,7 +147,7 @@ func _ready() -> void:
 		arena.disconnect_game()
 		for frame in 4:await get_tree().process_frame
 		var viewport=get_viewport().get_visible_rect()
-		check(viewport.encloses(arena.hud.menu.get_global_rect()),"hero and arena selection fit viewport "+str(size_))
+		check(viewport.encloses(arena.hud.menu.get_global_rect()),"hero and arena selection fit viewport "+str(size_)+" menu "+str(arena.hud.menu.get_global_rect()))
 		check(arena.hud.arena_menu.item_count==6,"all six arena choices are available in the menu")
 	await get_tree().process_frame
 	print("Arenas 3D failures: ",failures)

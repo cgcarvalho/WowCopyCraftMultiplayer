@@ -29,6 +29,24 @@ carrossel. O personagem aparece em 3D ao lado da ficha. O lobby também permite
 trocar a classe antes da luta; durante o combate, o servidor bloqueia a troca.
 Cada jogador pode escolher uma classe diferente ou repetir a classe do aliado.
 
+### Roupas alternativas da Aurora
+
+Na seleção da Aurora, a linha **VISUAL** permite usar as setas ou abrir a lista:
+**Original, Capuz Escarlate, Herdeira do Eclipse, Exploradora Arcana,
+Bruxinha das Neves e Feiticeira do Crepúsculo**. A prévia 3D acompanha a escolha.
+São cinco modelos completos com roupas, cajados e escudos próprios, mantendo
+as animações de movimento e as magias de Aflição e Destruição.
+
+A preferência é salva por personagem no computador, em `user://hero_skins_3d.cfg`.
+O seletor também aparece no lobby e entre rodadas. A aparência é sincronizada
+com o aliado, inclusive ao entrar durante a luta ou reconectar; o servidor bloqueia
+trocas durante o combate. Skins não alteram atributos, talentos, custo ou dano.
+O menu mantém a prévia ao lado da ficha também em 800 × 600, sem rolagem.
+
+As referências aprovadas, os modelos originais do Tripo, a proveniência e as
+capturas de validação ficam em `Art3D/Source/AuroraSkins`; os modelos animados
+do jogo ficam em `Art3D/Aurora/Skins`.
+
 ### Especializações e árvores de talentos 3D
 
 Abra **Talentos** na seleção ou no lobby. Cada personagem tem duas especializações;

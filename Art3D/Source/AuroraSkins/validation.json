@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-07",
+  "engine": "Godot 4.7.1",
+  "full_suite": {
+    "checks": 3414,
+    "suites": 58,
+    "network": true
+  },
+  "new_skin_suites": {
+    "offline": 97,
+    "two_process_network": 20
+  },
+  "native_preview": {
+    "renderer": "Forward+",
+    "captures": 60,
+    "archived_captures": 21,
+    "resolutions": [
+      "1280x720",
+      "960x640",
+      "800x600"
+    ],
+    "lineup": "1600x720",
+    "menu_and_lobby_overlap_failures": 0,
+    "engine_errors": 0
+  },
+  "coverage": [
+    "five textured and skinned runtime models plus original",
+    "shared locomotion, spell preparation, attacks and death",
+    "instant preview, cycling and dropdown selection",
+    "disk persistence and safe malformed-value fallback",
+    "attributes, talents and collision preserved",
+    "authoritative phase and hero validation",
+    "late join, lobby changes, next round and reconnect"
+  ],
+  "original_aurora_model_changed": false
+}

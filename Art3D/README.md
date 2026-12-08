@@ -60,6 +60,37 @@ de estado. Mensagens maiores que o orçamento de 1.200 bytes usam entrega confi�
 
 ## Personagens
 
+### Skins da Aurora
+
+`Aurora/Skins` contém cinco modelos completos derivados da segunda prévia
+aprovada: `scarlet`, `eclipse`, `explorer`, `snow` e `twilight`. Cada modelo usa
+texturas PBR 2K, cerca de 39 mil triângulos, esqueleto de 18 ossos e os 21 clipes
+de movimento e magia da Aurora. Cajado e escudo possuem vínculos rígidos às mãos;
+costuras coincidentes compartilham pesos para evitar aberturas durante as poses.
+A altura visual sem o chapéu alto é 1,02 m; colisão, HP e regras continuam usando
+o perfil original da Aurora. A roupa original permanece em `Aurora/Aurora.glb`.
+
+A prancha `Source/AuroraSkins/approved-lineup.png` foi criada com a ferramenta
+integrada de imagens. O envio dessa referência ao Tripo foi autorizado nesta
+conversa. O Tripo separou as cinco figuras; os recortes foram conferidos visualmente
+e usados no HD v3.1, com limite solicitado de 40 mil faces e PBR 2K. Fontes,
+referências e relatórios por skin ficam nessa pasta, excluída do runtime.
+Os materiais recebem a mesma redução de metalicidade usada pelo elenco.
+
+Para reconstruir, decodifique o GLB original com glTF Transform e execute:
+
+```powershell
+gltf-transform dequantize Art3D/Source/AuroraSkins/scarlet-raw.glb scarlet-decoded.glb
+blender --background --python-exit-code 1 --python tools/blender/build_aurora_skins.py -- --skin scarlet --source scarlet-decoded.glb --output Art3D/Aurora/Skins/scarlet.glb --archive Art3D/Source/AuroraSkins
+godot --headless --editor --path . --import
+godot --path . res://tests/aurora_skins_3d_preview.tscn -- --output=C:/Temp/aurora-skins
+```
+
+`SkinCatalog3D` define IDs permitidos, caminhos e preferências locais;
+`SkinPicker3D` oferece a lista e as setas na seleção e no lobby. Os snapshots
+carregam apenas o ID da aparência. O anfitrião valida personagem e fase da partida;
+trocar a roupa não reinicia o estado de combate nem a build.
+
 O companheiro da especialização **Matilha** fica em `PackWolf/PackWolf.glb`.
 É um lobo cinza estilizado, com coleira verde e medalha, gerado no Tripo HD v3.1:
 19.498 triângulos, texturas PBR 2K, altura total de 0,90 m, rig de 18 ossos e

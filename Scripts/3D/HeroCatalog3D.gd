@@ -3,6 +3,7 @@ extends RefCounted
 
 const ORDER = ["Tiagolas", "Aurora", "SirGura", "Charger", "Lulu", "Teo", "Gandalfalo"]
 const MODEL_HEIGHTS = {"Tiagolas": 1.80, "Aurora": 1.18, "SirGura": 1.80, "Charger": 1.85, "Lulu": 1.75, "Teo": 1.78, "Gandalfalo": 1.80, "Jefferson": 2.65, "BronzeGladiator": 1.85}
+static var sampling_materials: Dictionary = {}
 const HEROES = {
 	"Tiagolas": {"name": "Tiagolas", "class": "DualWarrior", "role": "Guerreiro • duas espadas", "hp": 140, "damage": 5, "reach": 1.55, "interval": 1.0, "resource": "Fúria", "cap": 100, "start": 0, "regen": 0, "color": "e5bb85", "skills": ["twin_cross", "steel_step", "blade_guard", "blade_dance"]},
 	"Aurora": {"name": "Aurora", "class": "Warlock", "role": "Bruxa • maldições e dano contínuo", "hp": 100, "damage": 6, "reach": 6.5, "interval": 1.3, "resource": "Mana", "cap": 100, "start": 100, "regen": 3, "color": "b979ff", "skills": ["shadow_bolt", "corruption", "curse_of_death", "soul_reap"]},
@@ -40,8 +41,11 @@ static func model_path(id: String) -> String:
 static func model_height(id: String) -> float:
 	return MODEL_HEIGHTS.get(id, 1.8)
 
-static func instantiate_model(id: String) -> Node3D:
-	var model = load(model_path(id)).instantiate()
+static func instantiate_model(id: String, skin_id: String = "original") -> Node3D:
+	var path = SkinCatalog3D.model_path(id, skin_id) if HEROES.has(id) else model_path(id)
+	if not ResourceLoader.exists(path):
+		path = model_path(id)
+	var model = load(path).instantiate()
 	# Dedicated servers use the dummy renderer and need no texture sampling overrides.
 	if DisplayServer.get_name() == "headless":
 		return model
@@ -50,9 +54,14 @@ static func instantiate_model(id: String) -> Node3D:
 			var source = mesh.get_active_material(surface) as BaseMaterial3D
 			if source == null:
 				continue
-			var material = source.duplicate() as BaseMaterial3D
-			material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-			mesh.set_surface_override_material(surface, material)
+			# Share immutable sampling overrides across previews and actors. Keeping
+			# these resources alive also avoids GPU material churn on rapid swaps.
+			var key = str(source.get_instance_id())
+			if not sampling_materials.has(key):
+				var material = source.duplicate() as BaseMaterial3D
+				material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+				sampling_materials[key] = material
+			mesh.set_surface_override_material(surface, sampling_materials[key])
 	return model
 
 static func passive(id: String) -> Dictionary:

@@ -1,0 +1,39 @@
+{
+  "hero": "Aurora",
+  "skin": "twilight",
+  "source_sha256": "cbcc0c2abc3abbb5fe3da0173c83664c3cc16c8d79eda416e699397aa5018600",
+  "visual_height": 1.02,
+  "gameplay_height": 1.18,
+  "triangles": 39790,
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "dash",
+    "spin",
+    "guard",
+    "cross",
+    "cast",
+    "shoot",
+    "dual_attack",
+    "hit",
+    "death",
+    "attack",
+    "backpedal",
+    "strafe_left",
+    "strafe_right",
+    "shadow_bolt",
+    "corruption",
+    "curse_of_death",
+    "soul_reap",
+    "prepare_shadow_bolt",
+    "prepare_soul_reap"
+  ],
+  "continuous_skin_seams": 4195,
+  "equipment_vertices": {
+    "Aurora_Staff": 827,
+    "Aurora_Shield": 1038
+  },
+  "materials": "Approved reference, generated PBR maps, unchanged",
+  "animation": "Shared Aurora combat_animations.py and locomotion.py, fitted to costume"
+}

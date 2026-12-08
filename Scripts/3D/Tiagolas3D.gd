@@ -7,6 +7,7 @@ const SKILLS = ["twin_cross", "steel_step", "blade_guard", "blade_dance"]
 const SPEED = 3.0
 const MELEE = 1.55
 var hero_id = "Tiagolas"
+var skin_id = SkinCatalog3D.ORIGINAL
 var build: Dictionary = {}
 var kit: RefCounted
 var aux_shield = 0
@@ -73,16 +74,7 @@ func _ready() -> void:
 	add_child(shape)
 	visual = Node3D.new()
 	add_child(visual)
-	var model = HeroCatalog3D.instantiate_model(model_key())
-	visual.add_child(model)
-	var skeletons = model.find_children("*", "Skeleton3D", true, false)
-	if not skeletons.is_empty():
-		skeleton = skeletons[0]
-	var players = model.find_children("*", "AnimationPlayer", true, false)
-	if not players.is_empty():
-		animation_player = players[0]
-		install_build_animations()
-		setup_animation_tree()
+	replace_model()
 	ring = torus(0.48 if not enemy else 0.7, Color("eecc83"))
 	ring.position.y = 0.035
 	add_child(ring)
@@ -119,6 +111,40 @@ func _ready() -> void:
 	update_presentation(0)
 	set_dormant(dormant)
 	if not build.is_empty():max_hp=int(kit.data().hp);hp=max_hp;fury=int(kit.data().start)
+
+func replace_model() -> void:
+	if is_instance_valid(animation_tree):
+		animation_tree.active = false
+	for child in visual.get_children():
+		visual.remove_child(child)
+		child.queue_free()
+	skeleton = null
+	animation_player = null
+	animation_tree = null
+	playback = null
+	presentation_serial = -1
+	var model = HeroCatalog3D.instantiate_model(model_key(), skin_id if not enemy else "original")
+	visual.add_child(model)
+	var skeletons = model.find_children("*", "Skeleton3D", true, false)
+	if not skeletons.is_empty():
+		skeleton = skeletons[0]
+	var players = model.find_children("*", "AnimationPlayer", true, false)
+	if not players.is_empty():
+		animation_player = players[0]
+		install_build_animations()
+		setup_animation_tree()
+	if is_instance_valid(guard_mesh):
+		update_presentation(0)
+
+func set_skin(id: String) -> bool:
+	if enemy or not SkinCatalog3D.available(hero_id, id):
+		return false
+	if skin_id == id:
+		return true
+	skin_id = id
+	if is_instance_valid(visual):
+		replace_model()
+	return true
 
 func set_build(value: Dictionary) -> bool:
 	if enemy or not TalentTree3D.valid(hero_id,value):return false
@@ -536,7 +562,7 @@ func protect(amount: int, duration: float = -1) -> void:
 		aux_time = -1
 
 func snapshot() -> Dictionary:
-	return {"id": actor_id, "hero": hero_id, "build": build.duplicate(true), "enemy_kind": enemy_kind, "dormant": dormant, "kit": kit.pack() if kit else {}, "aux": aux_shield, "aux_time": aux_time, "healing": total_healing, "enemy": enemy, "p": position, "yaw": visual.rotation.y,
+	return {"id": actor_id, "hero": hero_id, "skin": skin_id, "build": build.duplicate(true), "enemy_kind": enemy_kind, "dormant": dormant, "kit": kit.pack() if kit else {}, "aux": aux_shield, "aux_time": aux_time, "healing": total_healing, "enemy": enemy, "p": position, "yaw": visual.rotation.y,
 		"hp": hp, "max_hp": max_hp, "fury": fury, "cadence": cadence, "cadence_time": cadence_time,
 		"shield": shield, "guard_time": guard_time, "cd": cooldowns.duplicate(), "pose": pose,
 		"pose_time": pose_time, "pose_duration": pose_duration, "pose_serial": pose_serial, "dance": dance_time, "damage": total_damage, "absorbed": total_absorbed,
@@ -544,6 +570,8 @@ func snapshot() -> Dictionary:
 
 func apply_snapshot(data: Dictionary, immediate: bool = false) -> void:
 	if data.get("build",{})!=build:set_build(data.get("build",{}))
+	var remote_skin = data.get("skin", SkinCatalog3D.ORIGINAL)
+	set_skin(SkinCatalog3D.normalize(hero_id, remote_skin if remote_skin is String else SkinCatalog3D.ORIGINAL))
 	set_dormant(data.get("dormant", false))
 	aux_shield = data.get("aux", 0)
 	aux_time = data.get("aux_time", 0)

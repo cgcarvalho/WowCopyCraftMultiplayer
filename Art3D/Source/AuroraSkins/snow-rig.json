@@ -1,0 +1,39 @@
+{
+  "hero": "Aurora",
+  "skin": "snow",
+  "source_sha256": "bfeab14f24b9c4ee2fa11605d246fda5f17223e8cc3d5d1ce631099f72d084a1",
+  "visual_height": 1.02,
+  "gameplay_height": 1.18,
+  "triangles": 39508,
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "dash",
+    "spin",
+    "guard",
+    "cross",
+    "cast",
+    "shoot",
+    "dual_attack",
+    "hit",
+    "death",
+    "attack",
+    "backpedal",
+    "strafe_left",
+    "strafe_right",
+    "shadow_bolt",
+    "corruption",
+    "curse_of_death",
+    "soul_reap",
+    "prepare_shadow_bolt",
+    "prepare_soul_reap"
+  ],
+  "continuous_skin_seams": 3340,
+  "equipment_vertices": {
+    "Aurora_Staff": 607,
+    "Aurora_Shield": 2139
+  },
+  "materials": "Approved reference, generated PBR maps, unchanged",
+  "animation": "Shared Aurora combat_animations.py and locomotion.py, fitted to costume"
+}

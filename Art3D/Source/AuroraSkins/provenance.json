@@ -1,0 +1,73 @@
+{
+  "hero": "Aurora",
+  "approved_lineup": "approved-lineup.png",
+  "user_approval": "Autorizo enviar a prévia das cinco skins ao Tripo",
+  "approval_date": "2026-12-07",
+  "source_art": "Built-in image generation; second approved costume lineup",
+  "split_task_id": "01a252fc-c97e-7c83-978e-4b46921b153a",
+  "reference_mapping": {
+    "scarlet": 2,
+    "eclipse": 4,
+    "explorer": 1,
+    "snow": 0,
+    "twilight": 3
+  },
+  "generation": {
+    "service": "Tripo Studio MCP",
+    "family": "hd",
+    "model_version": "v3.1-20260211",
+    "face_limit": 40000,
+    "texture_quality": "standard",
+    "pbr": true,
+    "delight": true
+  },
+  "models": [
+    {
+      "id": "scarlet",
+      "create_time": "2026-12-08T00:13:54.588Z",
+      "model_id": "01a252ff-f01e-7742-a30a-c8fd307495a9",
+      "model_version": "v3.1-20260211",
+      "risk_level": "normal",
+      "source_task_id": "01a252fe-d3b9-7a62-add6-a4aaef5776a1",
+      "source_task_type": "image_to_model"
+    },
+    {
+      "id": "eclipse",
+      "create_time": "2026-12-08T00:15:56.736Z",
+      "model_id": "01a25301-cd42-72c6-9d7d-e3fcb6236c78",
+      "model_version": "v3.1-20260211",
+      "risk_level": "normal",
+      "source_task_id": "01a25300-66fe-7702-8632-0f98178abf25",
+      "source_task_type": "image_to_model"
+    },
+    {
+      "id": "explorer",
+      "create_time": "2026-12-08T00:19:45.004Z",
+      "model_id": "01a25305-48ee-735a-af93-9134986778ed",
+      "model_version": "v3.1-20260211",
+      "risk_level": "normal",
+      "source_task_id": "01a25304-4b7c-78dd-807f-3f9ccb7918ae",
+      "source_task_type": "image_to_model"
+    },
+    {
+      "id": "snow",
+      "create_time": "2026-12-08T00:22:43.127Z",
+      "model_id": "01a25308-00b9-7ce6-a1c0-6a57c4310d77",
+      "model_version": "v3.1-20260211",
+      "risk_level": "normal",
+      "source_task_id": "01a25306-d046-703e-95d6-42a47f97ebd1",
+      "source_task_type": "image_to_model"
+    },
+    {
+      "id": "twilight",
+      "create_time": "2026-12-08T00:24:42.519Z",
+      "model_id": "01a25309-d319-7579-9770-cbf2aa150245",
+      "model_version": "v3.1-20260211",
+      "risk_level": "normal",
+      "source_task_id": "01a25308-91ad-7821-9ef4-98cf906ffc6a",
+      "source_task_type": "image_to_model"
+    }
+  ],
+  "animation_script": "tools/blender/build_aurora_skins.py",
+  "notes": "Original Aurora remains available and unchanged. Source meshes and reference colors retained; metal response harmonized to the game's character pipeline. No signed URLs or upload grants retained."
+}

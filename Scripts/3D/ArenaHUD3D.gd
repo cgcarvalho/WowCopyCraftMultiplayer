@@ -36,6 +36,8 @@ var arena_status: Label
 var talent_panel: Control
 var talent_button: Button
 var lobby_talent_button: Button
+var skin_picker: HBoxContainer
+var lobby_skin_picker: HBoxContainer
 
 func _ready() -> void:
 	root = Control.new()
@@ -202,8 +204,12 @@ func build_menu() -> void:
 	hero_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hero_selector.add_child(hero_title)
 	hero_selector.add_child(button("›", func(): cycle_hero(1)))
+	skin_picker = preload("res://Scripts/3D/SkinPicker3D.gd").new()
+	skin_picker.name = "SkinPicker"
+	menu_box.add_child(skin_picker)
+	skin_picker.skin_selected.connect(func(id: String): arena.select_skin(id))
 	hero_details = label("", 14)
-	hero_details.custom_minimum_size = Vector2(480, 92)
+	hero_details.custom_minimum_size = Vector2(0, 92)
 	hero_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_box.add_child(hero_details)
 	talent_button=button("Especialização e talentos",func():talent_panel.open())
@@ -259,6 +265,15 @@ func build_menu() -> void:
 	map_choices.add_child(arena_description)
 	lobby_talent_button=button("Talentos",func():talent_panel.open())
 	lobby_talent_button.name="LobbyTalents";map_choices.add_child(lobby_talent_button)
+	lobby_skin_picker = preload("res://Scripts/3D/SkinPicker3D.gd").new()
+	lobby_skin_picker.name = "LobbySkins"
+	lobby_skin_picker.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	lobby_skin_picker.offset_left = 24
+	lobby_skin_picker.offset_top = 246
+	lobby_skin_picker.offset_right = 540
+	lobby_skin_picker.offset_bottom = 292
+	root.add_child(lobby_skin_picker)
+	lobby_skin_picker.skin_selected.connect(func(id: String): arena.select_skin(id))
 
 func build_arena_picker(parent: Control) -> OptionButton:
 	var row = HBoxContainer.new()
@@ -300,6 +315,8 @@ func resize_layout() -> void:
 	result.add_theme_font_size_override("font_size",22 if small else 28)
 	result.offset_top = -45 if small else -80
 	result.offset_bottom = 50 if small else 40
+	if lobby_skin_picker != null:
+		lobby_skin_picker.offset_right = minf(540, root.size.x - 24)
 
 func has_text_focus() -> bool:
 	return root.get_viewport().gui_get_focus_owner() is LineEdit or (talent_panel!=null and talent_panel.visible)
@@ -316,6 +333,15 @@ func _process(delta: float) -> void:
 	result.visible = arena.phase in ["lobby", "victory", "defeat"]
 	root.get_node("LobbyChoices").visible = arena.phase == "lobby"
 	root.get_node("ArenaChoices").visible = arena.phase in ["lobby","victory","defeat"]
+	skin_picker.refresh(arena.selected_hero, arena.skin_for(arena.selected_hero), arena.phase == "menu")
+	lobby_skin_picker.refresh(arena.selected_hero, arena.skin_for(arena.selected_hero), arena.phase in ["lobby", "victory", "defeat"])
+	lobby_skin_picker.visible = lobby_skin_picker.visible and arena.phase in ["lobby", "victory", "defeat"]
+	# Leave room below the lobby's outfit row for the result and start button.
+	var dressing = lobby_skin_picker.visible
+	result.offset_top = 0 if dressing else (-45 if root.size.x < 1100 else -80)
+	result.offset_bottom = 132 if dressing else (50 if root.size.x < 1100 else 40)
+	start_button.offset_top = 144 if dressing else 50
+	start_button.offset_bottom = 194 if dressing else 100
 	for picker in [arena_menu,arena_lobby]:
 		picker.select(ArenaCatalog3D.IDS.find(arena.selected_arena))
 		picker.disabled = not arena.multiplayer.is_server() or arena.phase == "active"
@@ -337,8 +363,9 @@ func _process(delta: float) -> void:
 		hero_details.text=tree.name+" • "+tree.role+"\n\n1 • "+descriptions[0]+"    2 • "+descriptions[1]+"\n3 • "+descriptions[2]+"    R • "+descriptions[3]
 		hero_details.tooltip_text=tree.mechanic
 		hero_details.mouse_filter=Control.MOUSE_FILTER_PASS
+	menu.size = Vector2(minf(560, maxf(420, root.size.x * .54)), maxf(530, menu.get_combined_minimum_size().y))
 	menu.position = (root.size - menu.size) * 0.5
-	if root.size.x >= 1100:
+	if root.size.x >= 760:
 		menu.position.x = 24
 	var player = arena.actors.get(arena.multiplayer.get_unique_id())
 	cast_bar.refresh(player,delta,arena.phase=="active")
