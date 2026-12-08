@@ -36,6 +36,10 @@ Na seleção da Aurora, a linha **VISUAL** permite usar as setas ou abrir a list
 Bruxinha das Neves e Feiticeira do Crepúsculo**. A prévia 3D acompanha a escolha.
 São cinco modelos completos com roupas, cajados e escudos próprios, mantendo
 as animações de movimento e as magias de Aflição e Destruição.
+As cinco roupas reutilizam a malha facial da Aurora original: olhos,
+sobrancelhas, nariz, boca e textura mantêm a identidade da personagem.
+O rosto recebe apenas escala uniforme para encaixe, preservando suas proporções;
+cabelos, capuzes, diadema, óculos e laço acompanham cada roupa.
 
 A preferência é salva por personagem no computador, em `user://hero_skins_3d.cfg`.
 O seletor também aparece no lobby e entre rodadas. A aparência é sincronizada

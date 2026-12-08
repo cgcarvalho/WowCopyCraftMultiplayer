@@ -2,18 +2,18 @@
   "date": "2026-12-07",
   "engine": "Godot 4.7.1",
   "full_suite": {
-    "checks": 3414,
+    "checks": 3429,
     "suites": 58,
     "network": true
   },
   "new_skin_suites": {
-    "offline": 97,
+    "offline": 112,
     "two_process_network": 20
   },
   "native_preview": {
     "renderer": "Forward+",
-    "captures": 60,
-    "archived_captures": 21,
+    "captures": 61,
+    "archived_captures": 22,
     "resolutions": [
       "1280x720",
       "960x640",
@@ -21,7 +21,8 @@
     ],
     "lineup": "1600x720",
     "menu_and_lobby_overlap_failures": 0,
-    "engine_errors": 0
+    "engine_errors": 0,
+    "face_comparison": "1800x600: original and five skins"
   },
   "coverage": [
     "five textured and skinned runtime models plus original",
@@ -30,7 +31,20 @@
     "disk persistence and safe malformed-value fallback",
     "attributes, talents and collision preserved",
     "authoritative phase and hero validation",
-    "late join, lobby changes, next round and reconnect"
+    "late join, lobby changes, next round and reconnect",
+    "identical facial geometry/UVs and byte-identical original albedo",
+    "hair fringe, crown and headwear inspected in native front, back, movement and spell views"
   ],
-  "original_aurora_model_changed": false
+  "original_aurora_model_changed": false,
+  "identity": {
+    "face_mesh_uv_sha256": "0ca19fed3ddd002ad1b224bda362c0159c126616439758a78ef29324b6003b8c",
+    "same_facial_geometry_across_all_five": true,
+    "albedo_byte_identical_to_original": true,
+    "uniform_scale": 0.9
+  },
+  "hair_cleanup": {
+    "connected_strands_preserved": true,
+    "duplicate_base_hair_excluded_from_face": true,
+    "headwear_preserved": true
+  }
 }

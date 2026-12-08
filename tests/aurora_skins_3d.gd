@@ -11,6 +11,30 @@ func check(value: bool, title: String) -> void:
 func frames() -> void:
 	for index in 3: await get_tree().process_frame
 
+func face_signature(arrays: Array) -> int:
+	# Godot may reorder vertices/triangles while optimizing imported meshes.
+	# Compare oriented geometry and UVs independently of that GPU ordering.
+	var center = Vector3.ZERO
+	for vertex in arrays[Mesh.ARRAY_VERTEX]: center += vertex
+	center /= arrays[Mesh.ARRAY_VERTEX].size()
+	var keys: Array[String] = []
+	for vertex in arrays[Mesh.ARRAY_VERTEX].size():
+		var p: Vector3 = arrays[Mesh.ARRAY_VERTEX][vertex] - center
+		var n: Vector3 = arrays[Mesh.ARRAY_NORMAL][vertex]
+		var uv: Vector2 = arrays[Mesh.ARRAY_TEX_UV][vertex]
+		keys.append(str([roundi(p.x * 10000), roundi(p.y * 10000), roundi(p.z * 10000), roundi(n.x * 1000), roundi(n.y * 1000), roundi(n.z * 1000), roundi(uv.x * 10000), roundi(uv.y * 10000)]))
+	var triangles: Array[String] = []
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for index in range(0, indices.size(), 3):
+		var a = keys[indices[index]]
+		var b = keys[indices[index + 1]]
+		var c = keys[indices[index + 2]]
+		var rotations = [a + b + c, b + c + a, c + a + b]
+		rotations.sort()
+		triangles.append(rotations[0])
+	triangles.sort()
+	return hash(triangles)
+
 func _ready() -> void:
 	check(SkinCatalog3D.choices("Aurora").size() == 6, "Aurora offers original and five approved costumes")
 	for hero in HeroCatalog3D.ORDER:
@@ -58,6 +82,8 @@ func _ready() -> void:
 	hero.kit.counters.torment = 4
 	var before_build: Dictionary = hero.build.duplicate(true)
 	var before_position: Vector3 = hero.position
+	var reference_face = 0
+	var base_texture_hash = ""
 	for id in SkinCatalog3D.AURORA:
 		check(SkinCatalog3D.available("Aurora", id), id + " has an imported runtime model")
 		check(hero.set_skin(id), id + " equips the runtime costume")
@@ -74,6 +100,21 @@ func _ready() -> void:
 		check(hero.animation_player.has_animation("aff_haunt") and hero.animation_player.has_animation("prepare_aff_haunt") and hero.animation_player.has_animation("aff_epidemic"), id + " retains the specialization's spell animation aliases")
 		check(hero.skeleton.find_bone("WeaponR") >= 0 and hero.skeleton.find_bone("WeaponL") >= 0 and hero.weapon_position().is_finite(), id + " supplies staff and shield effect sockets")
 		check(is_equal_approx(hero.get_child(0).shape.height, 1.18) and is_equal_approx(hero.nameplate.position.y, 1.53), id + " preserves Aurora's gameplay collision and health-bar height")
+		if id == "original":
+			var source_mesh = hero.visual.find_children("*", "MeshInstance3D", true, false)[0]
+			var source_material = source_mesh.get_active_material(0) as BaseMaterial3D
+			base_texture_hash = FileAccess.get_sha256(source_material.albedo_texture.resource_path)
+		else:
+			var heads = hero.visual.find_children("Aurora_BaseFace", "MeshInstance3D", true, false)
+			check(heads.size() == 1, id + " reuses an explicit base-Aurora facial mesh")
+			if heads.size() == 1:
+				var face = heads[0]
+				var arrays: Array = face.mesh.surface_get_arrays(0)
+				var signature = face_signature(arrays)
+				if reference_face == 0: reference_face = signature
+				check(signature == reference_face, id + " preserves the same facial shape, normals and UVs across all costumes")
+				var face_material = face.get_active_material(0) as BaseMaterial3D
+				check(FileAccess.get_sha256(face_material.albedo_texture.resource_path) == base_texture_hash, id + " keeps the original Aurora facial texture byte for byte")
 	check(not arena.select_skin("snow") and not arena.apply_skin(1, "snow"), "skin commands cannot change equipment during combat")
 	arena.finish_round("victory")
 	check(arena.select_skin("eclipse") and hero.skin_id == "eclipse", "the player may change appearance between rounds")

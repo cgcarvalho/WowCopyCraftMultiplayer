@@ -4,7 +4,7 @@
   "source_sha256": "bb49bbc57202db8054c034d88744040f7beca10c8489e34914610a8073f1ec1c",
   "visual_height": 1.02,
   "gameplay_height": 1.18,
-  "triangles": 39186,
+  "triangles": 39291,
   "bones": 18,
   "clips": [
     "idle",
@@ -29,11 +29,26 @@
     "prepare_shadow_bolt",
     "prepare_soul_reap"
   ],
-  "continuous_skin_seams": 4173,
+  "continuous_skin_seams": 4172,
   "equipment_vertices": {
     "Aurora_Staff": 1173,
-    "Aurora_Shield": 2477
+    "Aurora_Shield": 2477,
+    "Aurora_BaseFace": 679
   },
   "materials": "Approved reference, generated PBR maps, unchanged",
-  "animation": "Shared Aurora combat_animations.py and locomotion.py, fitted to costume"
+  "animation": "Shared Aurora combat_animations.py and locomotion.py, fitted to costume",
+  "identity": {
+    "source": "Art3D/Source/RestoredAurora/Aurora-original.glb",
+    "source_sha256": "8a963a6dd99ce706004b560fdf58bc312b5d46d954afe27173b56d092f1a4bdf",
+    "face_mesh_uv_sha256": "0ca19fed3ddd002ad1b224bda362c0159c126616439758a78ef29324b6003b8c",
+    "facial_geometry": "Copied from the base Aurora; uniform scale and translation only, original proportions and UVs",
+    "uniform_scale": 0.9,
+    "face_origin": [
+      0.0,
+      -0.1379999965429306,
+      0.7799999713897705
+    ],
+    "base_face_vertices": 679,
+    "generated_facial_faces_removed": 934
+  }
 }

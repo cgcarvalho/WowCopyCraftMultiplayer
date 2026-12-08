@@ -8,16 +8,18 @@ import hashlib
 import json
 import math
 import sys
+from collections import deque
 from pathlib import Path
 
 import bpy
+import bmesh
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_unified_roster as roster
 from combat_animations import author
-from restore_aurora import colors, weld_weights
+from restore_aurora import colors, equipment as base_equipment, weld_weights
 
 
 PROFILES = {
@@ -32,6 +34,104 @@ PROFILES = {
     'twilight': dict(height=1.02, hip=.36, shoulder=.59, neck=.66,
                     right=(-.24, -.15, .495), left=(.235, -.13, .455)),
 }
+
+BASE_FACE_SCALE = .90
+BASE_FACE_ORIGIN = Vector((0, -.06, .70))
+SKIN_FACE_ORIGIN = Vector((0, -.138, .78))
+
+
+def delete_faces(mesh, indices):
+    bm = bmesh.new()
+    bm.from_mesh(mesh.data)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in indices], context='FACES')
+    bm.to_mesh(mesh.data)
+    bm.free()
+    mesh.data.update()
+
+
+def hair_region(mesh):
+    """Follow connected brown hair from the crown/sides, not dark eye pixels."""
+    painted = colors(mesh)
+    candidates = set()
+    seeds = set()
+    neighbors = {}
+    keys = [tuple(round(float(c), 5) for c in vertex.co) for vertex in mesh.data.vertices]
+    for face in mesh.data.polygons:
+        p = sum((mesh.data.vertices[i].co for i in face.vertices), Vector()) / len(face.vertices)
+        r, g, b = painted[list(face.vertices)].mean(axis=0)
+        if p.z > .66 and r > g * 1.15 and g > b * 1.10 and g < .30:
+            candidates.add(face.index)
+            if p.z > .89 or (abs(p.x) > .16 and p.z > .72) or (p.y > .03 and p.z > .70):
+                seeds.add(face.index)
+            for index in face.vertices:
+                neighbors.setdefault(keys[index], []).append(face.index)
+    region = set(seeds)
+    pending = deque(seeds)
+    while pending:
+        face = mesh.data.polygons[pending.popleft()]
+        for index in face.vertices:
+            for other in neighbors.get(keys[index], []):
+                if other not in region:
+                    region.add(other)
+                    pending.append(other)
+    return region
+
+
+def remove_generated_face(mesh):
+    """Remove the generated facial features, preserving hair and clothing."""
+    remove = []
+    hair = hair_region(mesh)
+    for face in mesh.data.polygons:
+        p = sum((mesh.data.vertices[i].co for i in face.vertices), Vector()) / len(face.vertices)
+        x, y, z = p
+        if (x / .12) ** 2 + ((z - .78) / .08) ** 2 < 1 and y < -.055 and face.index not in hair:
+            remove.append(face.index)
+    delete_faces(mesh, remove)
+    return len(remove)
+
+
+def import_original_face(source):
+    """Copy the base facial surface and its original UVs and texture."""
+    before = set(bpy.context.scene.objects)
+    bpy.ops.import_scene.gltf(filepath=str(source))
+    imported = set(bpy.context.scene.objects) - before
+    mesh = next(o for o in imported if o.type == 'MESH')
+    points = [mesh.matrix_world @ v.co for v in mesh.data.vertices]
+    lo = Vector(tuple(min(p[i] for p in points) for i in range(3)))
+    hi = Vector(tuple(max(p[i] for p in points) for i in range(3)))
+    transform = Matrix.Scale(1.18 / (hi.z - lo.z), 4) @ Matrix.Translation(Vector((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)))
+    world = mesh.matrix_world.copy()
+    mesh.parent = None
+    mesh.matrix_world = Matrix.Identity(4)
+    mesh.data.transform(transform @ world)
+    for gear in base_equipment(mesh):
+        bpy.data.objects.remove(gear, do_unlink=True)
+    painted = colors(mesh)
+    old_hair = hair_region(mesh)
+    remove = []
+    for face in mesh.data.polygons:
+        x, y, z = sum((mesh.data.vertices[i].co for i in face.vertices), Vector()) / len(face.vertices)
+        # The clothing, hat and back of the head belong to each costume.
+        # Eyes, brows, nose, cheeks, mouth and chin come from the base model.
+        r, g, b = painted[list(face.vertices)].mean(axis=0)
+        forward_surface = z < .775 or (face.normal.y < -.25 and abs(face.normal.z) < .80)
+        hat_fragment = z > .775 and b > r * .85 and b > g * 1.1
+        if not (.595 < z < .805 and abs(x) < .155 and -.19 < y < -.025 and forward_surface) or hat_fragment or face.index in old_hair:
+            remove.append(face.index)
+    delete_faces(mesh, remove)
+    mesh.name = 'Aurora_BaseFace'
+    mesh.data.name = 'Aurora_BaseFaceGeometry'
+    for vertex in mesh.data.vertices:
+        vertex.co = (vertex.co - BASE_FACE_ORIGIN) * BASE_FACE_SCALE + SKIN_FACE_ORIGIN
+    for obj in imported - {mesh}:
+        if obj.name in bpy.data.objects:
+            bpy.data.objects.remove(obj, do_unlink=True)
+    digest = hashlib.sha256()
+    digest.update(np.array([v.co[:] for v in mesh.data.vertices], dtype=np.float32).tobytes())
+    digest.update(np.array([i for face in mesh.data.polygons for i in face.vertices], dtype=np.int32).tobytes())
+    digest.update(np.array([loop.uv[:] for loop in mesh.data.uv_layers.active.data], dtype=np.float32).tobytes())
+    return mesh, digest.hexdigest()
 
 
 def smooth(low, high, value):
@@ -71,7 +171,8 @@ def bind(mesh, rig, profile, skin):
     h = profile['height']
     for bone in rig.data.bones:
         mesh.vertex_groups.new(name=bone.name)
-    prop = {'Aurora_Staff': 'RightHand', 'Aurora_Shield': 'LeftHand'}.get(mesh.name)
+    prop = {'Aurora_Staff': 'RightHand', 'Aurora_Shield': 'LeftHand',
+            'Aurora_BaseFace': 'Head'}.get(mesh.name)
     for vertex in mesh.data.vertices:
         p = vertex.co / h
         x, y, z = p
@@ -127,6 +228,7 @@ def main():
     parser.add_argument('--source', required=True)
     parser.add_argument('--output', required=True)
     parser.add_argument('--archive', required=True)
+    parser.add_argument('--base', default='Art3D/Source/RestoredAurora/Aurora-original.glb')
     args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
     source, output, archive = (Path(getattr(args, key)).resolve() for key in ('source', 'output', 'archive'))
     archive.mkdir(parents=True, exist_ok=True)
@@ -143,6 +245,10 @@ def main():
     roster.harmonize_materials(meshes)
     meshes[0].name = 'Aurora_' + args.skin
     meshes += separate_equipment(meshes[0], profile)
+    removed_head_faces = remove_generated_face(meshes[0])
+    base_source = Path(args.base).resolve()
+    base_head, head_hash = import_original_face(base_source)
+    meshes += [base_head]
     roster.SOCKETS['Aurora'] = [(-.28, -.14, .79), (.235, -.16, .42)]
     rig = roster.skeleton('Aurora', profile)
     for mesh in meshes:
@@ -169,6 +275,14 @@ def main():
               'equipment_vertices': {o.name: len(o.data.vertices) for o in meshes[1:]},
               'materials': 'Approved reference, generated PBR maps, unchanged',
               'animation': 'Shared Aurora combat_animations.py and locomotion.py, fitted to costume'}
+    report['identity'] = {'source': 'Art3D/Source/RestoredAurora/Aurora-original.glb',
+                          'source_sha256': hashlib.sha256(base_source.read_bytes()).hexdigest(),
+                          'face_mesh_uv_sha256': head_hash,
+                          'facial_geometry': 'Copied from the base Aurora; uniform scale and translation only, original proportions and UVs',
+                          'uniform_scale': BASE_FACE_SCALE,
+                          'face_origin': list(SKIN_FACE_ORIGIN),
+                          'base_face_vertices': len(base_head.data.vertices),
+                          'generated_facial_faces_removed': removed_head_faces}
     if hashlib.sha256(source.read_bytes()).hexdigest() != source_hash:
         raise RuntimeError('Read-only source changed')
     (archive / (args.skin + '-rig.json')).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')

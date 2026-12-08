@@ -69,5 +69,15 @@
     }
   ],
   "animation_script": "tools/blender/build_aurora_skins.py",
-  "notes": "Original Aurora remains available and unchanged. Source meshes and reference colors retained; metal response harmonized to the game's character pipeline. No signed URLs or upload grants retained."
+  "notes": "Original Aurora remains available and unchanged. Source meshes and reference colors retained; metal response harmonized to the game's character pipeline. No signed URLs or upload grants retained.",
+  "identity_correction": {
+    "source": "Art3D/Source/RestoredAurora/Aurora-original.glb",
+    "source_sha256": "8a963a6dd99ce706004b560fdf58bc312b5d46d954afe27173b56d092f1a4bdf",
+    "face_mesh_uv_sha256": "0ca19fed3ddd002ad1b224bda362c0159c126616439758a78ef29324b6003b8c",
+    "method": "Original facial surface copied locally in Blender, uniform scale 0.90 and translation only; no regenerated facial features",
+    "facial_texture": "Byte-identical to the active original Aurora albedo, verified in Godot",
+    "hair_cleanup": "Preserve connected costume hair before carving the face; exclude original hair and hat fragments from the copied facial surface",
+    "costume_hair_and_headwear": "Preserved",
+    "external_generation_for_correction": false
+  }
 }

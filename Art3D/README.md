@@ -77,6 +77,19 @@ e usados no HD v3.1, com limite solicitado de 40 mil faces e PBR 2K. Fontes,
 referências e relatórios por skin ficam nessa pasta, excluída do runtime.
 Os materiais recebem a mesma redução de metalicidade usada pelo elenco.
 
+As feições geradas pelo Tripo são substituídas pela superfície facial do
+`Source/RestoredAurora/Aurora-original.glb`. O nó `Aurora_BaseFace` conserva os
+vértices, os UVs e o material facial da base, com escala uniforme de 0,90 e
+translação para encaixe. Cabelos e acessórios das roupas permanecem nos seus
+modelos. O relatório de cada skin registra a origem e o hash da malha facial;
+os testes comparam a forma entre as cinco roupas e conferem que o albedo tem
+os mesmos bytes da textura original. `base-face-comparison.png` mostra a base
+e as cinco skins no renderizador do Godot.
+O recorte protege regiões conectadas de cabelo antes de remover as feições
+geradas, preservando mechas e franja completas. A cópia facial exclui os
+fragmentos do cabelo e do chapéu antigos para evitar duas camadas sobrepostas
+na testa, nas têmporas e junto aos acessórios.
+
 Para reconstruir, decodifique o GLB original com glTF Transform e execute:
 
 ```powershell
