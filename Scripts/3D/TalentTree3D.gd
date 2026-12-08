@@ -20,14 +20,18 @@ const TREES = {
 		[["guard_sweep","Escudada ampla","Pancada de Escudo atinge os inimigos a até 1,4 m do alvo."],["guard_recover","Retomada defensiva","Cada Bloqueio consumido pela Pancada recupera 4 de vida."]],
 		[["guard_challenge","Desafio coletivo","Provocar afeta também inimigos a até 2 m do alvo."],["guard_intercept","Interposição","Durante Bloquear, absorve 25% do dano de aliados a até 2,5 m."]],
 		[["guard_last","Última linha","Último Bastião também concede 20 de escudo aos aliados próximos."],["guard_wall","Muralha de aço","Troca Último Bastião por Muralha: cria uma zona de proteção para o grupo."]]]},
-	"protection": {"hero":"Charger", "name":"Proteção", "role":"Tank sagrado", "mechanic":"Escudo do Vingador gera Poder Sagrado e ameaça. Consagração controla grupos; escudos e provocação protegem os aliados.", "skills":["prot_throw","prot_ground","prot_aegis","prot_sanctuary"], "alternate":"prot_verdict", "stats":{"hp":180,"damage":7,"start":3}, "nodes":[
-		[["prot_chain","Escudo ricocheteante","Escudo do Vingador ricocheteia em até 3 inimigos."],["prot_focus","Vingança concentrada","Contra um único alvo, Escudo do Vingador gera 2 de Poder Sagrado."]],
-		[["prot_resolve","Resolução","A primeira absorção da Égide gera 1 de Poder Sagrado."],["prot_share","Égide compartilhada","Égide também protege aliados a até 2,5 m por 12."]],
-		[["prot_sanctuary","Santuário do grupo","Santuário protege aliados próximos e provoca todos os inimigos ao redor."],["prot_verdict","Veredito do guardião","Troca Santuário por Veredito: golpe sagrado que converte dano causado em escudo pessoal."]]]},
-	"holy": {"hero":"Charger", "name":"Luz", "role":"Healer", "mechanic":"Luz Restauradora gera Poder Sagrado sem custo. Gaste com curas em área; o Farol replica parte das curas em seu aliado marcado.", "skills":["holy_mend","holy_beacon","holy_pulse","holy_dawn"], "alternate":"holy_communion", "stats":{"hp":110,"damage":4,"reach":6.5,"interval":1.3,"start":2}, "nodes":[
-		[["holy_mobile","Prece em marcha","Você pode conjurar Luz Restauradora em movimento."],["holy_grace","Graça acumulada","A cada 3 curas efetivas, a próxima Luz Restauradora é instantânea."]],
-		[["holy_shield","Luz preventiva","Pulsar concede 8 de escudo aos aliados curados."],["holy_beacon","Farol duradouro","Renovar Farol no mesmo alvo também cura 10 de vida."]],
-		[["holy_dawn","Amanhecer duradouro","Aurora Sagrada também cura 3 por segundo durante 4 s."],["holy_communion","Comunhão","Troca Aurora Sagrada por Comunhão: canaliza curas em todo o grupo por 4 s; movimento cancela."]]]},
+	"protection": {"hero":"Charger", "name":"Bastião Solar", "role":"Tank de área", "mechanic":"Consagração reduz seu dano recebido em 15%. Cada 3 básicos e Escudo do Vingador geram Poder Sagrado. Antecipe os golpes com Égide e proteja o grupo com Santuário; reduções deste kit não se somam.", "skills":["prot_throw","prot_ground","prot_aegis","prot_sanctuary"], "alternate":"prot_verdict", "stats":{"hp":180,"damage":8,"reach":1.6,"interval":1.1,"start":2}, "nodes":[
+		[["prot_chain","Escudo ressonante","O escudo ricocheteia em até 3 inimigos: 12 no primeiro, 6 nos seguintes. Gera só 1 PS por lançamento."],["prot_focus","Julgamento concentrado","Se não houver outro inimigo a até 2 m do alvo, o escudo causa 18 de dano e gera 2 PS."]],
+		[["prot_moving","Consagração em marcha","Consagração acompanha Charger por 6 s, mantendo Solo Sagrado enquanto você se move."],["prot_shelter","Abrigo da luz","Aliados na Consagração fixa recebem 10% menos dano. Não se soma à redução de Santuário."]],
+		[["prot_sanctuary","Santuário do grupo","Ao abrir Santuário, concede também 15 de escudo por 6 s aos aliados presentes. Sair da zona preserva esse escudo."],["prot_verdict","Veredito do Guardião","Troca R por um golpe de 48 de dano que provoca por 3 s e converte 50% do dano efetivo em escudo pessoal, até 32 por 5 s. Custa 4 PS; recarga 35 s."]]]},
+	"vengeance": {"hero":"Charger", "name":"Vingança", "role":"Tank de retaliação", "mechanic":"Armazene 30% do dano inimigo sofrido ou absorvido pelo próprio escudo como Revanche, até 30. Acerto de Contas consome a reserva para causar dano e recuperar vida. Cada 3 básicos geram 1 PS.", "skills":["venge_strike","venge_reckoning","venge_penance","venge_judgement"], "alternate":"venge_debt", "stats":{"hp":180,"damage":8,"reach":1.6,"interval":1.1,"start":2}, "nodes":[
+		[["venge_capacity","Armadura do Mártir","O limite de Revanche aumenta de 30 para 45."],["venge_speed","Cobrança imediata","Armazena 50% do dano elegível, em vez de 30%. O limite continua em 30."]],
+		[["venge_recover","Fôlego de ferro","Acerto de Contas recupera 75% da Revanche consumida como vida, em vez de 50%, se causar dano efetivo."],["venge_splash","Vingança incandescente","Acerto também causa 30% do seu dano aos outros inimigos a até 2 m. A autocura só ocorre uma vez."]],
+		[["venge_full","Última palavra","Julgamento Final enche a Revanche até o limite atual, em vez de conceder 20. Mantém o bônus de 50% no próximo Acerto."],["venge_debt","Dívida Sagrada","Troca R por uma marca de 6 s e 15 de escudo pessoal. Armazena 50% do dano inimigo elegível, até 45, e explode no alvo ao terminar, provocando por 3 s. Custa 3 PS; recarga 40 s."]]]},
+	"holy": {"hero":"Charger", "name":"Arauto da Luz", "role":"Healer à distância", "mechanic":"Luz Restauradora cura 16 e gera 1 PS apenas ao restaurar vida perdida. Farol repete 30% das curas diretas em outros alvos; curar o próprio marcado ganha 20%. Cópias e curas periódicas não geram PS nem novas cópias.", "skills":["holy_mend","holy_beacon","holy_pulse","holy_dawn"], "alternate":"holy_communion", "stats":{"hp":110,"damage":4,"reach":6.0,"interval":1.3,"start":2}, "nodes":[
+		[["holy_grace","Graça acumulada","A cada 3 Luzes Restauradoras efetivas, guarda uma próxima Luz instantânea por 8 s. Mantém a recarga de 0,8 s; não acumula."],["holy_mobile","Prece em marcha","Permite conjurar Luz Restauradora caminhando. Mantém a conjuração de 0,8 s; não afeta as outras skills."]],
+		[["holy_dual","Farol duplo","Mantém até 2 Faróis. Cópias caem para 20% e o bônus de cura direta no marcado para 15%. Uma terceira marca substitui a mais antiga; cópias não se encadeiam."],["holy_blessing","Bênção persistente","Palavra de Glória também cura 4 por segundo por 4 s. Esse efeito não gera PS nem cópias de Farol; reaplicar renova, sem acumular."]],
+		[["holy_dawn","Amanhecer duradouro","Aurora Milagrosa renova seus Faróis ativos para 15 s e aplica cura de 3 por segundo por 4 s nos atingidos. Pulsos não geram PS nem cópias."],["holy_communion","Comunhão","Troca R por uma canalização de 4 s: 12 de cura por segundo em aliados a até 4 m. Movimento cancela os pulsos restantes; não dissipa DoTs. Custa 4 PS; recarga 45 s."]]]},
 	"duelist": {"hero":"Tiagolas", "name":"Duelista", "role":"Dano direto", "mechanic":"Básicos alternam as duas armas e geram Cadência. Consuma as cargas em Corte Cruzado e abra uma janela de ataques com Rajada.", "skills":["duel_cross","duel_step","duel_flurry","duel_execution"], "alternate":"duel_blades", "stats":{"hp":135,"damage":6,"start":20}, "nodes":[
 		[["duel_refund","Ritmo perfeito","Corte Cruzado com 3 Cadências preserva 1 carga."],["duel_cleave","Lâminas cruzadas","Corte Cruzado também causa metade do dano a inimigos próximos."]],
 		[["duel_rush","Passo ofensivo","Passo de Aço libera um ataque básico imediato ao atingir o alvo."],["duel_parry","Passo defensivo","Passo de Aço concede 12 de escudo por 3 s ao atingir o alvo."]],
@@ -83,16 +87,21 @@ const SKILLS = {
 	"guard_block":["Bloquear",12,20,0,"SELF",0,32,0,5,"Guardian:2","second_wind","32 de escudo pessoal por 5 s. Absorções geram Bloqueios."],
 	"guard_last":["Último Bastião",40,40,0,"SELF",0,45,300,6,"Guardian:3","second_wind","45 de escudo e redução de dano adicional por 6 s."],
 	"guard_wall":["Muralha de Aço",40,40,0,"GROUND",500,0,230,6,"Guardian:3","second_wind","Zona de 2,3 m: aliados recebem 25% menos dano durante 6 s."],
-	"prot_throw":["Escudo do Vingador",5,0,0,"ENEMY",650,14,180,0,"Guardian:0","judgement","14 de dano sagrado. Gera 1 Poder Sagrado e muita ameaça."],
-	"prot_ground":["Consagração",12,1,0,"GROUND",450,4,200,6,"Charger:2","consecration","Seis pulsos de dano e ameaça na área escolhida."],
-	"prot_aegis":["Égide Sagrada",12,2,0,"SELF",0,32,0,5,"Charger:3","divine_dawn","Concede 32 de escudo pessoal por 5 s."],
-	"prot_sanctuary":["Santuário",40,4,0,"SELF",0,30,300,6,"Charger:3","divine_dawn","Escudo pessoal e redução de dano por 6 s; provoca inimigos próximos."],
-	"prot_verdict":["Veredito do Guardião",35,4,0,"ENEMY",650,36,0,5,"Charger:1","judgement","36 de dano; converte o dano efetivo em escudo pessoal por 5 s e provoca."],
-	"holy_mend":["Luz Restauradora",0.8,0,0.8,"ALLY",650,16,0,0,"Charger:0","holy_light","Cura 16 de vida e gera 1 Poder Sagrado ao curar vida perdida."],
-	"holy_beacon":["Farol de Luz",5,0,0,"ALLY",650,0,0,10,"Charger:2","holy_light","Marca um aliado por 10 s. Replica nele 35% das curas realizadas em outros alvos."],
-	"holy_pulse":["Pulsar Sagrado",7,2,0,"SELF",0,16,300,0,"Charger:3","divine_dawn","Cura você e aliados a até 3 m por 16."],
-	"holy_dawn":["Aurora Sagrada",40,5,1.2,"SELF",0,45,400,0,"Charger:3","divine_dawn","Cura você e aliados a até 4 m por 45."],
-	"holy_communion":["Comunhão",35,4,0,"SELF",0,12,400,4,"Charger:0","holy_light","Canaliza quatro pulsos de cura no grupo. Movimento cancela os pulsos restantes."],
+	"prot_throw":["Escudo do Vingador",5,0,0,"ENEMY",600,12,200,0,"Guardian:0","judgement","12 de dano sagrado, muita ameaça e 1 PS ao acertar."],
+	"prot_ground":["Consagração",10,0,0,"GROUND",600,4,200,6,"Charger:2","consecration","Zona de 2 m por 6 s: 4 de dano por segundo e Solo Sagrado, com 15% de redução pessoal. Só uma zona sua pode existir."],
+	"prot_aegis":["Égide Sagrada",10,2,0,"SELF",0,32,0,5,"Charger:3","divine_dawn","32 de escudo pessoal por 5 s e 25% de redução de dano nos primeiros 2 s. Substitui o escudo anterior."],
+	"prot_sanctuary":["Santuário Solar",40,4,0,"SELF",0,0,300,6,"Charger:3","divine_dawn","Zona fixa de 3 m por 6 s: 25% de redução para aliados dentro. Provoca inimigos próximos por 3 s ao abrir; não cancela magias já avisadas."],
+	"prot_verdict":["Veredito do Guardião",35,4,0,"ENEMY",600,48,0,5,"Charger:1","judgement","48 de dano; 50% do dano efetivo vira escudo pessoal, até 32 por 5 s. Provoca por 3 s."],
+	"venge_strike":["Martelo Censurador",4,0,0,"ENEMY",180,14,0,0,"Charger:1","judgement","14 de dano sagrado. Gera 1 PS ao causar dano efetivo."],
+	"venge_reckoning":["Acerto de Contas",8,2,0,"ENEMY",180,14,200,0,"Charger:1","judgement","Consome Revanche: 14 de dano +1 por ponto. Se causar dano efetivo, cura 50% da reserva consumida; sem Revanche, não cura."],
+	"venge_penance":["Penitência de Aço",10,1,0,"SELF",0,25,0,5,"Guardian:2","divine_dawn","25 de escudo pessoal por 5 s. Absorver dano inimigo com esse escudo alimenta Revanche."],
+	"venge_judgement":["Julgamento Final",40,3,0,"SELF",0,30,250,6,"Charger:3","divine_dawn","30 de dano em 2,5 m e provocação por 3 s. Concede 20 de Revanche; o próximo Acerto em até 6 s causa 50% mais dano, sem ampliar a autocura."],
+	"venge_debt":["Dívida Sagrada",40,3,0,"ENEMY",600,45,0,6,"Charger:3","holy_light","Marca por 6 s e concede 15 de escudo pessoal. Armazena 50% do dano inimigo sofrido ou absorvido pelo próprio escudo, até 45; explode e provoca por 3 s ao terminar."],
+	"holy_mend":["Luz Restauradora",0.8,0,0.8,"ALLY",600,16,0,0,"Charger:0","holy_light","Cura 16 e gera 1 PS somente ao restaurar vida perdida. Recarga de 0,8 s após a conjuração."],
+	"holy_beacon":["Farol de Esperança",6,0,0,"ALLY",600,8,0,15,"Charger:2","holy_light","Cura 8 e marca por 15 s. Farol repete 30% das curas diretas em outros alvos; curar o marcado ganha 20%. A cura inicial não gera PS nem ativa Farol."],
+	"holy_pulse":["Palavra de Glória",5,3,0,"ALLY",600,30,0,0,"Charger:3","holy_light","Cura direta instantânea de 30 em um aliado ou no próprio Charger."],
+	"holy_dawn":["Aurora Milagrosa",45,4,1,"SELF",0,32,400,0,"Charger:3","divine_dawn","Cura 32 em aliados a até 4 m e remove 1 DoT hostil dissipável por alvo. Marcas de mecânicas da arena permanecem."],
+	"holy_communion":["Comunhão",45,4,0,"SELF",0,12,400,4,"Charger:0","holy_light","Canaliza quatro pulsos de 12 de cura em 4 m. Movimento cancela; pulsos não geram PS nem Farol. Não dissipa DoTs."],
 	"duel_cross":["Corte Cruzado",6,0,0,"ENEMY",165,18,140,0,"Tiagolas:0","twin_cross","18 de dano +6 por Cadência consumida. Gera 10 Fúria."],
 	"duel_step":["Passo de Aço",9,0,0,"ENEMY",360,10,0,0,"Tiagolas:1","steel_step","Avança até o alvo, causa 10 de dano e gera 10 Fúria."],
 	"duel_flurry":["Rajada de Lâminas",14,25,0,"SELF",0,0,0,5,"Tiagolas:2","blade_guard","Por 5 s, básicos mais rápidos e cada par completo gera mais uma Cadência."],
@@ -161,7 +170,33 @@ static func default_build(hero: String) -> Dictionary:
 
 static func build_ability(build: Dictionary,id: String) -> Dictionary:
 	var skill=HeroCatalog3D.ability(id).duplicate(true)
-	if skill.is_empty() or build.is_empty() or TREES[build.spec].hero!="Aurora":return skill
+	if skill.is_empty() or build.is_empty():return skill
+	if TREES[build.spec].hero=="Charger":
+		match id:
+			"prot_throw":
+				if has(build,"prot_chain"):skill.description="Ricocheteia em até 3 inimigos: 12 de dano no primeiro, 6 nos seguintes. Gera apenas 1 PS por lançamento."
+				if has(build,"prot_focus"):skill.description="12 de dano e 1 PS. Se não houver outro inimigo a até 2 m do alvo, causa 18 e gera 2 PS."
+			"prot_ground":
+				if has(build,"prot_moving"):skill.mode="SELF";skill.description="Zona de 2 m que acompanha Charger por 6 s: 4 de dano por segundo e 15% de redução pessoal."
+				if has(build,"prot_shelter"):skill.description+=" Aliados na zona recebem 10% menos dano; não acumula com Santuário."
+			"prot_sanctuary":
+				if has(build,"prot_sanctuary"):skill.description+=" Ao abrir, também concede 15 de escudo por 6 s aos aliados presentes."
+			"venge_reckoning":
+				if has(build,"venge_recover"):skill.description="Consome Revanche: 14 de dano +1 por ponto e cura de 75% da reserva consumida, se causar dano efetivo."
+				if has(build,"venge_splash"):skill.description+=" Causa 30% do dano também aos outros inimigos a até 2 m; a autocura ocorre uma vez."
+			"venge_judgement":
+				if has(build,"venge_full"):skill.description="30 de dano em 2,5 m, provocação por 3 s e Revanche preenchida até o limite. Próximo Acerto em até 6 s: +50% de dano, sem ampliar a autocura."
+			"holy_mend":
+				if has(build,"holy_grace"):skill.description+=" A cada 3 curas efetivas desta skill, a próxima é instantânea por até 8 s; mantém a recarga."
+				if has(build,"holy_mobile"):skill.description+=" Pode conjurar caminhando."
+			"holy_beacon":
+				if has(build,"holy_dual"):skill.description="Cura 8 e mantém até 2 Faróis por 15 s: cópias de 20%, bônus direto de 15%. Terceira marca substitui a mais antiga. Cópias nunca se encadeiam; cura inicial não gera PS nem cópias."
+			"holy_pulse":
+				if has(build,"holy_blessing"):skill.description+=" Também cura 4 por segundo por 4 s, sem PS nem cópias; reaplicar renova."
+			"holy_dawn":
+				if has(build,"holy_dawn"):skill.description+=" Renova seus Faróis para 15 s e cura mais 3 por segundo por 4 s, sem PS nem cópias."
+		return skill
+	if TREES[build.spec].hero!="Aurora":return skill
 	match id:
 		"aff_haunt":
 			if has(build,"aff_relentless"):skill.cd=4

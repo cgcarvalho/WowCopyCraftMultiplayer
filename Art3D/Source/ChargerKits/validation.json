@@ -1,0 +1,42 @@
+{
+  "validated_on": "2026-12-08",
+  "base_commit": "60a5ec704d6c3a4af9a07a1335ebc7bb7dc7abf7",
+  "engine": "Godot 4.7.1 stable",
+  "command": "python -u tests/run_checks.py --godot <Godot 4.7.1 executable> --network",
+  "regression": {
+    "suites": 62,
+    "checks": 3875,
+    "failures": 0,
+    "log": "validation.log"
+  },
+  "charger": {
+    "offline_checks": 192,
+    "network_checks": 17,
+    "talent_builds": 24,
+    "specializations": [
+      "protection",
+      "vengeance",
+      "holy"
+    ],
+    "talents": 18
+  },
+  "native_preview": {
+    "renderer": "Vulkan Forward+",
+    "gpu": "NVIDIA GeForce RTX 3070",
+    "failures": 0,
+    "captures": 19,
+    "skin_specialization_ultimate_combinations": 36,
+    "window_sizes": [
+      "1280x720",
+      "800x600",
+      "960x540"
+    ],
+    "log": "preview.log"
+  },
+  "screenshots": [
+    "protection-talents.png",
+    "vengeance-in-game.png",
+    "light-dual-farol-in-game.png",
+    "light-communion-in-game.png"
+  ]
+}

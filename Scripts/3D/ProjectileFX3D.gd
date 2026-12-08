@@ -82,7 +82,7 @@ func _ready() -> void:
 		rivet.radius = 0.035
 		rivet.height = 0.16
 		mesh_part(rivet, mat, body).rotation.x = PI * 0.5
-	elif kind=="shield":
+	elif kind in ["shield","shield_return"]:
 		var disk=CylinderMesh.new();disk.top_radius=0.15;disk.bottom_radius=0.15;disk.height=0.045;disk.radial_segments=8
 		mesh_part(disk,mat,body).rotation.x=PI*.5
 		for index in 2:
@@ -145,6 +145,7 @@ func _process(delta: float) -> void:
 		released = true
 	var progress = minf(1, (age - windup) / maxf(0.01, duration - windup))
 	var destination = target.global_position + Vector3.UP * target.effect_height()
+	if kind=="shield_return":destination=target.weapon_position(true)
 	if kind=="lightning":
 		var direction=destination-origin
 		var side=direction.cross(Vector3.UP).normalized()
@@ -170,7 +171,7 @@ func _process(delta: float) -> void:
 		var direction = global_position - previous
 		var up = Vector3.FORWARD if absf(direction.normalized().dot(Vector3.UP)) > 0.98 else Vector3.UP
 		body.look_at(body.global_position + direction, up)
-	if kind in ["judgement","shield"]:
+	if kind in ["judgement","shield","shield_return"]:
 		body.rotate_z(age * 10)
 	elif kind == "shadow_bolt" and shadow_visual==null:
 		body.rotate_z(age * 5)

@@ -502,7 +502,7 @@ func request_skill(skill: String) -> void:
 	if actor == null or skill not in actor.skill_ids() + ["interrupt"]:
 		return
 	aiming_skill = ""
-	if HeroCatalog3D.ability(skill).get("mode", "") == "GROUND":
+	if actor.ability(skill).get("mode", "") == "GROUND":
 		aiming_skill = skill
 		message("Escolha a área • clique confirma • Esc / botão direito cancela")
 		return
@@ -542,9 +542,15 @@ func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = fals
 	var multiplier = source.kit.damage_multiplier() if source.kit else 1.0
 	if critical:
 		multiplier *= 2.0
+	var reduction=0.0
 	if target.kit!=null and target.kit.has_method("damage_reduction"):
-		multiplier*=1.0-target.kit.damage_reduction()
+		reduction=target.kit.damage_reduction()
 		if target.kit.buffs.has("rage"):multiplier*=1.15
+	if not target.enemy:
+		for paladin in living_players():
+			if paladin.kit!=null and paladin.kit.has_method("protection_for"):
+				reduction=maxf(reduction,paladin.kit.protection_for(target))
+	multiplier*=1.0-reduction
 	if not target.enemy:multiplier*=1.0-group_reduction(target)
 	if not target.enemy and has_aura(target):
 		multiplier *= 0.95
@@ -556,7 +562,7 @@ func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = fals
 				var shared=floori(power*0.25)
 				if shared>0:hit(source,guardian,shared,false,true);power-=shared
 				break
-	var actual = target.receive_damage(power)
+	var actual = target.receive_damage(power,redirected)
 	if actual>0 and not source.enemy:add_threat(source,target,actual)
 	source.total_damage += actual
 	if actual > 0:
@@ -567,7 +573,7 @@ func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = fals
 	return actual > 0
 
 func has_aura(recipient: Tiagolas3D) -> bool:
-	return actors.values().any(func(actor): return not actor.enemy and actor.alive() and actor.hero_id == "Charger" and actor.position.distance_to(recipient.position) <= 2.2)
+	return actors.values().any(func(actor): return not actor.enemy and actor.alive() and actor.hero_id == "Charger" and actor.build.is_empty() and actor.position.distance_to(recipient.position) <= 2.2)
 
 func heal(source: Tiagolas3D, recipient: Tiagolas3D, amount: int) -> int:
 	if not multiplayer.is_server() or phase != "active" or not source.alive() or not recipient.alive() or source.enemy != recipient.enemy:
@@ -586,7 +592,7 @@ func heal(source: Tiagolas3D, recipient: Tiagolas3D, amount: int) -> int:
 func add_threat(source: Tiagolas3D,target: Tiagolas3D,amount: float) -> void:
 	if not target.enemy or source.enemy:return
 	if not threat.has(target.actor_id):threat[target.actor_id]={}
-	var multiplier=3.0 if source.build.get("spec","") in ["guardian","protection"] else 1.0
+	var multiplier=3.0 if source.build.get("spec","") in ["guardian","protection","vengeance"] else 1.0
 	threat[target.actor_id][source.actor_id]=float(threat[target.actor_id].get(source.actor_id,0))+amount*multiplier
 
 func taunt(source: Tiagolas3D,target: Tiagolas3D,duration: float) -> void:
@@ -610,7 +616,6 @@ func group_reduction(target: Tiagolas3D) -> float:
 	var reduction=0.0
 	for ally in living_players():
 		if ally.build.is_empty():continue
-		if ally.build.spec=="protection" and ally.kit.buffs.has("sanctuary") and ally.position.distance_to(target.position)<=3:reduction=maxf(reduction,0.2)
 		if TalentTree3D.has(ally.build,"mech_link") and ally.kit.in_beacon(target.position):reduction=maxf(reduction,0.1)
 		for field in ally.kit.fields:
 			if field.id=="guard_wall" and target.position.distance_to(field.point)<=field.radius:reduction=maxf(reduction,0.25)
@@ -750,11 +755,15 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 	if skill.begins_with("blood_"):color=Color("c83758")
 	if skill.begins_with("storm_"):color=Color("8be1ff")
 	var original=skill
+	if skill=="venge_debt_burst":skill="ice_shatter"
 	if TalentTree3D.SKILLS.has(skill):
 		var aliases={"aff_corruption":"corruption","aff_agony":"curse_of_death","aff_haunt":"shadow_bolt","aff_epidemic":"soul_reap","dest_bolt":"shadow_bolt","dest_chaos":"shadow_bolt","dest_cataclysm":"valve_burst","dest_veil":"blade_guard","guard_taunt":"blade_guard","guard_wall":"arrow_rain","prot_ground":"arrow_rain","holy_beacon":"holy_light","holy_pulse":"divine_dawn","holy_dawn":"divine_dawn","holy_communion":"holy_light","blood_rend":"twin_cross","blood_leech":"second_wind","blood_hemorrhage":"twin_cross","blood_dance":"blade_dance","marks_disengage":"steel_step","storm_bolt":"frost_lance","storm_chain":"lightning_impact","storm_step":"steel_step","storm_tempest":"storm_tempest","storm_judgment":"lightning_impact"}
 		skill=aliases.get(skill,TalentTree3D.ability(skill).animation)
 		if original in ["fury_slam","art_grenade","art_rocket"]:skill="valve_burst"
 		if original=="marks_rain":skill="arrow_rain"
+		if original=="prot_ground":
+			skill="consecration"
+			if actor.ability(original).mode=="SELF":point=actor.position
 	if skill.begins_with("jefferson_"):
 		color = Color("7ddcff") if skill == "jefferson_lance" else Color("bc73ff")
 	elif skill == "second_wind":
@@ -775,7 +784,7 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 		node.position = actor.position
 		var direction = actor.position.direction_to(point)
 		node.rotation.y = atan2(-direction.x, -direction.z)
-	elif skill in ["field_beacon", "valve_burst", "arrow_rain", "jefferson_rupture", "blizzard", "storm_tempest"] and point.is_finite():
+	elif skill in ["field_beacon", "valve_burst", "consecration", "arrow_rain", "jefferson_rupture", "blizzard", "storm_tempest"] and point.is_finite():
 		add_child(node)
 		node.position = point
 	elif skill == "overload" and actor.kit:

@@ -23,8 +23,8 @@ func _ready() -> void:
 	arena=preload("res://Scenes/3D/Arena3D.tscn").instantiate();add_child(arena)
 	arena.select_arena("forge");arena.start_solo();arena.set_physics_process(false);arena.set_process(false)
 	await get_tree().physics_frame
-	check(TalentTree3D.TREES.size()==14,"all seven heroes own two distinct specializations")
-	for hero in HeroCatalog3D.ORDER:check(TalentTree3D.branches(hero).size()==2,hero+" has two trees")
+	check(TalentTree3D.TREES.size()==15,"the roster includes the three approved Charger specializations")
+	for hero in HeroCatalog3D.ORDER:check(TalentTree3D.branches(hero).size()==(3 if hero=="Charger" else 2),hero+" has its intended specialization choices")
 	for spec in TalentTree3D.TREES:
 		for alternate in 2:
 			var hero=fresh(spec,[alternate,alternate,alternate])

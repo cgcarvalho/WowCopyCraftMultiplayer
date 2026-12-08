@@ -7,6 +7,9 @@ var wolf_player: AnimationPlayer
 var turret: Node3D
 var drone: Node3D
 var beacon_light: Node3D
+var second_farol: Node3D
+var revenge_marks: Array[MeshInstance3D] = []
+var debt_mark: Node3D
 var aurora_aura: Node3D
 var aurora_charges: Array[Node3D] = []
 var current = ""
@@ -54,6 +57,7 @@ func rebuild(spec: String) -> void:
 	if root!=null:remove_child(root);root.queue_free()
 	root=Node3D.new();add_child(root);wolf=null;wolf_player=null;turret=null;drone=null;beacon_light=null
 	aurora_aura=null;aurora_charges.clear()
+	second_farol=null;revenge_marks.clear();debt_mark=null
 	current=spec
 	if spec in ["affliction","destruction"]:
 		aurora_aura=Tiagolas3D.torus(0.43,Color("8a52bb"));root.add_child(aurora_aura)
@@ -77,6 +81,13 @@ func rebuild(spec: String) -> void:
 		for index in 2:
 			var cross=BoxMesh.new();cross.size=Vector3(0.07,0.28,0.035) if index==0 else Vector3(0.23,0.07,0.035)
 			piece(beacon_light,cross,Vector3(0,0.35,0),glow)
+		second_farol=beacon_light.duplicate();root.add_child(second_farol)
+	if spec=="vengeance":
+		var glow=material("eead51");glow.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;glow.emission_enabled=true;glow.emission=Color("da8a31")
+		for index in 6:
+			var shard=PrismMesh.new();shard.size=Vector3(0.06,0.16,0.05)
+			revenge_marks.append(piece(root,shard,Vector3.ZERO,glow))
+		debt_mark=Tiagolas3D.torus(0.5,Color("f4be63"));root.add_child(debt_mark)
 
 func _process(delta: float) -> void:
 	var spec=actor.build.get("spec","")
@@ -95,9 +106,21 @@ func _process(delta: float) -> void:
 			var angle=age*1.2+index*TAU/aurora_charges.size()
 			charge.global_position=actor.position+Vector3(cos(angle)*0.48,float(HeroCatalog3D.MODEL_HEIGHTS[actor.hero_id])*0.7+sin(age*2+index)*0.05,sin(angle)*0.48)
 	if beacon_light!=null:
-		var recipient=actor.arena.actors.get(actor.kit.pet_target)
-		beacon_light.visible=recipient!=null and recipient.alive() and actor.kit.beacon_time>0
-		if beacon_light.visible:beacon_light.global_position=recipient.position+Vector3.UP*0.04;beacon_light.rotation.y=age
+		var ids: Array=actor.kit.farols.keys()
+		for index in 2:
+			var node=beacon_light if index==0 else second_farol
+			var recipient=actor.arena.actors.get(ids[index]) if index<ids.size() else null
+			node.visible=recipient!=null and recipient.alive()
+			if node.visible:node.global_position=recipient.position+Vector3.UP*0.04;node.rotation.y=age
+	if current=="vengeance":
+		var amount=actor.kit.revenge()
+		for index in revenge_marks.size():
+			var shard=revenge_marks[index];shard.visible=amount>index*actor.kit.revenge_cap()/6.0
+			var angle=age*0.8+index*TAU/6
+			shard.global_position=actor.weapon_position()+Vector3(cos(angle)*0.18,sin(angle)*0.18,0)
+		var target=actor.arena.actors.get(actor.kit.debt_target)
+		debt_mark.visible=actor.kit.debt_time>0 and target!=null and target.alive()
+		if debt_mark.visible:debt_mark.global_position=target.position+Vector3.UP*target.effect_height();debt_mark.rotation.x=PI*0.5;debt_mark.rotation.y=age
 	if wolf!=null:
 		var destination: Vector3=actor.kit.pet_position
 		wolf.global_position=destination if wolf.global_position.distance_to(destination)>4 else wolf.global_position.lerp(destination,minf(1,delta*16))

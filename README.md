@@ -4,8 +4,8 @@ Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
 ## Protótipo 3D — sete heróis e seis arenas
 
-Os sete heróis têm materiais PBR, ataques próprios e **14 especializações**, com
-**68 habilidades e variações de ultimate**. Aurora voltou ao modelo original de chapéu lilás, cabelo castanho
+Os sete heróis têm materiais PBR, ataques próprios e **15 especializações**, com
+**73 habilidades e variações de ultimate**. Aurora voltou ao modelo original de chapéu lilás, cabelo castanho
 e escudo com coração, mantendo a altura menor de 1,18 m e as animações atuais.
 Sir Gura é careca; Téo tem um modelo humano completo com seus equipamentos.
 As fontes da Aurora ativa ficam em `Art3D/Source/RestoredAurora`; as referências,
@@ -53,10 +53,11 @@ do jogo ficam em `Art3D/Aurora/Skins`.
 
 ### Especializações e árvores de talentos 3D
 
-Abra **Talentos** na seleção ou no lobby. Cada personagem tem duas especializações;
-cada uma muda o kit das teclas **1 / 2 / 3 / R**, a passiva e, quando necessário,
+Abra **Talentos** na seleção ou no lobby. Charger tem três especializações;
+os demais personagens têm duas.
+Cada especialização muda o kit das teclas **1 / 2 / 3 / R**, a passiva e, quando necessário,
 vida, dano básico, alcance e geração de recurso. Depois, escolha um talento de
-cada um dos três níveis: são **84 talentos**, com três escolhas simultâneas por
+cada um dos três níveis: são **90 talentos**, com três escolhas simultâneas por
 build. O último nível oferece um ultimate aprimorado ou uma habilidade substituta.
 Na Aurora, as duas opções do último nível aprimoram o kit e mantêm o mesmo ultimate.
 A árvore usa seis ícones conectados; borda dourada e marca de confirmação destacam
@@ -98,12 +99,22 @@ editar os talentos. Não é preciso distribuir pontos extras para começar.
   trocar a Tempestade por Salto Devastador. Guardião tem 195 PV, mitigação,
   ameaça triplicada, Provocar e Bloquear. Absorções geram Bloqueios para a Pancada
   de Escudo; talentos permitem interceptar dano de aliados ou criar uma Muralha.
-- **Charger — Proteção ou Luz.** Proteção gera Poder Sagrado com Escudo do Vingador,
-  controla grupos com Consagração e usa Égide e Santuário; pode trocar este por
-  Veredito, convertendo dano em escudo. Luz gera recurso ao curar com Luz
-  Restauradora, replica curas pelo Farol e gasta recurso com Pulsar e Aurora
-  Sagrada. Pode curar em movimento ou canalizar Comunhão; movimento interrompe
-  a canalização, e sua barra mostra o tempo restante.
+- **Charger — Bastião Solar, Vingança ou Arauto da Luz.** Os três começam com
+  2 de Poder Sagrado, até 5, sem regeneração passiva. Bastião usa Escudo do
+  Vingador, Consagração, Égide e Santuário Solar. Consagração pode acompanhar o
+  tank ou proteger aliados na zona fixa; reduções desse kit usam o maior valor,
+  sem acumular. Veredito substitui o R coletivo por dano convertido em escudo.
+  Vingança acumula **Revanche**, a partir de vida perdida e absorção do próprio
+  escudo, para Acerto de Contas causar dano e autocura. Seu R enche a reserva ou
+  vira Dívida Sagrada, uma detonação de 6 s. Ambos os tanks ganham 1 PS a cada
+  3 básicos válidos. Arauto usa Luz Restauradora, Farol de Esperança, Palavra de
+  Glória e Aurora Milagrosa. Apenas Luz efetiva gera PS; Faróis duram 15 s,
+  podem marcar até dois aliados e nunca criam ciclos de cópias. Talentos oferecem
+  Graça instantânea ou conjuração em movimento, cura periódica ou Farol duplo,
+  e um R aprimorado ou Comunhão canalizada. Aurora Milagrosa dissipa um DoT
+  hostil elegível; marcas de mecânicas da arena permanecem. As seis skins
+  oferecem as animações dos três kits. Capturas e validação ficam em
+  `Art3D/Source/ChargerKits`.
 - **Tiagolas — Duelista ou Hemorragia.** Duelista alterna as duas armas, acumula
   Cadência e a gasta em dano direto. Rajada acelera os básicos; Execução aplica
   quatro golpes que respeitam alcance e sobrevivência do alvo. Hemorragia usa

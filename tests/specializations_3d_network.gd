@@ -102,7 +102,7 @@ func confirm(number: int) -> void:confirmed=number
 @rpc("any_peer","call_remote","reliable")
 func done(client_failures: int) -> void:
 	if not server:return
-	check(client_failures==0,"all fourteen specializations completed two-process verification")
+	check(client_failures==0,"all fifteen specializations completed two-process verification")
 	print("SPECS3D_NETWORK_SERVER_PASS" if failures+client_failures==0 else "SPECS3D_NETWORK_SERVER_FAIL")
 	confirm.rpc_id(multiplayer.get_remote_sender_id(),99)
 	await get_tree().create_timer(.2).timeout;get_tree().quit(1 if failures+client_failures else 0)

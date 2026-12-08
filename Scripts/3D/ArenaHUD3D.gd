@@ -407,6 +407,7 @@ func _process(delta: float) -> void:
 		var instant_proc = id=="shadow_bolt" and player.kit!=null and player.kit.shadow_ready
 		if id=="aff_haunt" and player.kit!=null:instant_proc=player.kit.buffs.has("haunt_proc")
 		if instant_proc:cd=0
+		var instant_cast=instant_proc or (id=="holy_mend" and player.kit!=null and player.kit.buffs.has("grace_proc") and player.kit.cast_id!=id)
 		var available = player.alive() and cd <= 0 and player.fury >= int(skill.mana)
 		var beacon_missing = id=="overload" and (player.kit.beacon_time<=0 or player.position.distance_to(player.kit.beacon)>4.8)
 		available=available and not beacon_missing
@@ -422,10 +423,10 @@ func _process(delta: float) -> void:
 		elif insufficient:cost="Sem "+hero.resource
 		elif beacon_missing:cost="Requer Baliza"
 		elif not requirement.is_empty():cost=requirement
-		elif instant_proc:cost="%d %s • Instantâneo" % [skill.mana,hero.resource]
-		skill_buttons[index].state(available,cd,float(skill.cd),cost,insufficient,instant_proc or arena.aiming_skill==id or (player.kit!=null and player.kit.cast_id==id))
+		elif instant_cast:cost="%d %s • Instantâneo" % [skill.mana,hero.resource]
+		skill_buttons[index].state(available,cd,float(skill.cd),cost,insufficient,instant_cast or arena.aiming_skill==id or (player.kit!=null and player.kit.cast_id==id))
 		skill_buttons[index].tooltip_text = skill.description + "\nAlcance: %.2f m • Recarga: %.1f s • %d %s" % [float(skill.range) * 0.01, float(skill.cd), skill.mana, hero.resource]
-	attack_button.bind("basic","Ataque","DIR",Icons.basic(player.hero_id),Color("bfcad4"))
+	attack_button.bind("basic","Ataque","DIR",Icons.basic(player.hero_id,player.build),Color("bfcad4"))
 	attack_button.state(player.alive(),0,1,"Ativo" if arena.local_attacking else "Desligado",false,arena.local_attacking)
 	attack_button.tooltip_text="Botão direito: ligar ou desligar os ataques básicos."
 	var interrupt_cd=float(arena.encounter.interrupts.get(player.actor_id,0))

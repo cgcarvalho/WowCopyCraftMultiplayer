@@ -73,9 +73,9 @@ func _ready() -> void:
 	check(ally.hp==110 and hero.shield==24,"Interposition redirects one quarter of nearby ally damage into the tank's shield")
 	hero=fresh("protection");hero.fury=0
 	hero.cast("prot_throw",-1);advance(hero,.2)
-	check(hero.fury==1 and boss.hp==9986,"Protection generates Holy Power by throwing its shield")
+	check(hero.fury==1 and boss.hp==9988,"Bastion generates Holy Power from its twelve-damage shield")
 	hero.fury=5;hero.cast("prot_aegis",1);arena.hit(boss,hero,10)
-	check(hero.fury==4 and hero.shield>0,"the first Aegis absorption returns one Holy Power")
+	check(hero.fury==3 and hero.shield>0,"Aegis costs two Holy Power and preserves protection without generating resource")
 	hero=fresh("holy");hero.hp=60;hero.fury=0
 	hero.cast("holy_mend",1);advance(hero,.85)
 	check(hero.hp>60 and hero.fury==1,"effective healing builds Holy Power without a Mana cost")

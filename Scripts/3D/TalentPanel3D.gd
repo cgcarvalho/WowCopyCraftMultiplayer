@@ -130,7 +130,7 @@ func rebuild() -> void:
 func select_talent(tier: int,option: int) -> void:
 	choices[tier]=option
 	for index in node_buttons.size():node_buttons[index].set_chosen(choices[index/2]==index%2)
-	if tier==2 or hero=="Aurora":refresh_loadout()
+	if tier==2 or hero in ["Aurora","Charger"]:refresh_loadout()
 	tree_area.queue_redraw()
 	if tip.visible and is_instance_valid(tip_tile):show_tip(tip_tile)
 

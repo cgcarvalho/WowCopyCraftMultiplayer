@@ -76,7 +76,7 @@ func _process(_delta: float) -> void:
 		beacon_node.global_position = actor.kit.beacon
 		beacon_node.get_child(1).scale = Vector3.ONE * (1 + sin(age * 8) * 0.08)
 	if is_instance_valid(aura):
-		aura.visible = active
+		aura.visible = active and actor.build.is_empty()
 	var fields: Array = actor.kit.fields if active else []
 	while field_nodes.size() > fields.size():
 		field_nodes.pop_back().queue_free()
@@ -85,6 +85,8 @@ func _process(_delta: float) -> void:
 		if index >= field_nodes.size():
 			field_nodes.append(create_field(field))
 		var node = field_nodes[index]
+		if node.get_meta("field_id","")!=field.id or not is_equal_approx(float(node.get_meta("radius",0)),float(field.radius)):
+			remove_child(node);node.queue_free();node=create_field(field);field_nodes[index]=node
 		node.global_position = field.point + Vector3.UP * 0.035
 		var ring = node.get_child(0)
 		ring.rotation.y += _delta * 1.5
@@ -112,12 +114,13 @@ func _process(_delta: float) -> void:
 				var angle = seed * 2.399
 				var radius = field.radius * (0.3 + 0.5 * fposmod(seed * 0.618, 1))
 				arrow.position = Vector3(sin(angle) * radius, lerpf(2.8, 0.06, fall), cos(angle) * radius)
-		elif field.id in ["consecration", "overload","prot_ground","guard_wall","holy_communion","holy_afterglow"]:
+		elif field.id in ["consecration", "overload","prot_ground","prot_sanctuary","guard_wall","holy_communion","holy_afterglow"]:
 			var disk = node.get_child(1) as MeshInstance3D
 			disk.material_override.albedo_color.a = 0.09 + (sin(age * (8 if field.id == "overload" else 3)) + 1) * 0.04
 
 func create_field(field: Dictionary) -> Node3D:
 	var root = Node3D.new()
+	root.set_meta("field_id",field.id);root.set_meta("radius",field.radius)
 	add_child(root)
 	var color = Color(HeroCatalog3D.HEROES[actor.hero_id].color)
 	if field.id=="guard_wall":color=Color("8bc4ed")

@@ -96,7 +96,7 @@ func _ready() -> void:
 	add_child(nameplate)
 	if not enemy:
 		if hero_id != "Tiagolas" or not build.is_empty():
-			var kit_script = ("AuroraKit3D" if hero_id=="Aurora" else "SpecializationKit3D") if not build.is_empty() else ("GandalfaloKit3D" if hero_id == "Gandalfalo" else "ClassKit3D")
+			var kit_script = specialization_script() if not build.is_empty() else ("GandalfaloKit3D" if hero_id == "Gandalfalo" else "ClassKit3D")
 			kit = load("res://Scripts/3D/%s.gd" % kit_script).new(self)
 			var presentation = load("res://Scripts/3D/ClassPresentation3D.gd").new()
 			add_child(presentation)
@@ -151,7 +151,7 @@ func set_build(value: Dictionary) -> bool:
 	if build==value:return true
 	build=value.duplicate(true)
 	if not build.is_empty():
-		kit=load("res://Scripts/3D/%s.gd" % ("AuroraKit3D" if hero_id=="Aurora" else "SpecializationKit3D")).new(self)
+		kit=load("res://Scripts/3D/%s.gd" % specialization_script()).new(self)
 		max_hp=int(kit.data().hp)
 		if not get_children().any(func(child):return child.get_script()==preload("res://Scripts/3D/ClassPresentation3D.gd")):
 			add_child(preload("res://Scripts/3D/ClassPresentation3D.gd").new())
@@ -164,6 +164,11 @@ func set_build(value: Dictionary) -> bool:
 	setup_animation_tree()
 	reset_combat()
 	return true
+
+func specialization_script() -> String:
+	if hero_id=="Aurora":return "AuroraKit3D"
+	if hero_id=="Charger":return "ChargerKit3D"
+	return "SpecializationKit3D"
 
 func ability(id: String) -> Dictionary:
 	return kit.ability(id) if kit!=null and kit.has_method("ability") else HeroCatalog3D.ability(id)
@@ -409,6 +414,7 @@ func server_tick(delta: float) -> void:
 	position.x = clampf(position.x, -10.5, 10.5)
 	position.z = clampf(position.z, -7.5, 7.5)
 	position.y = 0
+	if kit!=null and kit.has_method("after_movement"):kit.after_movement()
 	if pose_time > 0 and (arena.actors.has(action_target) or action_point.is_finite()):
 		face_action(action_target, action_point)
 	elif direction.length_squared() > 0.01:
@@ -503,7 +509,7 @@ func cast(skill_id: String, chosen_target: int, aim: Vector3 = Vector3(INF, INF,
 func gain_fury(amount: int) -> void:
 	fury = clampi(fury + amount, 0, int(HeroCatalog3D.HEROES[hero_id].cap))
 
-func receive_damage(amount: int) -> int:
+func receive_damage(amount: int, transferred: bool = false) -> int:
 	if not alive():
 		return 0
 	var support_absorbed = mini(aux_shield, amount)
@@ -515,6 +521,8 @@ func receive_damage(amount: int) -> int:
 	total_absorbed += absorbed
 	var health_damage = mini(hp, amount - absorbed)
 	hp -= health_damage
+	if kit!=null and kit.has_method("on_damage_received"):
+		kit.on_damage_received(health_damage,guard_absorbed,transferred)
 	if hp <= 0:
 		pending.clear()
 		dance_time = 0

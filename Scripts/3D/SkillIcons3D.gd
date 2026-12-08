@@ -5,7 +5,7 @@ static var textures: Dictionary = {}
 const SPECIALIZATION_ART = {
 	"affliction":"aff_corruption","destruction":"dest_bolt",
 	"berserker":"fury_storm","guardian":"guard_block",
-	"protection":"prot_throw","holy":"holy_mend",
+	"protection":"prot_throw","vengeance":"venge_reckoning","holy":"holy_mend",
 	"duelist":"duel_cross","blood":"blood_hemorrhage",
 	"precision":"marks_aim","pack":"pack_hunt",
 	"frost":"blizzard","storm":"storm_tempest",
@@ -21,8 +21,9 @@ const TALENT_ART = {
 	"destruction":[["dest_chaos","attack"],["dest_bolt","attack"],["dest_bolt","speed"],["dest_veil","guard"],["dest_cataclysm","ultimate"],["dest_cataclysm","speed"]],
 	"berserker":[["fury_execute","attack"],["fury_cleave","spread"],["fury_rage","speed"],["fury_rage","heal"]],
 	"guardian":[["guard_bash","spread"],["guard_bash","heal"],["guard_taunt","spread"],["guard_block","guard"]],
-	"protection":[["prot_throw","spread"],["prot_throw","attack"],["prot_aegis","speed"],["prot_aegis","guard"]],
-	"holy":[["holy_mend","speed"],["holy_mend","heal"],["holy_pulse","guard"],["holy_beacon","heal"]],
+	"protection":[["prot_throw","spread"],["prot_throw","attack"],["prot_ground","speed"],["prot_ground","guard"]],
+	"vengeance":[["venge_penance","guard"],["venge_reckoning","speed"],["venge_reckoning","heal"],["venge_reckoning","spread"]],
+	"holy":[["holy_mend","heal"],["holy_mend","speed"],["holy_beacon","spread"],["holy_pulse","heal"]],
 	"duelist":[["duel_cross","speed"],["duel_cross","spread"],["duel_step","attack"],["duel_step","guard"]],
 	"blood":[["blood_rend","attack"],["blood_rend","spread"],["blood_leech","heal"],["blood_step","speed"]],
 	"precision":[["marks_aim","speed"],["marks_pierce","spread"],["marks_disengage","guard"],["marks_disengage","speed"]],
@@ -61,5 +62,5 @@ static func cell(id: String, sheet: String, index: int) -> Texture2D:
 	textures[id]=result
 	return result
 
-static func basic(hero: String) -> Texture2D:
-	return icon("basic_ranged" if hero in ["Aurora","Lulu","Teo","Gandalfalo"] else "basic_melee")
+static func basic(hero: String,build: Dictionary = {}) -> Texture2D:
+	return icon("basic_ranged" if hero in ["Aurora","Lulu","Teo","Gandalfalo"] or build.get("spec","")=="holy" else "basic_melee")
