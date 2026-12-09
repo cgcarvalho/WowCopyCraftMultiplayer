@@ -2,13 +2,8 @@
   "hero": "Lulu",
   "skin": "ronin",
   "source_sha256": "ba5a95537dd9398a9109ab9de5356d2ba3c288b8884522b4e538bd28acd80b33",
-  "source_maps": "Original 4K costume PBR, original 2K head PBR; segmentation textures unused",
-  "head_sha256": "b016f1a507fbcd093b38132c38a50273561797d5ec524c377c574bb633b89f85",
-  "head_translation": [
-    0,
-    0,
-    0
-  ],
+  "source_maps": "Original 4K PBR including face/neck; segmentation textures unused",
+  "head_source": "Intact approved costume master; no transplanted geometry",
   "bones": 18,
   "clips": [
     "idle",
@@ -33,12 +28,13 @@
     "prepare_aimed_shot",
     "prepare_arrow_rain"
   ],
-  "continuous_seams": 5831,
+  "continuous_seams": 6066,
   "equipment_bones": {
     "Lulu_Bow": "LeftHand",
     "Lulu_Arrow": "RightHand",
     "Lulu_Quiver": "Spine2"
   },
-  "triangles": 111612,
-  "output_sha256": "83f6bbc99f97800961a4fdb6c36021a2c850e582280e3504fa1b5ab7340e2db1"
+  "neck": "Connected original topology; smooth Spine2/Head transition",
+  "triangles": 107565,
+  "output_sha256": "440ecd4c6035bb5800528c20b7c05ade0d7445c58fbc147e09c678f85a4158a7"
 }

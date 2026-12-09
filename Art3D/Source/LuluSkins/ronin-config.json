@@ -1,22 +1,148 @@
 {
   "normalize_height": 1.75,
   "height": 1.75,
-  "remove_parts": ["tripo_part_5", "tripo_part_7", "tripo_part_14", "tripo_part_29", "tripo_part_31", "tripo_part_35", "tripo_part_51", "tripo_part_54", "tripo_part_61", "tripo_part_63", "tripo_part_95"],
-  "profile": {"height": 1.75, "hip": 0.46, "shoulder": 0.75, "neck": 0.79,
-    "right": [-0.04, -0.12, 0.58], "left": [0.13, -0.12, 0.52],
-    "right_elbow": [-0.14, -0.025, 0.66], "left_elbow": [0.12, -0.025, 0.65]},
-  "sockets": [[0.145, -0.135, 0.54], [0.13, -0.12, 0.52]],
-  "equipment": {
-    "Lulu_Bow": ["tripo_part_3", "tripo_part_10", "tripo_part_20", "tripo_part_42", "tripo_part_119"],
-    "Lulu_Arrow": ["tripo_part_80", "tripo_part_96"],
-    "Lulu_Quiver": ["tripo_part_0", "tripo_part_16", "tripo_part_25", "tripo_part_28", "tripo_part_33", "tripo_part_36"]
+  "profile": {
+    "height": 1.75,
+    "hip": 0.46,
+    "shoulder": 0.75,
+    "neck": 0.79,
+    "right": [
+      -0.04,
+      -0.12,
+      0.58
+    ],
+    "left": [
+      0.13,
+      -0.12,
+      0.52
+    ],
+    "right_elbow": [
+      -0.14,
+      -0.025,
+      0.66
+    ],
+    "left_elbow": [
+      0.12,
+      -0.025,
+      0.65
+    ]
   },
-  "equipment_bones": {"Lulu_Bow": "LeftHand", "Lulu_Arrow": "RightHand", "Lulu_Quiver": "Spine2"},
-  "rigid_hand_parts": {"RightHand": ["tripo_part_17", "tripo_part_38"], "LeftHand": ["tripo_part_40", "tripo_part_101"]},
-  "arm_cloth": {"Right": ["tripo_part_4", "tripo_part_22"], "Left": ["tripo_part_12", "tripo_part_13"]},
-  "garments": [{"parts": ["tripo_part_8", "tripo_part_15", "tripo_part_24", "tripo_part_45", "tripo_part_47", "tripo_part_52", "tripo_part_56", "tripo_part_58", "tripo_part_69", "tripo_part_86"], "lower": 0.53, "upper": 0.66, "bone": "Hips"}],
-  "grips": [{"center": [0.23, -0.21, 0.91], "radius": 0.04, "fade": 0.075, "bone": "LeftHand"}, {"center": [-0.085, -0.21, 1.015], "radius": 0.035, "fade": 0.075, "bone": "RightHand"}],
-  "head_translation": [0, 0, 0],
+  "sockets": [
+    [
+      0.145,
+      -0.135,
+      0.54
+    ],
+    [
+      0.13,
+      -0.12,
+      0.52
+    ]
+  ],
+  "equipment": {
+    "Lulu_Bow": [
+      "tripo_part_3",
+      "tripo_part_10",
+      "tripo_part_20",
+      "tripo_part_42",
+      "tripo_part_119"
+    ],
+    "Lulu_Arrow": [
+      "tripo_part_80",
+      "tripo_part_96"
+    ],
+    "Lulu_Quiver": [
+      "tripo_part_0",
+      "tripo_part_16",
+      "tripo_part_25",
+      "tripo_part_28",
+      "tripo_part_33",
+      "tripo_part_36"
+    ]
+  },
+  "equipment_bones": {
+    "Lulu_Bow": "LeftHand",
+    "Lulu_Arrow": "RightHand",
+    "Lulu_Quiver": "Spine2"
+  },
+  "rigid_hand_parts": {
+    "RightHand": [
+      "tripo_part_17",
+      "tripo_part_38"
+    ],
+    "LeftHand": [
+      "tripo_part_40",
+      "tripo_part_101"
+    ]
+  },
+  "arm_cloth": {
+    "Right": [
+      "tripo_part_4",
+      "tripo_part_22"
+    ],
+    "Left": [
+      "tripo_part_12",
+      "tripo_part_13"
+    ]
+  },
+  "garments": [
+    {
+      "parts": [
+        "tripo_part_8",
+        "tripo_part_15",
+        "tripo_part_24",
+        "tripo_part_45",
+        "tripo_part_47",
+        "tripo_part_52",
+        "tripo_part_56",
+        "tripo_part_58",
+        "tripo_part_69",
+        "tripo_part_86"
+      ],
+      "lower": 0.53,
+      "upper": 0.66,
+      "bone": "Hips"
+    }
+  ],
+  "grips": [
+    {
+      "center": [
+        0.23,
+        -0.21,
+        0.91
+      ],
+      "radius": 0.04,
+      "fade": 0.075,
+      "bone": "LeftHand"
+    },
+    {
+      "center": [
+        -0.085,
+        -0.21,
+        1.015
+      ],
+      "radius": 0.035,
+      "fade": 0.075,
+      "bone": "RightHand"
+    }
+  ],
   "body_budget": 85000,
-  "prop_budget": 10000
+  "prop_budget": 10000,
+  "head_parts": [
+    "tripo_part_5",
+    "tripo_part_7",
+    "tripo_part_14",
+    "tripo_part_29",
+    "tripo_part_31",
+    "tripo_part_35",
+    "tripo_part_51",
+    "tripo_part_54",
+    "tripo_part_61",
+    "tripo_part_63",
+    "tripo_part_95"
+  ],
+  "neck_blend": [
+    1.34,
+    1.47
+  ]
 }

@@ -55,8 +55,9 @@ do jogo ficam em `Art3D/Aurora/Skins`.
 
 Escolha **Luluzinha** no carrossel e use a linha **VISUAL** para alternar entre
 **Original, Corsária das Marés, Ronin Escarlate, Valquíria Solar, Nômade das Dunas
-e Sentinela Astral**. As cinco roupas usam o rosto e o cabelo originais da Lulu,
-com roupas, arcos e aljavas próprios e texturas de roupa em 4K.
+e Sentinela Astral**. As cinco roupas mantêm cabeça, pescoço e corpo integrados dos modelos das artes
+aprovadas, com arcos e aljavas próprios e texturas em 4K. O pescoço faz uma
+transição suave entre os ossos do tronco e da cabeça, sem o recorte da montagem inicial.
 As animações e os kits de **Precisão** e **Matilha**, incluindo as alternativas de R,
 acompanham todas as skins. A escolha é salva por personagem e sincronizada com
 o aliado, inclusive na entrada tardia e reconexão. Também é possível trocar no

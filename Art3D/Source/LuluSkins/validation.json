@@ -1,13 +1,13 @@
 {
   "date": "2026-12-09",
+  "revision": "Integrated head/neck correction",
   "engine": "Godot 4.7.1",
-  "platform": "Windows x64",
   "status": "passed",
-  "checks": 4308,
+  "checks": 708,
   "suites": [
     {
       "suite": "lulu_skins_3d",
-      "checks": 263,
+      "checks": 248,
       "status": "passed"
     },
     {
@@ -16,83 +16,8 @@
       "status": "passed"
     },
     {
-      "suite": "charger_kits_3d",
-      "checks": 192,
-      "status": "passed"
-    },
-    {
-      "suite": "charger_skins_3d",
-      "checks": 135,
-      "status": "passed"
-    },
-    {
-      "suite": "aurora_skins_3d",
-      "checks": 127,
-      "status": "passed"
-    },
-    {
-      "suite": "aurora_kits_3d",
-      "checks": 118,
-      "status": "passed"
-    },
-    {
-      "suite": "specializations_3d",
-      "checks": 431,
-      "status": "passed"
-    },
-    {
-      "suite": "specialization_mechanics_3d",
-      "checks": 42,
-      "status": "passed"
-    },
-    {
-      "suite": "talent_ui_3d",
-      "checks": 551,
-      "status": "passed"
-    },
-    {
-      "suite": "gandalfalo_3d",
-      "checks": 46,
-      "status": "passed"
-    },
-    {
-      "suite": "shadow_bolt_3d",
-      "checks": 31,
-      "status": "passed"
-    },
-    {
-      "suite": "cast_bar_3d",
-      "checks": 124,
-      "status": "passed"
-    },
-    {
-      "suite": "skill_icons_3d",
-      "checks": 120,
-      "status": "passed"
-    },
-    {
-      "suite": "dot_timers_3d",
-      "checks": 35,
-      "status": "passed"
-    },
-    {
-      "suite": "health_bars_3d",
-      "checks": 32,
-      "status": "passed"
-    },
-    {
-      "suite": "arenas_3d",
-      "checks": 73,
-      "status": "passed"
-    },
-    {
       "suite": "locomotion_3d",
       "checks": 125,
-      "status": "passed"
-    },
-    {
-      "suite": "jefferson_3d",
-      "checks": 36,
       "status": "passed"
     },
     {
@@ -106,111 +31,6 @@
       "status": "passed"
     },
     {
-      "suite": "arena_3d",
-      "checks": 64,
-      "status": "passed"
-    },
-    {
-      "suite": "entry_3d",
-      "checks": 6,
-      "status": "passed"
-    },
-    {
-      "suite": "regression",
-      "checks": 18,
-      "status": "passed"
-    },
-    {
-      "suite": "boss_fight",
-      "checks": 32,
-      "status": "passed"
-    },
-    {
-      "suite": "jefferson_tactics",
-      "checks": 37,
-      "status": "passed"
-    },
-    {
-      "suite": "jefferson_animations",
-      "checks": 33,
-      "status": "passed"
-    },
-    {
-      "suite": "dot_presentation",
-      "checks": 13,
-      "status": "passed"
-    },
-    {
-      "suite": "hero_classes",
-      "checks": 63,
-      "status": "passed"
-    },
-    {
-      "suite": "session_loop",
-      "checks": 56,
-      "status": "passed"
-    },
-    {
-      "suite": "talents_report",
-      "checks": 51,
-      "status": "passed"
-    },
-    {
-      "suite": "skill_tooltips",
-      "checks": 119,
-      "status": "passed"
-    },
-    {
-      "suite": "selection_carousel",
-      "checks": 24,
-      "status": "passed"
-    },
-    {
-      "suite": "arena_view",
-      "checks": 18,
-      "status": "passed"
-    },
-    {
-      "suite": "arenas",
-      "checks": 50,
-      "status": "passed"
-    },
-    {
-      "suite": "autoattack_resume",
-      "checks": 64,
-      "status": "passed"
-    },
-    {
-      "suite": "warrior_animations",
-      "checks": 29,
-      "status": "passed"
-    },
-    {
-      "suite": "passive_clarity",
-      "checks": 62,
-      "status": "passed"
-    },
-    {
-      "suite": "fluid_combat",
-      "checks": 49,
-      "status": "passed"
-    },
-    {
-      "suite": "engineer",
-      "checks": 20,
-      "status": "passed"
-    },
-    {
-      "suite": "masteries_minions",
-      "checks": 58,
-      "status": "passed"
-    },
-    {
-      "suite": "dual_warrior",
-      "checks": 50,
-      "status": "passed"
-    },
-    {
       "suite": "lulu_skins_3d_network",
       "checks": 20,
       "status": "passed"
@@ -219,158 +39,23 @@
       "suite": "lulu_kits_3d_network",
       "checks": 18,
       "status": "passed"
-    },
-    {
-      "suite": "charger_kits_3d_network",
-      "checks": 17,
-      "status": "passed"
-    },
-    {
-      "suite": "charger_skins_3d_network",
-      "checks": 20,
-      "status": "passed"
-    },
-    {
-      "suite": "aurora_skins_3d_network",
-      "checks": 20,
-      "status": "passed"
-    },
-    {
-      "suite": "aurora_kits_3d_network",
-      "checks": 22,
-      "status": "passed"
-    },
-    {
-      "suite": "specializations_3d_network",
-      "checks": 54,
-      "status": "passed"
-    },
-    {
-      "suite": "gandalfalo_3d_network",
-      "checks": 17,
-      "status": "passed"
-    },
-    {
-      "suite": "cast_bar_3d_network",
-      "checks": 15,
-      "status": "passed"
-    },
-    {
-      "suite": "dot_timers_3d_network",
-      "checks": 12,
-      "status": "passed"
-    },
-    {
-      "suite": "arenas_3d_network",
-      "checks": 24,
-      "status": "passed"
-    },
-    {
-      "suite": "roster_3d_network",
-      "checks": 42,
-      "status": "passed"
-    },
-    {
-      "suite": "arena_3d_network",
-      "checks": 55,
-      "status": "passed"
-    },
-    {
-      "suite": "boss_network",
-      "checks": 11,
-      "status": "passed"
-    },
-    {
-      "suite": "class_network",
-      "checks": 14,
-      "status": "passed"
-    },
-    {
-      "suite": "session_network",
-      "checks": 27,
-      "status": "passed"
-    },
-    {
-      "suite": "warrior_animation_network",
-      "checks": 13,
-      "status": "passed"
-    },
-    {
-      "suite": "passive_network",
-      "checks": 13,
-      "status": "passed"
-    },
-    {
-      "suite": "fluid_network",
-      "checks": 13,
-      "status": "passed"
-    },
-    {
-      "suite": "arena_network",
-      "checks": 8,
-      "status": "passed"
-    },
-    {
-      "suite": "engineer_network",
-      "checks": 15,
-      "status": "passed"
-    },
-    {
-      "suite": "party_report_network",
-      "checks": 13,
-      "status": "passed"
-    },
-    {
-      "suite": "conductors_network",
-      "checks": 81,
-      "status": "passed"
-    },
-    {
-      "suite": "masteries_minions_network",
-      "checks": 46,
-      "status": "passed"
-    },
-    {
-      "suite": "dual_warrior_network",
-      "checks": 24,
-      "status": "passed"
     }
   ],
-  "specific_skin_checks": 263,
-  "specific_skin_network_checks": 20,
+  "specific_skin_checks": 248,
   "native_preview": {
     "status": "passed",
-    "captures": 72,
-    "window_sizes": [
-      [
-        1280,
-        720
-      ],
-      [
-        960,
-        540
-      ],
-      [
-        800,
-        600
-      ]
-    ],
-    "actions": [
-      "idle",
-      "run",
-      "strafe_left",
-      "prepare_marks_aim",
-      "marks_aim",
-      "marks_pierce",
-      "death",
-      "pack_mark",
-      "pack_hunt",
-      "back"
+    "closeups": 36,
+    "gameplay_and_layout_captures": 72,
+    "reviewed": [
+      "Front, side and attack on all five costumes",
+      "Source head/neck/collar anatomy retained",
+      "960x540, 800x600 and 1280x720 layouts"
     ]
   },
-  "commands": [
-    "python tests/run_checks.py --godot <godot-console> --network",
-    "godot --path . tests/lulu_skins_3d_preview.tscn -- --output=<capture-directory>"
-  ],
-  "source_integrity": "All fifteen master, region-guide and runtime hashes verified against provenance.json"
+  "previous_full_baseline": {
+    "commit": "ad38f75185f3c5bafded51b989d82908f5d477e9",
+    "checks": 4308,
+    "suites": 66
+  },
+  "current_scope": "Skin geometry, weights, materials, both Lulu kits, movement, combat animations, roster and two-process multiplayer"
 }

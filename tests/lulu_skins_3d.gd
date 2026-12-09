@@ -29,6 +29,54 @@ func follows_bone(mesh: MeshInstance3D, bone: StringName) -> bool:
 			total += 1
 	return total > 0 and float(matched) / total > 0.98
 
+func neck_connected(mesh: MeshInstance3D) -> bool:
+	# Follow real triangles through the throat, across welded UV duplicates.
+	# This fails for the previous detached head even when its textures match.
+	var arrays: Array = mesh.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var stride: int = bones.size() / points.size()
+	var vertices: Dictionary = {}
+	var keys: Dictionary = {}
+	var edges: Dictionary = {}
+	var starts: Array = []
+	var ends: Dictionary = {}
+	var blended = 0
+	for index in points.size():
+		var p = points[index]
+		if absf(p.x) > .11 or absf(p.z) > .14 or p.y < 1.30 or p.y > 1.60: continue
+		var key = Vector3i(roundi(p.x * 100000), roundi(p.y * 100000), roundi(p.z * 100000))
+		if not vertices.has(key): vertices[key] = vertices.size(); edges[vertices[key]] = []
+		var vertex: int = vertices[key]
+		keys[index] = vertex
+		var head = 0.0
+		var chest = 0.0
+		for offset in stride:
+			var slot = index * stride + offset
+			var bone = mesh.skin.get_bind_name(bones[slot])
+			if bone == &"Head": head += weights[slot]
+			if bone == &"Spine2": chest += weights[slot]
+		if head > .05 and chest > .05: blended += 1
+		if p.y > 1.50 and head > .95: starts.append(vertex)
+		if p.y < 1.36 and chest > .5: ends[vertex] = true
+	for index in range(0, indices.size(), 3):
+		var triangle = [indices[index], indices[index + 1], indices[index + 2]]
+		if not triangle.all(func(vertex): return keys.has(vertex)): continue
+		for side in 3:
+			var a: int = keys[triangle[side]]
+			var b: int = keys[triangle[(side + 1) % 3]]
+			edges[a].append(b); edges[b].append(a)
+	var visited: Dictionary = {}
+	while not starts.is_empty():
+		var vertex: int = starts.pop_back()
+		if visited.has(vertex): continue
+		visited[vertex] = true
+		if ends.has(vertex): return blended > 10
+		starts.append_array(edges[vertex])
+	return false
+
 func _ready() -> void:
 	check(SkinCatalog3D.choices("Lulu") == ["original", "corsair", "ronin", "solar", "nomad", "astral"], "Lulu offers the original and all five approved costumes")
 	for id in SkinCatalog3D.LULU:
@@ -69,10 +117,6 @@ func _ready() -> void:
 	var before_build: Dictionary = hero.build.duplicate(true)
 	var before_position: Vector3 = hero.position
 	var before_kit = hero.kit
-	var geometry = preload("res://tests/aurora_skins_3d.gd").new()
-	var reference_head: Array = []
-	var reference_topology = 0
-	var reference_textures = 0
 	for id in SkinCatalog3D.LULU:
 		check(hero.set_skin(id) and hero.snapshot().skin == id, id + " equips and serializes the selected costume")
 		check(hero.hp == 73 and hero.fury == 61 and hero.cooldowns.marks_aim == 4.5 and hero.kit.counters.aim == 3 and hero.kit.aim_time == 8 and hero.build == before_build and hero.position == before_position and hero.kit == before_kit, id + " preserves HP, Focus, Aim, cooldowns, talents, position and live class state")
@@ -88,28 +132,15 @@ func _ready() -> void:
 			for surface in mesh.mesh.get_surface_count():
 				triangles += mesh.mesh.surface_get_array_index_len(surface) / 3
 				var material = mesh.get_active_material(surface) as BaseMaterial3D
-				var resolution = 2048 if mesh.name == "Lulu_Head" else 4096
+				var resolution = 4096
 				textured = textured and material != null and material.albedo_texture != null and material.albedo_texture.get_width() == resolution
-		check(textured and triangles > 70000 and triangles <= 125000, id + " retains original 4K costume maps and 2K head within its runtime budget")
-		var heads = hero.visual.find_children("Lulu_Head", "MeshInstance3D", true, false)
-		check(heads.size() == 1, id + " reuses the complete original face and hair")
-		if heads.size() == 1:
-			var arrays: Array = heads[0].mesh.surface_get_arrays(0)
-			var signature: int = geometry.face_signature(arrays)
-			if reference_head.is_empty(): reference_head = arrays; reference_topology = signature
-			check(signature == reference_topology and geometry.same_head_shape(reference_head, arrays), id + " keeps identical head geometry, normals and UV topology")
-			var material = heads[0].get_active_material(0) as BaseMaterial3D
-			var textures = [material.albedo_texture, material.normal_texture, material.roughness_texture]
-			var detailed = textures.all(func(texture): return texture != null and texture.get_width() == 2048 and texture.get_height() == 2048)
-			check(detailed, id + " preserves the original head's color, normal and PBR maps")
-			if detailed:
-				var texture_hash = hash(textures.map(func(texture): return hash(texture.get_image().get_data())))
-				if reference_textures == 0: reference_textures = texture_hash
-				check(texture_hash == reference_textures, id + " reuses identical head texture bytes")
-		for gear in [["Lulu_Bow", "LeftHand"], ["Lulu_Arrow", "RightHand"], ["Lulu_Quiver", "Spine2"], ["Lulu_Head", "Head"]]:
+		check(textured and triangles > 70000 and triangles <= 125000, id + " retains 4K face and costume maps within its runtime budget")
+		var bodies = hero.visual.find_children("Lulu_" + id, "MeshInstance3D", true, false)
+		check(bodies.size() == 1 and hero.visual.find_children("Lulu_Head", "MeshInstance3D", true, false).is_empty(), id + " keeps face, neck and torso in their original connected mesh")
+		if bodies.size() == 1: check(neck_connected(bodies[0]), id + " has a continuous weighted surface from jaw to chest")
+		for gear in [["Lulu_Bow", "LeftHand"], ["Lulu_Arrow", "RightHand"], ["Lulu_Quiver", "Spine2"]]:
 			var meshes = hero.visual.find_children(gear[0], "MeshInstance3D", true, false)
 			check(meshes.size() == 1 and follows_bone(meshes[0], gear[1]), id + " binds " + gear[0] + " to " + gear[1] + " through actual skin weights")
-	geometry.free()
 	check(not arena.select_skin("solar") and not arena.apply_skin(1, "solar"), "skins cannot change during combat")
 	arena.finish_round("victory")
 	check(arena.select_skin("nomad") and hero.skin_id == "nomad", "Lulu may change costume between rounds")
