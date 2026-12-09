@@ -121,11 +121,18 @@ editar os talentos. Não é preciso distribuir pontos extras para começar.
   Dilacerar, Passo Cortante e Sangria para manter sangramentos próprios, com
   camadas visíveis acima do HP. Pode consumir o dano restante ou manter uma Dança
   Carmesim que aplica sangramentos em área.
-- **Luluzinha — Precisão ou Matilha.** Precisão acumula Mira parada, usa Tiro
-  Preciso, Flecha Perfurante e Recuar e escolhe entre Tiro Mortal e Chuva de Aço.
-  Matilha ganha um lobo 3D permanente: Marca da Caça direciona o companheiro,
-  ataques geram Vínculo, Mordida consome essas cargas e Reunir chama o lobo para
-  proteger a arqueira. O ultimate acelera a dupla ou comanda Bote em até três alvos.
+- **Luluzinha — Precisão ou Matilha.** Precisão ganha até 3 Mira com básicos
+  acertados parada, por 8 s; andar remove as cargas. Tiro Preciso causa 24 +8
+  por Mira e escolhe entre ficar instantâneo ou garantir crítico com 3 cargas.
+  Os tiros diretos têm 20% de crítico; Chuva de Aço não crita. Recuar é gratuito,
+  preservando Mira ou recuperando 25 Foco conforme o talento. O R é Disparo
+  Fatal, que pode consumir Mira, ou Chuva de Aço. Matilha tem um lobo permanente
+  cujas mordidas geram até 5 Vínculos, no máximo um por segundo. A Mordida
+  Coordenada espera o lobo alcançar a presa antes de gastar as cargas em dano;
+  Reunir as converte em escudo e, com talento, cura. Caçada acelera a dupla em
+  30% ou é substituída pelo Bote em até três alvos. O lobo contorna obstáculos;
+  marcas, comandos, timers e animações acompanham o estado do servidor. Os doze
+  talentos, capturas e validação estão em `Art3D/Source/LuluKits`.
 - **Gandalfalo — Gelo ou Trovão.** Gelo preserva o ciclo de Resfriamento, críticos
   e Cristais; talentos criam fragmentação, armazenamento de cristais e Ruptura
   Glacial como alternativa à Nevasca. Trovão troca o recurso secundário por Carga:

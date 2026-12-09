@@ -15,6 +15,9 @@ var aurora_charges: Array[Node3D] = []
 var current = ""
 var age = 0.0
 var previous_pet = Vector3.ZERO
+var wolf_action_serial = -1
+var aim_marks: Array[MeshInstance3D] = []
+var prey_marks: Dictionary = {}
 
 func _ready() -> void:
 	actor=get_parent()
@@ -58,7 +61,13 @@ func rebuild(spec: String) -> void:
 	root=Node3D.new();add_child(root);wolf=null;wolf_player=null;turret=null;drone=null;beacon_light=null
 	aurora_aura=null;aurora_charges.clear()
 	second_farol=null;revenge_marks.clear();debt_mark=null
+	aim_marks.clear();prey_marks.clear();wolf_action_serial=-1
 	current=spec
+	if spec=="precision":
+		var glow=material("b7e4a2");glow.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		for index in 3:
+			var mesh=PrismMesh.new();mesh.size=Vector3(.035,.12,.035)
+			aim_marks.append(piece(root,mesh,Vector3.ZERO,glow))
 	if spec in ["affliction","destruction"]:
 		aurora_aura=Tiagolas3D.torus(0.43,Color("8a52bb"));root.add_child(aurora_aura)
 		var glow=material("8c55b8");glow.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -122,18 +131,29 @@ func _process(delta: float) -> void:
 		debt_mark.visible=actor.kit.debt_time>0 and target!=null and target.alive()
 		if debt_mark.visible:debt_mark.global_position=target.position+Vector3.UP*target.effect_height();debt_mark.rotation.x=PI*0.5;debt_mark.rotation.y=age
 	if wolf!=null:
+		for id in prey_marks.keys():
+			if not actor.kit.marks.has(id):prey_marks[id].queue_free();prey_marks.erase(id)
+		for id in actor.kit.marks:
+			var prey=actor.arena.actors.get(id)
+			if prey==null or not prey.alive():continue
+			if not prey_marks.has(id):prey_marks[id]=Tiagolas3D.torus(.45,Color("a5dbae"));root.add_child(prey_marks[id])
+			prey_marks[id].global_position=prey.position+Vector3.UP*.06
 		var destination: Vector3=actor.kit.pet_position
 		wolf.global_position=destination if wolf.global_position.distance_to(destination)>4 else wolf.global_position.lerp(destination,minf(1,delta*16))
 		var speed=destination.distance_to(previous_pet)/maxf(0.001,delta)
-		var target=actor.arena.actors.get(actor.kit.pet_target if actor.kit.marks.has(actor.kit.pet_target) else actor.target_id)
-		var biting=target!=null and target.enemy and target.alive() and destination.distance_to(target.position)<1.5 and actor.kit.pet_recall<=0
+		var target=actor.arena.actors.get(actor.kit.pet_action_target) if actor.kit.pet_action_time>0 else actor.kit.active_pet_target()
+		var biting=actor.kit.pet_action_time>0 and target!=null and target.enemy and target.alive() and actor.kit.pet_recall<=0
 		var direction: Vector3=(target.global_position-wolf.global_position) if biting else destination-previous_pet
 		if direction.length_squared()>0.00001:wolf.rotation.y=lerp_angle(wolf.rotation.y,atan2(-direction.x,-direction.z),minf(1,delta*12))
 		if wolf_player!=null:
 			var clip="attack" if biting else ("run" if speed>0.2 else "idle")
-			if wolf_player.current_animation!=clip or not wolf_player.is_playing():wolf_player.play(clip,0.1)
-			wolf_player.speed_scale=clampf(speed/2.0,0.8,2.2) if clip=="run" else 1.0
+			if wolf_player.current_animation!=clip or not wolf_player.is_playing() or (biting and wolf_action_serial!=actor.kit.pet_action_serial):wolf_player.play(clip,0.1)
+			wolf_action_serial=actor.kit.pet_action_serial
+			wolf_player.speed_scale=clampf(speed/2.0,0.8,2.2) if clip=="run" else (1.3 if actor.kit.buffs.has("hunt") and clip=="attack" else 1.0)
 		previous_pet=destination
+	for index in aim_marks.size():
+		aim_marks[index].visible=index<actor.kit.count("aim")
+		aim_marks[index].global_position=actor.weapon_position()+Vector3((index-1)*.07,.16,0)
 	if turret!=null:
 		turret.visible=actor.kit.device_time>0;turret.global_position=actor.kit.device
 		var targets=actor.kit.enemies(actor.kit.device,6)

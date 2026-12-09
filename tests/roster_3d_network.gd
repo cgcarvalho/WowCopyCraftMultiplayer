@@ -55,7 +55,10 @@ func own():
 func flow() -> void:
 	await until(func(): return own() != null and own().hero_id == "Charger" and arena.actors[1].hero_id == "Teo")
 	check(own().max_hp == 130 and arena.actors[1].max_hp == 115, "different class models and health replicate")
-	check(arena.phase == "active" and arena.actors[1].kit.beacon_time > 8, "late join restores Engineer beacon and active round")
+	# Client startup may take more than two seconds; validate the live state,
+	# coordinates and paid cost rather than imposing a loading-speed threshold.
+	var host=arena.actors[1]
+	check(arena.phase == "active" and host.kit.beacon_time > 0 and host.kit.beacon_time <= 10 and host.kit.beacon == Vector3.ZERO and host.fury == 80, "late join restores the live Engineer beacon, coordinates and paid cost")
 	setup.rpc_id(1, 1)
 	await until(func(): return stage == 1)
 	await pause(0.1)

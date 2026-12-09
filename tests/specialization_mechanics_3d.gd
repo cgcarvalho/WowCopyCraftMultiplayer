@@ -108,7 +108,7 @@ func _ready() -> void:
 	hero.kit.counters.bond=5;hero.cast("pack_bite",-1)
 	check(hero.kit.count("bond")==0,"Coordinated Bite spends Bond through the normal command path")
 	hero.hp=60;hero.kit.counters.bond=3;hero.cast("pack_recall",1)
-	check(hero.kit.pet_recall==3 and hero.shield==18 and hero.hp==75,"Recall converts three Bond into protection and its chosen healing talent")
+	check(hero.kit.pet_recall==3 and hero.shield==20 and hero.hp==60,"Recall converts three Bond into the approved base shield without an unselected healing talent")
 	hero=fresh("storm")
 	for index in 4:hero.cooldowns.clear();hero.cast("storm_bolt",-1);advance(hero,.85)
 	check(hero.kit.count("charge")==4 and hero.kit.crystals==0,"Thunder builds electrical Charge independently from Frost crystals")

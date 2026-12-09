@@ -168,6 +168,7 @@ func set_build(value: Dictionary) -> bool:
 func specialization_script() -> String:
 	if hero_id=="Aurora":return "AuroraKit3D"
 	if hero_id=="Charger":return "ChargerKit3D"
+	if hero_id=="Lulu":return "LuluKit3D"
 	return "SpecializationKit3D"
 
 func ability(id: String) -> Dictionary:

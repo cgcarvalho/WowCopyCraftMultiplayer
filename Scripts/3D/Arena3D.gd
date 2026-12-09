@@ -755,6 +755,8 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 	if skill.begins_with("blood_"):color=Color("c83758")
 	if skill.begins_with("storm_"):color=Color("8be1ff")
 	var original=skill
+	if skill in ["pack_bite","pack_pounce"]:return # The wolf animates the command when it reaches its victim.
+	if skill=="pack_impact":skill="impact"
 	if skill=="venge_debt_burst":skill="ice_shatter"
 	if TalentTree3D.SKILLS.has(skill):
 		var aliases={"aff_corruption":"corruption","aff_agony":"curse_of_death","aff_haunt":"shadow_bolt","aff_epidemic":"soul_reap","dest_bolt":"shadow_bolt","dest_chaos":"shadow_bolt","dest_cataclysm":"valve_burst","dest_veil":"blade_guard","guard_taunt":"blade_guard","guard_wall":"arrow_rain","prot_ground":"arrow_rain","holy_beacon":"holy_light","holy_pulse":"divine_dawn","holy_dawn":"divine_dawn","holy_communion":"holy_light","blood_rend":"twin_cross","blood_leech":"second_wind","blood_hemorrhage":"twin_cross","blood_dance":"blade_dance","marks_disengage":"steel_step","storm_bolt":"frost_lance","storm_chain":"lightning_impact","storm_step":"steel_step","storm_tempest":"storm_tempest","storm_judgment":"lightning_impact"}
@@ -764,6 +766,7 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 		if original=="prot_ground":
 			skill="consecration"
 			if actor.ability(original).mode=="SELF":point=actor.position
+		if original in ["pack_recall","pack_hunt"]:skill="blade_guard";target=id
 	if skill.begins_with("jefferson_"):
 		color = Color("7ddcff") if skill == "jefferson_lance" else Color("bc73ff")
 	elif skill == "second_wind":

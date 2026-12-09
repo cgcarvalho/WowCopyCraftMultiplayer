@@ -408,6 +408,7 @@ func _process(delta: float) -> void:
 		if id=="aff_haunt" and player.kit!=null:instant_proc=player.kit.buffs.has("haunt_proc")
 		if instant_proc:cd=0
 		var instant_cast=instant_proc or (id=="holy_mend" and player.kit!=null and player.kit.buffs.has("grace_proc") and player.kit.cast_id!=id)
+		if id=="marks_aim" and float(skill.cast)==0:instant_cast=true
 		var available = player.alive() and cd <= 0 and player.fury >= int(skill.mana)
 		var beacon_missing = id=="overload" and (player.kit.beacon_time<=0 or player.position.distance_to(player.kit.beacon)>4.8)
 		available=available and not beacon_missing

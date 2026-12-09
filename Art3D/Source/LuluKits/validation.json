@@ -1,0 +1,46 @@
+{
+  "validated_on": "2026-12-08",
+  "base_commit": "2fa2dcf",
+  "engine": "Godot 4.7.1 stable",
+  "regression": {
+    "suites": 64,
+    "checks": 4025,
+    "final_failures": 0,
+    "log": "validation.log",
+    "execution": "Initial batch completed 50 suites; after correcting the legacy roster test, the remaining 14 suites passed."
+  },
+  "legacy_test_correction": {
+    "suite": "roster_3d_network",
+    "observed": "The beacon replicated correctly with 7.1167 seconds remaining, position (0,0,0) and 80 Pressure.",
+    "correction": "Replaced the client loading-speed threshold (>8 seconds remaining) with live lifetime (0<t<=10), expected position, active round and paid resource checks. No Engineer production change."
+  },
+  "lulu": {
+    "offline_checks": 132,
+    "network_checks": 18,
+    "talent_builds": 16,
+    "specializations": [
+      "precision",
+      "pack"
+    ],
+    "talents": 12
+  },
+  "native_preview": {
+    "renderer": "Vulkan Forward+",
+    "gpu": "NVIDIA GeForce RTX 3070",
+    "failures": 0,
+    "captures": 11,
+    "window_sizes": [
+      "1280x720",
+      "800x600",
+      "960x540"
+    ],
+    "log": "preview.log"
+  },
+  "screenshots": [
+    "precision-talents-1280.png",
+    "pack-talents-1280.png",
+    "precision-cast.png",
+    "precision-critical.png",
+    "pack-hunt.png"
+  ]
+}

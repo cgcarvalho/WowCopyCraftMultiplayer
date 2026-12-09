@@ -40,14 +40,14 @@ const TREES = {
 		[["blood_stack","Feridas profundas","Dilacerar acumula até 4 sangramentos."],["blood_spread","Rastro de sangue","Inimigos derrotados espalham seu sangramento para até 2 inimigos próximos."]],
 		[["blood_heal","Sangue vital","Sangria também cura o aliado mais ferido a até 3 m."],["blood_hunt","Caçada persistente","Passo Cortante renova seus sangramentos no alvo atingido."]],
 		[["blood_burst","Hemorragia interna","Hemorragia consome os sangramentos e recupera 15 Fúria se o alvo sobreviver."],["blood_dance","Dança carmesim","Troca Hemorragia por Dança Carmesim: aplica e renova sangramentos em área por 4 s."]]]},
-	"precision": {"hero":"Lulu", "name":"Precisão", "role":"Tiros e posicionamento", "mechanic":"Parada, seus básicos geram Mira até 3. Tiro Preciso consome Mira para causar dano adicional; use Recuar para criar distância.", "skills":["marks_aim","marks_pierce","marks_disengage","marks_deadeye"], "alternate":"marks_rain", "stats":{"hp":100,"damage":8,"regen":8}, "nodes":[
-		[["marks_mobile","Disparo preparado","Com 3 de Mira, Tiro Preciso é instantâneo."],["marks_pierce","Perfuração","Tiro Preciso fortalecido atinge mais 1 inimigo atrás do alvo."]],
-		[["marks_evade","Recuo calculado","Recuar preserva sua Mira e concede 1 carga."],["marks_reload","Recarga tática","Recuar recupera 20 de Foco."]],
-		[["marks_deadeye","Olho de águia","Tiro Mortal devolve metade da recarga se derrotar o alvo."],["marks_rain","Chuva de aço","Troca Tiro Mortal por Chuva de Aço: ataques sucessivos na área escolhida."]]]},
-	"pack": {"hero":"Lulu", "name":"Matilha", "role":"Companheiro e comandos", "mechanic":"Seu lobo acompanha e ataca seu alvo. Ataques coordenados geram Vínculo; comandos gastam essas cargas para fortalecer a dupla.", "skills":["pack_mark","pack_bite","pack_recall","pack_hunt"], "alternate":"pack_pounce", "stats":{"hp":110,"damage":5,"regen":8}, "nodes":[
-		[["pack_frenzy","Predador marcado","O lobo ataca mais rápido o alvo da Marca da Caça."],["pack_guard","Companheiro guardião","Próximo de você, o lobo concede 10% de redução de dano."]],
-		[["pack_mend","Vínculo restaurador","Reunir cura você em 5 por carga de Vínculo consumida."],["pack_flank","Ataque pelos flancos","Mordida causa dano adicional se o lobo estiver a mais de 2 m de você."]],
-		[["pack_hunt","Caçada conjunta","Durante Caçada, seus básicos também geram Vínculo."],["pack_pounce","Bote da matilha","Troca Caçada por Bote: o lobo salta entre até 3 inimigos marcando todos."]]]},
+	"precision": {"hero":"Lulu", "name":"Precisão", "role":"Tiros fortes e críticos", "mechanic":"Básicos acertados parada geram até 3 Mira por 8 s. Tiro Preciso gasta as cargas. Andar remove Mira; básicos e tiros diretos têm 20% de crítico, com dano dobrado.", "skills":["marks_aim","marks_pierce","marks_disengage","marks_deadeye"], "alternate":"marks_rain", "stats":{"hp":100,"damage":8,"regen":8}, "nodes":[
+		[["marks_mobile","Disparo preparado","Com 3 Mira, Tiro Preciso fica instantâneo. Mantém 20% de crítico; com menos cargas, conjura por 1 s."],["marks_critical","Mira letal","Com 3 Mira, Tiro Preciso tem crítico garantido: 96 de dano antes de reduções. Mantém a conjuração de 1 s."]],
+		[["marks_evade","Recuo calculado","Recuar preserva Mira e concede 1 carga, até 3, renovando seus 8 s. Andar normalmente continua removendo as cargas."],["marks_reload","Recarga tática","Recuar recupera 25 Foco e sua recarga cai de 12 para 10 s. Continua removendo Mira."]],
+		[["marks_deadeye","Olho de águia","Disparo Fatal passa a consumir Mira: +10 de dano por carga, até 90 antes de críticos. Não herda o crítico garantido de Tiro Preciso."],["marks_rain","Chuva de Aço","Substitui R por seis salvas de 10 de dano, uma por segundo, em 2,2 m. Não crita nem gasta Mira. Conjuração 1 s, recarga 35 s e 40 Foco."]]]},
+	"pack": {"hero":"Lulu", "name":"Matilha", "role":"Lulu e lobo", "mechanic":"O lobo permanente gera até 5 Vínculos com suas mordidas básicas, no máximo 1 por segundo. Expiram após 8 s sem geração. Mordida gasta cargas em dano; Reunir, em proteção.", "skills":["pack_mark","pack_bite","pack_recall","pack_hunt"], "alternate":"pack_pounce", "stats":{"hp":110,"damage":5,"regen":8}, "nodes":[
+		[["pack_frenzy","Predador marcado","Contra a presa marcada, o lobo morde a cada 0,85 s em vez de 1,1 s, antes da aceleração do R. Vínculo continua limitado a 1 por segundo."],["pack_guard","Companheiro guardião","Com o lobo a até 2 m, Lulu recebe 10% menos dano. Combina com Reunir."]],
+		[["pack_sync","Ataque sincronizado","Mordida Coordenada com 5 Vínculos causa 25% mais dano. Com menos cargas, mantém o dano normal."],["pack_mend","Vínculo restaurador","Reunir também cura 5 por Vínculo consumido, até 25, mantendo seu escudo."]],
+		[["pack_hunt","Liderança de alfa","Ativar Caçada Conjunta concede 3 Vínculos, até 5, renova seus 8 s e conclui a recarga de Mordida Coordenada uma vez. A mordida continua custando 20 Foco."],["pack_pounce","Bote da Matilha","Substitui R por botes em até 3 inimigos próximos: 22 de dano cada e Marca por 8 s em todos. Não concede os bônus da Caçada. Recarga 35 s e 35 Foco."]]]},
 	"frost": {"hero":"Gandalfalo", "name":"Gelo", "role":"Críticos e preparação", "mechanic":"Resfrie o alvo para aumentar críticos, gere Cristais e consuma-os no Estilhaçar. A Armadura abre sua janela ofensiva.", "skills":["frost_lance","ice_shatter","glacial_armor","blizzard"], "alternate":"frost_glacier", "stats":{}, "nodes":[
 		[["frost_echo","Fragmentação","Lança de Gelo crítica atinge mais 1 inimigo próximo por metade do dano."],["frost_store","Cristais persistentes","Estilhaçar com 3 cristais preserva 1 antes de conceder a recompensa do crítico."]],
 		[["frost_shield","Armadura reativa","A primeira absorção da Armadura concede 1 Cristal."],["frost_focus","Precisão prolongada","Cada crítico durante Precisão Glacial prolonga o bônus em 0,5 s, até 9 s."]],
@@ -112,16 +112,16 @@ const SKILLS = {
 	"blood_leech":["Sangria",9,20,0,"SELF",0,0,200,0,"Blood:2","blade_guard","Provoca um tick imediato dos seus sangramentos em inimigos próximos e cura 4 por alvo."],
 	"blood_hemorrhage":["Hemorragia",30,45,0,"ENEMY",180,0,0,0,"Blood:3","twin_cross","Consome seu sangramento no alvo, causando todo o dano restante imediatamente."],
 	"blood_dance":["Dança Carmesim",40,55,0,"SELF",0,2,170,4,"Blood:3","blade_dance","Quatro pulsos que aplicam e renovam sangramentos nos inimigos próximos."],
-	"marks_aim":["Tiro Preciso",4,20,1,"ENEMY",750,26,0,0,"Lulu:0","aimed_shot","26 de dano +7 por Mira consumida. Parada, básicos geram Mira até 3."],
-	"marks_pierce":["Flecha Perfurante",8,20,0,"ENEMY",750,20,200,0,"Lulu:2","multishot","20 de dano em até 2 inimigos alinhados com o alvo."],
-	"marks_disengage":["Recuar",12,10,0,"SELF",0,0,0,0,"Lulu:1","poison_arrow","Recua até 2 m sem atravessar obstáculos. Movimento remove Mira salvo talento."],
-	"marks_deadeye":["Tiro Mortal",35,40,1.3,"ENEMY",800,62,0,0,"Lulu:0","aimed_shot","62 de dano direto em um alvo distante."],
-	"marks_rain":["Chuva de Aço",35,40,1,"GROUND",750,12,200,6,"Lulu:3","arrow_rain","Seis salvas de 12 de dano na área escolhida."],
-	"pack_mark":["Marca da Caça",5,10,0,"ENEMY",700,8,0,8,"Pack:0","poison_arrow","8 de dano e marca o alvo por 8 s, direcionando seu lobo até ele."],
-	"pack_bite":["Mordida Coordenada",6,15,0,"ENEMY",700,14,0,0,"Pack:1","multishot","Comanda uma mordida quando o lobo está perto do alvo; consome Vínculo para causar mais dano."],
-	"pack_recall":["Reunir",10,0,0,"SELF",0,0,0,3,"Pack:2","poison_arrow","Chama o lobo de volta por 3 s e consome Vínculo para proteger você."],
-	"pack_hunt":["Caçada Conjunta",35,35,0,"SELF",0,0,0,8,"Pack:3","arrow_rain","Por 8 s, você e o lobo atacam mais rápido; o lobo também causa mais dano."],
-	"pack_pounce":["Bote da Matilha",30,35,0,"ENEMY",700,22,200,0,"Pack:1","multishot","O lobo avança e morde até 3 inimigos próximos. Marca todos os atingidos."],
+	"marks_aim":["Tiro Preciso",4,20,1,"ENEMY",750,24,0,0,"Lulu:0","aimed_shot","24 de dano +8 por Mira consumida, até 48 antes de críticos. Conjuração interrompida ao andar; custo e recarga entram ao concluir."],
+	"marks_pierce":["Flecha Perfurante",8,20,0,"ENEMY",750,18,0,0,"Lulu:2","multishot","18 de dano em até 3 inimigos alinhados. Não gera nem gasta Mira; cada alvo pode receber um crítico."],
+	"marks_disengage":["Recuar",12,0,0,"SELF",0,0,0,0,"Lulu:1","poison_arrow","Recua até 2 m sem atravessar obstáculos. Remove Mira; não custa Foco."],
+	"marks_deadeye":["Disparo Fatal",35,40,1.2,"ENEMY",800,60,0,0,"Lulu:0","aimed_shot","60 de dano em um alvo, com 20% de crítico. Andar interrompe a conjuração. No kit base, não gasta Mira."],
+	"marks_rain":["Chuva de Aço",35,40,1,"GROUND",750,10,220,6,"Lulu:3","arrow_rain","Área fixa de 2,2 m: seis salvas de 10 de dano, uma por segundo. Não crita nem gera ou gasta Mira."],
+	"pack_mark":["Marca da Caça",5,10,0,"ENEMY",700,8,0,8,"Pack:0","poison_arrow","8 de dano e Marca por 8 s. Seu lobo ataca essa presa e causa 20% mais dano nela. Uma Marca normal por Lulu."],
+	"pack_bite":["Mordida Coordenada",6,20,0,"ENEMY",700,16,0,0,"Pack:1","multishot","O lobo alcança a presa e morde: 16 de dano +5 por Vínculo consumido, até 41 antes de bônus. Gasta todas as cargas ao executar a mordida."],
+	"pack_recall":["Reunir",12,0,0,"SELF",0,8,0,3,"Pack:2","poison_arrow","Chama o lobo de volta por 3 s. Consome todos os Vínculos para conceder 8 de escudo +4 por carga, até 28, por 4 s. Substitui o restante desse escudo."],
+	"pack_hunt":["Caçada Conjunta",35,35,0,"SELF",0,0,0,8,"Pack:3","arrow_rain","Por 8 s, Lulu e lobo atacam 30% mais rápido e o lobo causa 25% mais dano. Mantém os comandos disponíveis."],
+	"pack_pounce":["Bote da Matilha",35,35,0,"ENEMY",700,22,250,8,"Pack:1","multishot","O lobo alcança até 3 inimigos distintos a até 2,5 m da presa principal: 22 de dano cada e Marca por 8 s em todos. Não gasta Vínculo nem concede bônus da Caçada."],
 	"frost_glacier":["Ruptura Glacial",35,35,0,"SELF",0,18,300,0,"Gandalfalo:1","ice_shatter","Consome seus Resfriamentos em inimigos a até 3 m: 18 de dano +12 por marca."],
 	"storm_bolt":["Relâmpago",2,9,0.65,"ENEMY",650,16,0,0,"Storm:0","frost_lance","16 de dano elétrico e 1 Carga ao acertar. Máximo de 4 Cargas."],
 	"storm_chain":["Corrente Elétrica",7,18,0,"ENEMY",650,14,230,0,"Storm:1","ice_shatter","Consome Carga. Atinge até 3 inimigos, com +4 de dano por carga consumida."],
@@ -171,6 +171,25 @@ static func default_build(hero: String) -> Dictionary:
 static func build_ability(build: Dictionary,id: String) -> Dictionary:
 	var skill=HeroCatalog3D.ability(id).duplicate(true)
 	if skill.is_empty() or build.is_empty():return skill
+	if TREES[build.spec].hero=="Lulu":
+		match id:
+			"marks_aim":
+				if has(build,"marks_mobile"):skill.description+=" Com 3 Mira, fica instantâneo e mantém 20% de crítico."
+				if has(build,"marks_critical"):skill.description+=" Com 3 Mira, o crítico é garantido: 96 antes de reduções; mantém a conjuração."
+			"marks_disengage":
+				if has(build,"marks_evade"):skill.description="Recua até 2 m, preserva Mira e dá mais 1 carga, até 3, renovando seus 8 s. Andar normalmente ainda remove as cargas. Respeita obstáculos."
+				if has(build,"marks_reload"):skill.cd=10;skill.description="Recua até 2 m e recupera 25 Foco, até 100. Remove Mira e respeita obstáculos."
+			"marks_deadeye":
+				if has(build,"marks_deadeye"):skill.description="60 de dano +10 por Mira consumida, até 90 antes de críticos. 20% de crítico; não herda o crítico garantido de Tiro Preciso. Andar interrompe a conjuração."
+			"pack_mark":
+				if has(build,"pack_frenzy"):skill.description+=" O intervalo básico do lobo passa de 1,1 para 0,85 s contra a presa marcada, antes da aceleração do R."
+			"pack_bite":
+				if has(build,"pack_sync"):skill.description+=" Com 5 Vínculos, essa mordida causa 25% mais dano."
+			"pack_recall":
+				if has(build,"pack_mend"):skill.description+=" Também cura 5 por Vínculo consumido, até 25."
+			"pack_hunt":
+				if has(build,"pack_hunt"):skill.description+=" Ao ativar, ganha 3 Vínculos, até 5, renova seus 8 s e conclui a recarga de Mordida Coordenada uma vez."
+		return skill
 	if TREES[build.spec].hero=="Charger":
 		match id:
 			"prot_throw":
