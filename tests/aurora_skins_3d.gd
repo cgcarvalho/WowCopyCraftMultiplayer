@@ -65,6 +65,7 @@ func _ready() -> void:
 		check(SkinCatalog3D.valid(hero, "original"), hero + " retains its original appearance")
 		if hero != "Aurora":
 			var expected: Array = SkinCatalog3D.CHARGER if hero == "Charger" else ["original"]
+			if hero == "Lulu": expected = SkinCatalog3D.LULU
 			check(SkinCatalog3D.choices(hero) == expected and not SkinCatalog3D.valid(hero, "snow"), hero + " keeps its own cosmetics and cannot equip Aurora's costume")
 	for invalid in ["", "../Aurora", "res://Art3D/Jefferson/Jefferson.glb", "SCARLET", "unknown"]:
 		check(not SkinCatalog3D.valid("Aurora", invalid) and SkinCatalog3D.normalize("Aurora", invalid) == "original", "unrecognized cosmetic identifier is rejected: " + invalid)

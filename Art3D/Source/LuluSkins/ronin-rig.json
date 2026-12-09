@@ -1,0 +1,44 @@
+{
+  "hero": "Lulu",
+  "skin": "ronin",
+  "source_sha256": "ba5a95537dd9398a9109ab9de5356d2ba3c288b8884522b4e538bd28acd80b33",
+  "source_maps": "Original 4K costume PBR, original 2K head PBR; segmentation textures unused",
+  "head_sha256": "b016f1a507fbcd093b38132c38a50273561797d5ec524c377c574bb633b89f85",
+  "head_translation": [
+    0,
+    0,
+    0
+  ],
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "dash",
+    "spin",
+    "guard",
+    "cross",
+    "cast",
+    "shoot",
+    "dual_attack",
+    "hit",
+    "death",
+    "attack",
+    "backpedal",
+    "strafe_left",
+    "strafe_right",
+    "aimed_shot",
+    "poison_arrow",
+    "multishot",
+    "arrow_rain",
+    "prepare_aimed_shot",
+    "prepare_arrow_rain"
+  ],
+  "continuous_seams": 5831,
+  "equipment_bones": {
+    "Lulu_Bow": "LeftHand",
+    "Lulu_Arrow": "RightHand",
+    "Lulu_Quiver": "Spine2"
+  },
+  "triangles": 111612,
+  "output_sha256": "83f6bbc99f97800961a4fdb6c36021a2c850e582280e3504fa1b5ab7340e2db1"
+}

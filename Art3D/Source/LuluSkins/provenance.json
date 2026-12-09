@@ -1,0 +1,492 @@
+{
+  "hero": "Lulu",
+  "date": "2026-12-09",
+  "branch": "feat/godot-3d",
+  "generation_parameters": {
+    "family": "hd",
+    "model_version": "v3.5-20261108",
+    "geometry_quality": "detailed",
+    "face_limit": 500000,
+    "texture": true,
+    "texture_quality": "detailed",
+    "pbr": true,
+    "delight": true,
+    "quad": false
+  },
+  "head": {
+    "source_model": "01a229e8-2d42-736f-bdab-467e4465aea4",
+    "source_file": "Art3D/Source/Unified/Lulu-decoded.glb",
+    "segment_task": "01a25afe-4e0b-75ce-af06-386660974bb7",
+    "segment_model": "01a25aff-3e44-71c9-8bc7-deb82a770bcc",
+    "export": "01a25b01-2b42-7850-a66f-ea6b15096804",
+    "resolution": 2048,
+    "identity": "Unchanged original Lulu face and hair; only collar translation permitted"
+  },
+  "models": [
+    {
+      "id": "corsair",
+      "creating_tool": "tripo_image_to_model",
+      "idempotency_key": "lulu-skins-20261209-corsair-hd-v35-01",
+      "segmentation": {
+        "create_time": "2026-12-09T13:37:37.52Z",
+        "finish_time": "2026-12-09T13:38:57.284Z",
+        "model_family": "hd",
+        "model_ids": [
+          "01a25b07-5683-720c-b74b-08003dbd0a4d"
+        ],
+        "model_version": "v2.0-20260430",
+        "status": "success",
+        "task_id": "01a25b06-1e90-7b7d-a1ab-27d6cbe65e13",
+        "task_type": "segment_model",
+        "update_time": "2026-12-09T13:38:57.284Z"
+      },
+      "segmentation_export": {
+        "create_time": "2026-12-09T13:39:19.59Z",
+        "export_id": "01a25b07-f754-7be5-a067-9a9f94024ade",
+        "finish_time": "2026-12-09T13:39:38.454Z",
+        "model_family": "hd",
+        "model_ids": [],
+        "model_version": "default",
+        "status": "success",
+        "task_id": "01a25b07-ad5f-7749-925a-e1b3cec385ac",
+        "task_type": "export_model",
+        "update_time": "2026-12-09T13:39:38.454Z"
+      },
+      "master_sha256": "3265b494f57e562252a1557a47c907328c81f95cec0de3c6ce5f94b9534e33fc",
+      "parts_sha256": "dba87e7c9e495d41b3cbef5072d7039abbfe3fc2fb6fcd0d155a2ec5397b13eb",
+      "downloaded_fbx_sha256": "9bd31b4c197d4e626fd412456fcdd4f4f203cd454839cc966ebbbdfc9f441717",
+      "runtime_sha256": "c93501dd1fd2ecf2b1ba39e4600cff1d375c5d9b9035aefc2495f9f892214655",
+      "rig": {
+        "hero": "Lulu",
+        "skin": "corsair",
+        "source_sha256": "3265b494f57e562252a1557a47c907328c81f95cec0de3c6ce5f94b9534e33fc",
+        "source_maps": "Original 4K costume PBR, original 2K head PBR; segmentation textures unused",
+        "head_sha256": "b016f1a507fbcd093b38132c38a50273561797d5ec524c377c574bb633b89f85",
+        "head_translation": [
+          0,
+          0,
+          0
+        ],
+        "bones": 18,
+        "clips": [
+          "idle",
+          "run",
+          "dash",
+          "spin",
+          "guard",
+          "cross",
+          "cast",
+          "shoot",
+          "dual_attack",
+          "hit",
+          "death",
+          "attack",
+          "backpedal",
+          "strafe_left",
+          "strafe_right",
+          "aimed_shot",
+          "poison_arrow",
+          "multishot",
+          "arrow_rain",
+          "prepare_aimed_shot",
+          "prepare_arrow_rain"
+        ],
+        "continuous_seams": 6456,
+        "equipment_bones": {
+          "Lulu_Bow": "LeftHand",
+          "Lulu_Arrow": "RightHand",
+          "Lulu_Quiver": "Spine2"
+        },
+        "triangles": 112893,
+        "output_sha256": "c93501dd1fd2ecf2b1ba39e4600cff1d375c5d9b9035aefc2495f9f892214655"
+      },
+      "model_id": "01a25ae5-baca-71c5-949e-fead65d40fae",
+      "generation_task_id": "01a25ae4-0e0d-709b-b0a9-9b4c59e75810",
+      "export_task_id": "01a25ae8-87b1-7808-a4bf-b66823e2dc8f",
+      "export_id": "01a25ae8-bb30-7aa1-b5d1-7b143ec3af6d",
+      "export_parameters": {
+        "format": "fbx",
+        "fbx_preset": "blender",
+        "texture_packaging": "embedded",
+        "texture_size": 4096,
+        "pack_uv": false
+      },
+      "export_idempotency_key": "lulu-skins-20261209-corsair-blender-fbx-01",
+      "segmentation_idempotency_key": "lulu-skins-20261209-corsair-segment-01",
+      "segmentation_export_idempotency_key": "lulu-skins-20261209-corsair-parts-fbx-01",
+      "status": "success"
+    },
+    {
+      "id": "ronin",
+      "creating_tool": "tripo_image_to_model",
+      "idempotency_key": "lulu-skins-20261209-ronin-hd-v35-01",
+      "segmentation": {
+        "create_time": "2026-12-09T13:40:59.709Z",
+        "finish_time": "2026-12-09T13:42:49.335Z",
+        "model_family": "hd",
+        "model_ids": [
+          "01a25b0a-e0f5-7d26-9598-a76905d99f44"
+        ],
+        "model_version": "v2.0-20260430",
+        "status": "success",
+        "task_id": "01a25b09-3464-7a05-ba94-00b0779c832d",
+        "task_type": "segment_model",
+        "update_time": "2026-12-09T13:42:49.335Z"
+      },
+      "segmentation_export": {
+        "create_time": "2026-12-09T13:43:23.771Z",
+        "export_id": "01a25b0b-fe74-7bc6-804b-16c4817488d9",
+        "finish_time": "2026-12-09T13:44:02.422Z",
+        "model_family": "hd",
+        "model_ids": [],
+        "model_version": "default",
+        "status": "success",
+        "task_id": "01a25b0b-672b-7557-9204-7dcf0780c4cc",
+        "task_type": "export_model",
+        "update_time": "2026-12-09T13:44:02.422Z"
+      },
+      "master_sha256": "ba5a95537dd9398a9109ab9de5356d2ba3c288b8884522b4e538bd28acd80b33",
+      "parts_sha256": "e9505bdfdf837abd768fae5768b953a55e6002856cfbf691046d3d02b20b9985",
+      "downloaded_fbx_sha256": "235d737b2a53facc696a8dd0e5adec18e587238f1d39b3e68c6c3271dc117393",
+      "runtime_sha256": "83f6bbc99f97800961a4fdb6c36021a2c850e582280e3504fa1b5ab7340e2db1",
+      "rig": {
+        "hero": "Lulu",
+        "skin": "ronin",
+        "source_sha256": "ba5a95537dd9398a9109ab9de5356d2ba3c288b8884522b4e538bd28acd80b33",
+        "source_maps": "Original 4K costume PBR, original 2K head PBR; segmentation textures unused",
+        "head_sha256": "b016f1a507fbcd093b38132c38a50273561797d5ec524c377c574bb633b89f85",
+        "head_translation": [
+          0,
+          0,
+          0
+        ],
+        "bones": 18,
+        "clips": [
+          "idle",
+          "run",
+          "dash",
+          "spin",
+          "guard",
+          "cross",
+          "cast",
+          "shoot",
+          "dual_attack",
+          "hit",
+          "death",
+          "attack",
+          "backpedal",
+          "strafe_left",
+          "strafe_right",
+          "aimed_shot",
+          "poison_arrow",
+          "multishot",
+          "arrow_rain",
+          "prepare_aimed_shot",
+          "prepare_arrow_rain"
+        ],
+        "continuous_seams": 5831,
+        "equipment_bones": {
+          "Lulu_Bow": "LeftHand",
+          "Lulu_Arrow": "RightHand",
+          "Lulu_Quiver": "Spine2"
+        },
+        "triangles": 111612,
+        "output_sha256": "83f6bbc99f97800961a4fdb6c36021a2c850e582280e3504fa1b5ab7340e2db1"
+      },
+      "model_id": "01a25afc-5a4c-746b-8fb6-6f7ace63d372",
+      "generation_task_id": "01a25afa-81f7-7d8c-94ae-265534777b1f",
+      "export_task_id": "01a25afd-96a4-7401-b962-817e54997d9b",
+      "export_id": "01a25afd-dcb7-7cf1-898b-8b203561fbe4",
+      "export_parameters": {
+        "format": "fbx",
+        "fbx_preset": "blender",
+        "texture_packaging": "embedded",
+        "texture_size": 4096,
+        "pack_uv": false
+      },
+      "export_idempotency_key": "lulu-skins-20261209-ronin-blender-fbx-01",
+      "segmentation_idempotency_key": "lulu-skins-20261209-ronin-segment-01",
+      "segmentation_export_idempotency_key": "lulu-skins-20261209-ronin-parts-fbx-01",
+      "status": "success"
+    },
+    {
+      "id": "solar",
+      "creating_tool": "tripo_image_to_model",
+      "idempotency_key": "lulu-skins-20261209-solar-hd-v35-01",
+      "segmentation": {
+        "create_time": "2026-12-09T13:41:45.808Z",
+        "finish_time": "2026-12-09T13:42:52.272Z",
+        "model_family": "hd",
+        "model_ids": [
+          "01a25b0a-ec6e-79e0-b403-9f453fb8ed26"
+        ],
+        "model_version": "v2.0-20260430",
+        "status": "success",
+        "task_id": "01a25b09-e874-72e0-8ada-7d83f4c64892",
+        "task_type": "segment_model",
+        "update_time": "2026-12-09T13:42:52.272Z"
+      },
+      "segmentation_export": {
+        "create_time": "2026-12-09T13:44:28.791Z",
+        "export_id": "01a25b0c-cedd-78b9-9b2a-3fe611066ab4",
+        "finish_time": "2026-12-09T13:44:55.775Z",
+        "model_family": "hd",
+        "model_ids": [],
+        "model_version": "default",
+        "status": "success",
+        "task_id": "01a25b0c-652b-7c16-9026-37e183f49030",
+        "task_type": "export_model",
+        "update_time": "2026-12-09T13:44:55.775Z"
+      },
+      "master_sha256": "3a7e1df93387c3ed36a36971a146d26091ebf0716adce3bdabfce1e3600a1c3f",
+      "parts_sha256": "24c2b619fd85473acace04083146b85d405aa276245cc47c44ead6ca7d87af7c",
+      "downloaded_fbx_sha256": "6ff504bd096a5aaceebdb36c08aabd8c908a3544ab5d2a52772e4302bb38e5e7",
+      "runtime_sha256": "847ec772b95d3d0aed1b06f6de32a6840d9f921d517d315ac4f2f6cfe42ead7e",
+      "rig": {
+        "hero": "Lulu",
+        "skin": "solar",
+        "source_sha256": "3a7e1df93387c3ed36a36971a146d26091ebf0716adce3bdabfce1e3600a1c3f",
+        "source_maps": "Original 4K costume PBR, original 2K head PBR; segmentation textures unused",
+        "head_sha256": "b016f1a507fbcd093b38132c38a50273561797d5ec524c377c574bb633b89f85",
+        "head_translation": [
+          0.02,
+          -0.01,
+          0
+        ],
+        "bones": 18,
+        "clips": [
+          "idle",
+          "run",
+          "dash",
+          "spin",
+          "guard",
+          "cross",
+          "cast",
+          "shoot",
+          "dual_attack",
+          "hit",
+          "death",
+          "attack",
+          "backpedal",
+          "strafe_left",
+          "strafe_right",
+          "aimed_shot",
+          "poison_arrow",
+          "multishot",
+          "arrow_rain",
+          "prepare_aimed_shot",
+          "prepare_arrow_rain"
+        ],
+        "continuous_seams": 6708,
+        "equipment_bones": {
+          "Lulu_Bow": "LeftHand",
+          "Lulu_Arrow": "RightHand",
+          "Lulu_Quiver": "Spine2"
+        },
+        "triangles": 112186,
+        "output_sha256": "847ec772b95d3d0aed1b06f6de32a6840d9f921d517d315ac4f2f6cfe42ead7e"
+      },
+      "model_id": "01a25b04-1ccd-714b-b144-40385cd89606",
+      "generation_task_id": "01a25b01-e9d2-7bee-828b-9785ecb2ebae",
+      "export_task_id": "01a25b05-77da-75d4-bb62-0feba87e0165",
+      "export_id": "01a25b05-cb48-7dc6-9cf2-59a4703d763c",
+      "export_parameters": {
+        "format": "fbx",
+        "fbx_preset": "blender",
+        "texture_packaging": "embedded",
+        "texture_size": 4096,
+        "pack_uv": false
+      },
+      "export_idempotency_key": "lulu-skins-20261209-solar-blender-fbx-01",
+      "segmentation_idempotency_key": "lulu-skins-20261209-solar-segment-01",
+      "segmentation_export_idempotency_key": "lulu-skins-20261209-solar-parts-fbx-01",
+      "status": "success"
+    },
+    {
+      "id": "nomad",
+      "creating_tool": "tripo_image_to_model",
+      "idempotency_key": "lulu-skins-20261209-nomad-hd-v35-01",
+      "segmentation": {
+        "create_time": "2026-12-09T13:43:22.698Z",
+        "finish_time": "2026-12-09T13:45:16.638Z",
+        "model_family": "hd",
+        "model_ids": [
+          "01a25b0d-205c-769b-ad7d-e2f596cc9ab3"
+        ],
+        "model_version": "v2.0-20260430",
+        "status": "success",
+        "task_id": "01a25b0b-62db-7ae4-a02f-3335981495be",
+        "task_type": "segment_model",
+        "update_time": "2026-12-09T13:45:16.638Z"
+      },
+      "segmentation_export": {
+        "create_time": "2026-12-09T13:46:25.406Z",
+        "export_id": "01a25b0e-a3f7-75b3-9ad5-9b0d3615647b",
+        "finish_time": "2026-12-09T13:46:55.865Z",
+        "model_family": "hd",
+        "model_ids": [],
+        "model_version": "default",
+        "status": "success",
+        "task_id": "01a25b0e-2cb0-76c7-82bd-116e7870e824",
+        "task_type": "export_model",
+        "update_time": "2026-12-09T13:46:55.865Z"
+      },
+      "master_sha256": "8dc57b9bbfddca7cb080ef802803d9a8f8de3c7c385106be03be0bbd84d37c71",
+      "parts_sha256": "a5b8a86b63c7c23e05592e71279aae132ae4609b8647c4e7488a061449f93f7a",
+      "downloaded_fbx_sha256": "f350889f7e9e89ce557b3b409e59dac3a4513d89eed5d2b867765ba5acf8b84f",
+      "runtime_sha256": "4cb665df48f655b4c3da689ffa52b448c91faefde805f49c846de6f553c7719a",
+      "rig": {
+        "hero": "Lulu",
+        "skin": "nomad",
+        "source_sha256": "8dc57b9bbfddca7cb080ef802803d9a8f8de3c7c385106be03be0bbd84d37c71",
+        "source_maps": "Original 4K costume PBR, original 2K head PBR; segmentation textures unused",
+        "head_sha256": "b016f1a507fbcd093b38132c38a50273561797d5ec524c377c574bb633b89f85",
+        "head_translation": [
+          0,
+          0,
+          0
+        ],
+        "bones": 18,
+        "clips": [
+          "idle",
+          "run",
+          "dash",
+          "spin",
+          "guard",
+          "cross",
+          "cast",
+          "shoot",
+          "dual_attack",
+          "hit",
+          "death",
+          "attack",
+          "backpedal",
+          "strafe_left",
+          "strafe_right",
+          "aimed_shot",
+          "poison_arrow",
+          "multishot",
+          "arrow_rain",
+          "prepare_aimed_shot",
+          "prepare_arrow_rain"
+        ],
+        "continuous_seams": 6220,
+        "equipment_bones": {
+          "Lulu_Bow": "LeftHand",
+          "Lulu_Arrow": "RightHand",
+          "Lulu_Quiver": "Spine2"
+        },
+        "triangles": 112037,
+        "output_sha256": "4cb665df48f655b4c3da689ffa52b448c91faefde805f49c846de6f553c7719a"
+      },
+      "model_id": "01a25b07-05cd-7b0b-ac62-9b17bcd65987",
+      "generation_task_id": "01a25b05-273e-7e38-9637-26fc9823ebbf",
+      "export_task_id": "01a25b07-ab68-7535-81c7-6b3a3e0f3349",
+      "export_id": "01a25b08-04a8-7588-ba16-335875dddecb",
+      "export_parameters": {
+        "format": "fbx",
+        "fbx_preset": "blender",
+        "texture_packaging": "embedded",
+        "texture_size": 4096,
+        "pack_uv": false
+      },
+      "export_idempotency_key": "lulu-skins-20261209-nomad-blender-fbx-01",
+      "segmentation_idempotency_key": "lulu-skins-20261209-nomad-segment-01",
+      "segmentation_export_idempotency_key": "lulu-skins-20261209-nomad-parts-fbx-01",
+      "status": "success"
+    },
+    {
+      "id": "astral",
+      "creating_tool": "tripo_image_to_model",
+      "idempotency_key": "lulu-skins-20261209-astral-hd-v35-01",
+      "segmentation": {
+        "create_time": "2026-12-09T13:43:23.236Z",
+        "finish_time": "2026-12-09T13:45:16.462Z",
+        "model_family": "hd",
+        "model_ids": [
+          "01a25b0d-1fac-7a7f-b9ab-797c0ee23862"
+        ],
+        "model_version": "v2.0-20260430",
+        "status": "success",
+        "task_id": "01a25b0b-6508-7b86-8358-3f97e28e37eb",
+        "task_type": "segment_model",
+        "update_time": "2026-12-09T13:45:16.462Z"
+      },
+      "segmentation_export": {
+        "create_time": "2026-12-09T13:46:25.913Z",
+        "export_id": "01a25b0e-99d8-77a7-a88f-d1dd2d44a317",
+        "finish_time": "2026-12-09T13:46:53.274Z",
+        "model_family": "hd",
+        "model_ids": [],
+        "model_version": "default",
+        "status": "success",
+        "task_id": "01a25b0e-2e9d-79f5-b132-99b975cedbfd",
+        "task_type": "export_model",
+        "update_time": "2026-12-09T13:46:53.274Z"
+      },
+      "master_sha256": "f9992a77b043c8fc5d77919e957271dc3f3e1a1078a795b48f179a236f03c53a",
+      "parts_sha256": "d4c1ec3993faa7a47f9e37463ea30592c4880ae622631d048d92deecec3e85bb",
+      "downloaded_fbx_sha256": "5378fba3874d330b6553a016f56d1a5427c836be4a283ed79b1e85a5294a4a19",
+      "runtime_sha256": "2ad88aca2cf1b67ec09ff2d3425918bcba03ee3130283af0c07b4d1bd67ffbae",
+      "rig": {
+        "hero": "Lulu",
+        "skin": "astral",
+        "source_sha256": "f9992a77b043c8fc5d77919e957271dc3f3e1a1078a795b48f179a236f03c53a",
+        "source_maps": "Original 4K costume PBR, original 2K head PBR; segmentation textures unused",
+        "head_sha256": "b016f1a507fbcd093b38132c38a50273561797d5ec524c377c574bb633b89f85",
+        "head_translation": [
+          0.01,
+          0,
+          0
+        ],
+        "bones": 18,
+        "clips": [
+          "idle",
+          "run",
+          "dash",
+          "spin",
+          "guard",
+          "cross",
+          "cast",
+          "shoot",
+          "dual_attack",
+          "hit",
+          "death",
+          "attack",
+          "backpedal",
+          "strafe_left",
+          "strafe_right",
+          "aimed_shot",
+          "poison_arrow",
+          "multishot",
+          "arrow_rain",
+          "prepare_aimed_shot",
+          "prepare_arrow_rain"
+        ],
+        "continuous_seams": 8171,
+        "equipment_bones": {
+          "Lulu_Bow": "LeftHand",
+          "Lulu_Arrow": "RightHand",
+          "Lulu_Quiver": "Spine2"
+        },
+        "triangles": 114320,
+        "output_sha256": "2ad88aca2cf1b67ec09ff2d3425918bcba03ee3130283af0c07b4d1bd67ffbae"
+      },
+      "model_id": "01a25b09-7835-769d-9cc1-66f0b04ea7c4",
+      "generation_task_id": "01a25b07-82ac-7ab0-9519-d1172031e561",
+      "export_task_id": "01a25b0a-1854-72f2-8066-d054baefbb83",
+      "export_id": "01a25b0a-4375-7dc4-bc50-08894cc8e7bf",
+      "export_parameters": {
+        "format": "fbx",
+        "fbx_preset": "blender",
+        "texture_packaging": "embedded",
+        "texture_size": 4096,
+        "pack_uv": false
+      },
+      "export_idempotency_key": "lulu-skins-20261209-astral-blender-fbx-01",
+      "segmentation_idempotency_key": "lulu-skins-20261209-astral-segment-01",
+      "segmentation_export_idempotency_key": "lulu-skins-20261209-astral-parts-fbx-01",
+      "status": "success"
+    }
+  ]
+}

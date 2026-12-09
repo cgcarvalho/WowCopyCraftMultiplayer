@@ -51,6 +51,18 @@ As referências aprovadas, os modelos originais do Tripo, a proveniência e as
 capturas de validação ficam em `Art3D/Source/AuroraSkins`; os modelos animados
 do jogo ficam em `Art3D/Aurora/Skins`.
 
+### Roupas alternativas da Lulu
+
+Escolha **Luluzinha** no carrossel e use a linha **VISUAL** para alternar entre
+**Original, Corsária das Marés, Ronin Escarlate, Valquíria Solar, Nômade das Dunas
+e Sentinela Astral**. As cinco roupas usam o rosto e o cabelo originais da Lulu,
+com roupas, arcos e aljavas próprios e texturas de roupa em 4K.
+As animações e os kits de **Precisão** e **Matilha**, incluindo as alternativas de R,
+acompanham todas as skins. A escolha é salva por personagem e sincronizada com
+o aliado, inclusive na entrada tardia e reconexão. Também é possível trocar no
+lobby ou entre rodadas. As fontes ficam em `Art3D/Source/LuluSkins` e os modelos
+jogáveis em `Art3D/Lulu/Skins`.
+
 ### Especializações e árvores de talentos 3D
 
 Abra **Talentos** na seleção ou no lobby. Charger tem três especializações;

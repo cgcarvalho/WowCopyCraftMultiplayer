@@ -1,0 +1,22 @@
+{
+  "normalize_height": 1.85,
+  "height": 1.75,
+  "remove_parts": ["tripo_part_3", "tripo_part_26"],
+  "profile": {"height": 1.75, "hip": 0.45, "shoulder": 0.76, "neck": 0.79,
+    "right": [-0.04, -0.145, 0.61], "left": [0.145, -0.13, 0.565],
+    "right_elbow": [-0.14, -0.03, 0.65], "left_elbow": [0.145, -0.02, 0.65]},
+  "sockets": [[0.155, -0.14, 0.575], [0.145, -0.13, 0.565]],
+  "equipment": {
+    "Lulu_Bow": ["tripo_part_22", "tripo_part_23", "tripo_part_15", "tripo_part_35"],
+    "Lulu_Arrow": ["tripo_part_30", "tripo_part_36", "tripo_part_40"],
+    "Lulu_Quiver": ["tripo_part_1", "tripo_part_16", "tripo_part_17", "tripo_part_18", "tripo_part_19", "tripo_part_28", "tripo_part_31", "tripo_part_42", "tripo_part_43", "tripo_part_44"]
+  },
+  "equipment_bones": {"Lulu_Bow": "LeftHand", "Lulu_Arrow": "RightHand", "Lulu_Quiver": "Spine2"},
+  "rigid_hand_parts": {"RightHand": ["tripo_part_20", "tripo_part_34"], "LeftHand": ["tripo_part_29", "tripo_part_33", "tripo_part_37", "tripo_part_38"]},
+  "arm_cloth": {"Right": ["tripo_part_25"], "Left": ["tripo_part_12"]},
+  "garments": [{"parts": ["tripo_part_0", "tripo_part_5"], "lower": 0.53, "upper": 0.73, "bone": "Hips"}],
+  "grips": [{"center": [0.258, -0.23, 0.98], "radius": 0.04, "fade": 0.08, "bone": "LeftHand"}, {"center": [-0.055, -0.15, 1.09], "radius": 0.035, "fade": 0.075, "bone": "RightHand"}],
+  "head_translation": [0, 0, 0],
+  "body_budget": 85000,
+  "prop_budget": 10000
+}

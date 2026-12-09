@@ -338,10 +338,13 @@ func _process(delta: float) -> void:
 	lobby_skin_picker.visible = lobby_skin_picker.visible and arena.phase in ["lobby", "victory", "defeat"]
 	# Leave room below the lobby's outfit row for the result and start button.
 	var dressing = lobby_skin_picker.visible
-	result.offset_top = 0 if dressing else (-45 if root.size.x < 1100 else -80)
-	result.offset_bottom = 132 if dressing else (50 if root.size.x < 1100 else 40)
-	start_button.offset_top = 144 if dressing else 50
-	start_button.offset_bottom = 194 if dressing else 100
+	var compact_result = root.size.x < 1100
+	var outfit_bottom = lobby_skin_picker.get_rect().end.y + 12
+	var result_top = maxf(0, outfit_bottom - root.size.y * 0.5)
+	result.offset_top = result_top if dressing else (-45 if compact_result else -80)
+	result.offset_bottom = result_top + (96 if compact_result else 132) if dressing else (50 if compact_result else 40)
+	start_button.offset_top = result.offset_bottom + 12 if dressing else 50
+	start_button.offset_bottom = start_button.offset_top + 50
 	for picker in [arena_menu,arena_lobby]:
 		picker.select(ArenaCatalog3D.IDS.find(arena.selected_arena))
 		picker.disabled = not arena.multiplayer.is_server() or arena.phase == "active"
