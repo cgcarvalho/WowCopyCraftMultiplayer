@@ -80,6 +80,13 @@ without changing the saved user preference. The CI workflow uses Godot 4.7.1 and
 Python 3.14.5; asset generation additionally uses Blender 5.3 and
 `tools/rigging/requirements-lock.txt`.
 
+CI caches `.godot/imported` by engine, platform and asset content, excluding
+archival sources. Script registration and the import scan still run on every
+checkout. The cache is saved after a successful import, independently of later
+gameplay failures. The first cold Linux import took about fifteen minutes, so
+the job allows forty minutes and offline suites allow up to 120 seconds there;
+local defaults remain unchanged.
+
 ```powershell
 godot --path . res://tests/performance_3d.tscn -- --output=reports/visual
 godot --path . res://tests/performance_3d.tscn -- --quick --output=reports/visual-quick

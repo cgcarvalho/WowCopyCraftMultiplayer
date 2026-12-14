@@ -19,7 +19,7 @@ env:
 jobs:
   regression:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -38,10 +38,23 @@ jobs:
           python tools/asset_pipeline/profiles.py --check
           python tests/test_asset_pipeline.py
           python tools/asset_pipeline/audit_assets.py --report reports/assets.json
+      - name: Restore imported assets
+        id: godot-cache
+        uses: actions/cache/restore@v5
+        with:
+          path: .godot/imported
+          key: ${{ runner.os }}-godot-${{ env.GODOT_VERSION }}-${{ hashFiles('Art/**', 'Art3D/**', '**/*.import', '!Art3D/Source/**', '!Art/Source/**') }}
+          restore-keys: ${{ runner.os }}-godot-${{ env.GODOT_VERSION }}-
       - name: Import project
         run: godot --headless --path . --editor --quit
+      - name: Cache imported assets
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: .godot/imported
+          key: ${{ steps.godot-cache.outputs.cache-primary-key }}
       - name: Offline and sequential ENet regression
-        run: python tests/run_checks.py --network --logs-dir reports/logs --report reports/regression.json --junit reports/regression.xml
+        run: python tests/run_checks.py --network --timeout 120 --logs-dir reports/logs --report reports/regression.json --junit reports/regression.xml
       - name: Optional visual metrics
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.visual }}
         run: xvfb-run -a godot --path . --rendering-method forward_plus res://tests/performance_3d.tscn -- --quick --output=reports/visual
