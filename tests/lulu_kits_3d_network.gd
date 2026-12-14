@@ -66,8 +66,12 @@ func flow() -> void:
 	await until(func():return own().kit.count("aim")==3 and own().cooldowns.get("marks_aim",0)==0)
 	await use_skill("marks_aim",-1)
 	await until(func():return own().kit.cast_id=="marks_aim")
-	cancel_cast.rpc_id(1)
+	# Drive the real input stream. A server-side temporary move_input write can
+	# be overwritten by the client's next idle heartbeat before a physics tick.
+	Input.action_press("move_right")
 	await until(func():return own().kit.cast_id.is_empty() and own().kit.count("aim")==0)
+	Input.action_release("move_right")
+	await until(func():return own().velocity.length_squared()<.001)
 	check(own().fury==100 and own().cooldowns.get("marks_aim",0)==0,"moving cancels the cast and Aim without paying or starting cooldown")
 	prepare.rpc_id(1,3)
 	await until(func():return own().kit.count("aim")==2 and own().fury<=1)
@@ -121,13 +125,6 @@ func prepare(stage: int) -> void:
 		if stage==4:hero.hp=60
 		else:hero.cooldowns.pack_bite=5
 	arena.broadcast_roster()
-
-@rpc("any_peer","call_remote","reliable")
-func cancel_cast() -> void:
-	if not server:return
-	var hero=arena.actors[multiplayer.get_remote_sender_id()];hero.move_input=Vector2.RIGHT
-	await get_tree().physics_frame;await get_tree().physics_frame
-	hero.move_input=Vector2.ZERO
 
 @rpc("any_peer","call_remote","reliable")
 func lobby() -> void:

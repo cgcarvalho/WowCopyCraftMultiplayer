@@ -36,5 +36,11 @@
   },
   "network_protocol": 2,
   "same_version_required_on_both_peers": true,
-  "windows_executable_generated": false
+  "windows_executable_generated": false,
+  "tested_gameplay_commit": "e7ef5cf9d437328ba3b8973b781365c914fb60cb",
+  "network_input_fixture_followup": {
+    "runs": 3,
+    "checks": 54,
+    "failures": 0
+  }
 }

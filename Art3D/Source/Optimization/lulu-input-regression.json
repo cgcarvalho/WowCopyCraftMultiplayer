@@ -1,0 +1,29 @@
+{
+  "reason": "Drive movement through real client input instead of a server-side write racing idle heartbeats",
+  "source_sha256_lf": "5133bf33143fddd47fb1ed5612069c4fd8250cd49967ae9dfcf711c2835c7f9f",
+  "runs": [
+    {
+      "suite": "lulu_kits_3d_network",
+      "network": true,
+      "checks": 18,
+      "error": null,
+      "seconds": 6.774
+    },
+    {
+      "suite": "lulu_kits_3d_network",
+      "network": true,
+      "checks": 18,
+      "error": null,
+      "seconds": 6.785
+    },
+    {
+      "suite": "lulu_kits_3d_network",
+      "network": true,
+      "checks": 18,
+      "error": null,
+      "seconds": 6.77
+    }
+  ],
+  "checks": 54,
+  "failures": 0
+}
