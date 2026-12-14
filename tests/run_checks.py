@@ -11,6 +11,7 @@ import time
 
 PROJECT = Path(__file__).resolve().parents[1]
 OFFLINE = [
+    ('motion_camera_3d', 'Motion camera 3D failures: 0'),
     ('lulu_skins_3d', 'Lulu skins 3D failures: 0'),
     ('lulu_kits_3d', 'Lulu kits 3D failures: 0'),
     ('charger_kits_3d', 'Charger kits 3D failures: 0'),

@@ -48,7 +48,7 @@ func server_tick(delta: float) -> void:
 	cast_cooldown -= delta
 	melee_cooldown -= delta
 	var aim = boss.position.direction_to(target.position)
-	boss.visual.rotation.y = atan2(-aim.x, -aim.z)
+	boss.set_facing(atan2(-aim.x, -aim.z))
 	if boss.position.distance_to(target.position) > 1.25:
 		boss.velocity = arena.steer(boss.position, target.position) * 1.35
 		boss.move_and_slide()

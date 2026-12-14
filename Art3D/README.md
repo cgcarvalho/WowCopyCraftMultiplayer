@@ -320,6 +320,41 @@ malhas e suas identidades visuais permanecem as da prancha aprovada.
 Referências: [antialiasing no Godot](https://docs.godotengine.org/en/stable/tutorials/3d/3d_antialiasing.html)
 e [iluminação de ambiente](https://docs.godotengine.org/en/stable/tutorials/3d/environment_and_post_processing.html).
 
+## Movimento, transições e câmera
+
+O comando local é lido em cada passo de física. No cliente, alterações de direção,
+alvo e ataque são enviadas imediatamente, com reenvio periódico a 20 Hz. O servidor
+continua controlando posição, colisão, dano, recursos e conjuração. Não há previsão
+de movimento no cliente. `facing_yaw` é a direção autoritativa; o giro exibido usa
+interpolação exponencial, mais rápida durante ações, e os snapshots continuam com
+o mesmo formato. A interpolação de posição no cliente também independe do FPS.
+
+`MotionLean3D` aplica uma inclinação de até 3,2° ao tronco e uma compensação menor
+à cabeça. Pelve e pés mantêm a pose de apoio. Dois ramos de locomoção sincronizados
+combinam o corpo inteiro durante a corrida e apenas as pernas durante ataques,
+sem reiniciar a passada em cada golpe. A cadência acompanha velocidade e direção;
+as transições usam uma curva suave, com recuperação para idle em 180 ms. Os
+contatos, projéteis, interrupções e durações autoritativas das skills permanecem
+os mesmos. Os modelos, pesos e texturas das skins não foram regenerados.
+
+`CameraRig3D` suaviza o zoom, limita a antecipação do movimento a 0,6 m e aplica
+tremores curtos aos impactos fortes. A opção **Tremor da câmera** no HUD é salva
+em `user://camera_3d.cfg`. A mira de habilidades de chão suprime os tremores. Troca
+de rodada, saída da sala e substituição do cenário limpam os efeitos da câmera.
+
+As arenas são exportadas como malhas combinadas. Por isso, o recorte de visibilidade
+é feito por fragmento em `Occlusion3D.gdshaderinc`, compartilhado pelas superfícies
+normais e luminosas. Só a região entre câmera e silhueta desaparece gradualmente;
+o piso permanece opaco e o passe de sombras mantém a geometria original. Props
+individuais com material padrão usam transparência por instância, sem alterar
+materiais compartilhados. O recorte é local e não altera colisões.
+
+`motion_camera_3d` verifica os sete heróis, giro independente do FPS, pés apoiados,
+continuidade da passada, comandos imediatos, snapshots, resets, zoom, antecipação,
+mira, preferências e oclusão. `camera_render_3d` usa Forward+ e compara imagens das
+seis arenas com a cena congelada: exige alterações perto do personagem e mantém
+piso, paredes distantes e sombras; restaurar o recorte recupera a imagem original.
+
 ## Verificação
 
 ```powershell
@@ -330,6 +365,9 @@ godot --path . res://tests/selection_3d_preview.tscn --resolution 1280x720 -- --
 godot --path . res://tests/combat_3d_showcase.tscn --resolution 1280x720 --write-movie C:/Temp/combate.avi --fixed-fps 30 -- --output=C:/Temp/combate-frames
 godot --path . res://tests/movement_3d_showcase.tscn --resolution 1280x720 --write-movie C:/Temp/movimentos.avi --fixed-fps 30 -- --output=C:/Temp/movimentos-frames
 python tests/run_checks.py --godot <caminho-do-Godot> --network
+godot --path . res://tests/camera_render_3d.tscn --resolution 960x540 -- --output=C:/Temp/camera-arenas
+# Crie C:/Temp previamente para o gravador de vídeo.
+godot --path . res://tests/motion_camera_3d_preview.tscn --resolution 1280x720 --write-movie C:/Temp/Tiagolas.avi --fixed-fps 30 -- --output=C:/Temp/motion-frames
 ```
 
 As capturas exigem janela e usam o renderizador real do Godot. O teste de poses

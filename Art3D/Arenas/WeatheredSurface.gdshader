@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://Art3D/Arenas/Occlusion3D.gdshaderinc"
 uniform sampler2D surface_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool textured = false;
 uniform vec4 tint : source_color = vec4(1.);
@@ -18,6 +19,7 @@ float noise(vec3 p) {
 float height_at(vec2 uv) { return dot(texture(surface_albedo,uv).rgb,vec3(.299,.587,.114)); }
 void vertex() { world_point=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
 void fragment() {
+	if (occlusion_hidden(world_point, FRAGCOORD.xy, INV_VIEW_MATRIX[3].xyz)) discard;
 	float broad=noise(world_point*2.2);
 	float grain=noise(world_point*24.);
 	vec3 color=tint.rgb*(.85+broad*.20+grain*.07);

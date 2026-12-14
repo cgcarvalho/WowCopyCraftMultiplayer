@@ -38,6 +38,7 @@ var talent_button: Button
 var lobby_talent_button: Button
 var skin_picker: HBoxContainer
 var lobby_skin_picker: HBoxContainer
+var camera_shake: CheckButton
 
 func _ready() -> void:
 	root = Control.new()
@@ -111,6 +112,14 @@ func _ready() -> void:
 	right.add_child(room_status)
 	leave_button = button("Sair da sala", func(): arena.disconnect_game())
 	right.add_child(leave_button)
+	camera_shake = CheckButton.new()
+	camera_shake.text = "Tremor da câmera"
+	camera_shake.tooltip_text = "Tremores discretos nos impactos fortes. Desative para manter a câmera estável."
+	camera_shake.button_pressed = arena.camera_rig.shake_enabled
+	camera_shake.focus_mode = Control.FOCUS_NONE
+	camera_shake.add_theme_font_size_override("font_size", 13)
+	camera_shake.toggled.connect(func(enabled: bool): arena.camera_rig.set_shake_enabled(enabled))
+	right.add_child(camera_shake)
 	bottom = VBoxContainer.new()
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom.offset_left = 24

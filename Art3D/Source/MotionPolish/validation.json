@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-13",
+  "branch": "feat/godot-3d",
+  "engine": "Godot 4.7.1 stable / Forward+",
+  "scope": ["movement responsiveness and visual turning", "locomotion/combat transitions", "camera follow, zoom, impact shake and scenery occlusion"],
+  "full_regression": {"runner": "tests/run_checks.py --network", "offline_suites": 42, "network_suites": 25, "checks_passed": 4386, "failures": 0},
+  "native_render": {
+    "scene": "tests/camera_render_3d.tscn",
+    "resolution": [960, 540],
+    "checks_passed": 24,
+    "failures": 0,
+    "arena_pixels": {
+      "ruins": {"cutaway_changes": 1758, "outside_silhouette": 0, "restoration_mismatch": 0},
+      "forge": {"cutaway_changes": 1109, "outside_silhouette": 0, "restoration_mismatch": 0},
+      "garden": {"cutaway_changes": 296, "outside_silhouette": 0, "restoration_mismatch": 0},
+      "glacier": {"cutaway_changes": 1266, "outside_silhouette": 0, "restoration_mismatch": 0},
+      "coliseum": {"cutaway_changes": 492, "outside_silhouette": 0, "restoration_mismatch": 0},
+      "dock": {"cutaway_changes": 1724, "outside_silhouette": 0, "restoration_mismatch": 0}
+    }
+  },
+  "new_motion_suite": {"scene": "tests/motion_camera_3d.tscn", "checks_passed": 93},
+  "native_gameplay": {"scene": "tests/motion_camera_3d_preview.tscn", "hero": "Tiagolas", "resolution": [1280, 720], "fps": 30, "duration_seconds": 11.033},
+  "native_hud_review": {"resolution": [800, 600], "shake_control_visible": true},
+  "total_checks_passed": 4410
+}

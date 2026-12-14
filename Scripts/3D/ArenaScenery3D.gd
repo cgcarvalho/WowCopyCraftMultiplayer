@@ -107,7 +107,18 @@ func surface_material(source: BaseMaterial3D) -> Material:
 		ground.set_shader_parameter("color_saturation",.72 if map_id == "coliseum" else 1.)
 		return ground
 	if source.emission_enabled:
-		return source
+		var glowing = ShaderMaterial.new()
+		glowing.shader = preload("res://Art3D/Arenas/GlowingSurface.gdshader")
+		glowing.set_shader_parameter("tint", source.albedo_color)
+		glowing.set_shader_parameter("glow", source.emission)
+		glowing.set_shader_parameter("energy", source.emission_energy_multiplier)
+		glowing.set_shader_parameter("material_metallic", source.metallic)
+		glowing.set_shader_parameter("material_roughness", source.roughness)
+		glowing.set_shader_parameter("material_specular", source.metallic_specular)
+		if source.albedo_texture:
+			glowing.set_shader_parameter("surface_albedo", source.albedo_texture)
+			glowing.set_shader_parameter("textured", true)
+		return glowing
 	var material = ShaderMaterial.new()
 	material.shader = preload("res://Art3D/Arenas/WeatheredSurface.gdshader")
 	material.set_shader_parameter("tint",source.albedo_color)

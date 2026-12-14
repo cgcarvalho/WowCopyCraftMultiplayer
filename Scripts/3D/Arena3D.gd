@@ -34,10 +34,12 @@ var local_attacking = false
 var camera: Camera3D
 var camera_focus = Vector3.ZERO
 var zoom = 14.0
+var camera_rig = preload("res://Scripts/3D/CameraRig3D.gd").new()
 var hud: CanvasLayer
 var encounter: Node
 var send_time = 0.0
 var input_time = 0.0
+var last_input: Array = []
 var snapshot_serial = 0
 var last_serial = -1
 var input_seen: Dictionary = {}
@@ -53,6 +55,7 @@ var previous_graphics: Dictionary = {}
 func _ready() -> void:
 	name = "Arena3D"
 	selected_skins = SkinCatalog3D.load_choices(skin_profile_path)
+	camera_rig.load_preferences()
 	previous_scale_mode = get_window().content_scale_mode
 	previous_graphics = RenderQuality.apply(get_viewport())
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
@@ -88,6 +91,7 @@ func _ready() -> void:
 	show_preview()
 
 func replace_scenery() -> void:
+	camera_rig.restore_occlusion()
 	if is_instance_valid(scenery):
 		remove_child(scenery)
 		scenery.queue_free()
@@ -401,6 +405,8 @@ func start_round() -> void:
 	threat.clear();taunts.clear()
 	phase = "active"
 	input_seen.clear()
+	last_input.clear()
+	input_time = 0
 	command_seen.clear()
 	local_attacking = false
 	var slot = 0
@@ -445,15 +451,16 @@ func _physics_process(delta: float) -> void:
 			if taunts[id].time<=0:taunts.erase(id)
 	if phase == "active":
 		input_time -= delta
-		if input_time <= 0:
+		var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		if hud.has_text_focus():
+			direction = Vector2.ZERO
+		var current_input = [direction, local_target, local_attacking and aiming_skill.is_empty(), round_id]
+		if multiplayer.is_server():
+			accept_input(1, direction, local_target, current_input[2], round_id)
+		elif input_time <= 0 or current_input != last_input:
 			input_time = 0.05
-			var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-			if hud.has_text_focus():
-				direction = Vector2.ZERO
-			if multiplayer.is_server():
-				accept_input(1, direction, local_target, local_attacking and aiming_skill.is_empty(), round_id)
-			else:
-				server_input.rpc_id(1, direction, local_target, local_attacking and aiming_skill.is_empty(), round_id)
+			server_input.rpc_id(1, direction, local_target, current_input[2], round_id)
+		last_input = current_input
 		if multiplayer.is_server():
 			for actor in actors.values():
 				if not actor.enemy and Time.get_ticks_msec() - int(input_seen.get(actor.actor_id, 0)) > 350:
@@ -651,6 +658,9 @@ func projectile_event(source: int, target: int, color: Color, kind: String = "sh
 
 @rpc("authority", "call_remote", "unreliable", 1)
 func damage_event(point: Vector3, amount: int, enemy_hit: bool, healing: bool = false, critical: bool = false) -> void:
+	var controlled = actors.get(multiplayer.get_unique_id())
+	if controlled != null and not healing and amount >= 20 and controlled.position.distance_to(point) < (4.0 if enemy_hit else 0.6):
+		camera_rig.impact(0.048 if critical else 0.030)
 	if DisplayServer.get_name() == "headless":
 		return
 	var label = Label3D.new()
@@ -755,6 +765,8 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 	if skill.begins_with("blood_"):color=Color("c83758")
 	if skill.begins_with("storm_"):color=Color("8be1ff")
 	var original=skill
+	if id == multiplayer.get_unique_id() and original in ["twin_cross", "fury_slam", "blade_dance", "bladestorm", "divine_dawn", "holy_dawn", "art_rocket", "storm_tempest", "blizzard", "marks_rain"]:
+		camera_rig.impact(0.045)
 	if skill in ["pack_bite","pack_pounce"]:return # The wolf animates the command when it reaches its victim.
 	if skill=="pack_impact":skill="impact"
 	if skill=="venge_debt_burst":skill="ice_shatter"
@@ -830,15 +842,7 @@ func _process(delta: float) -> void:
 			item.node.advance(delta)
 
 func update_camera(delta: float) -> void:
-	if phase == "menu":
-		camera.position = Vector3(0, 5.5, 9)
-		camera.look_at(Vector3(0, 1, 1))
-		return
-	var actor = actors.get(multiplayer.get_unique_id())
-	var destination = Vector3.ZERO if actor == null else actor.position * 0.55
-	camera_focus = camera_focus.lerp(destination, minf(1, delta * 5))
-	camera.position = camera_focus + Vector3(0, zoom, zoom * 0.8)
-	camera.look_at(camera_focus)
+	camera_rig.update(self, delta)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E and not hud.has_text_focus():
@@ -906,6 +910,8 @@ func message(value: String) -> void:
 		status_time = 5.0
 
 func disconnect_game(reason: String = "") -> void:
+	camera_rig.reset(zoom)
+	last_input.clear()
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -929,6 +935,7 @@ func return_to_2d() -> void:
 	get_tree().change_scene_to_file("res://Main.tscn")
 
 func _exit_tree() -> void:
+	camera_rig.restore_occlusion()
 	RenderQuality.restore(get_viewport(), previous_graphics)
 	get_window().content_scale_mode = previous_scale_mode
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:

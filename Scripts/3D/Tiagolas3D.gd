@@ -46,6 +46,10 @@ var presentation_serial = -1
 var movement_blend = 0.0
 var gait_direction = Vector2(0, 1)
 var was_moving = false
+var facing_yaw = 0.0
+var locomotion_blend = 0.0
+var previous_visual_velocity = Vector3.ZERO
+var motion_lean: SkeletonModifier3D
 var action_target = 0
 var action_point = Vector3(INF, INF, INF)
 var skeleton: Skeleton3D
@@ -122,6 +126,7 @@ func replace_model() -> void:
 	animation_player = null
 	animation_tree = null
 	playback = null
+	motion_lean = null
 	presentation_serial = -1
 	var model = HeroCatalog3D.instantiate_model(model_key(), skin_id if not enemy else "original")
 	visual.add_child(model)
@@ -133,6 +138,10 @@ func replace_model() -> void:
 		animation_player = players[0]
 		install_build_animations()
 		setup_animation_tree()
+	if skeleton:
+		motion_lean = preload("res://Scripts/3D/MotionLean3D.gd").new()
+		motion_lean.actor = self
+		skeleton.add_child(motion_lean)
 	if is_instance_valid(guard_mesh):
 		update_presentation(0)
 
@@ -199,6 +208,9 @@ func set_dormant(value: bool) -> void:
 
 func setup_animation_tree() -> void:
 	var machine = AnimationNodeStateMachine.new()
+	var easing = Curve.new()
+	easing.add_point(Vector2.ZERO, 0, 0)
+	easing.add_point(Vector2.ONE, 0, 0)
 	var available: Array = []
 	for clip in animation_player.get_animation_list():
 		if clip == "RESET":
@@ -219,7 +231,8 @@ func setup_animation_tree() -> void:
 			if from == to:
 				continue
 			var transition = AnimationNodeStateMachineTransition.new()
-			transition.xfade_time = 0.10 if to in ["idle", "run"] else 0.06
+			transition.xfade_time = 0.18 if to == "idle" else (0.12 if to == "run" else 0.06)
+			transition.xfade_curve = easing
 			machine.add_transition(from, to, transition)
 	animation_tree = AnimationTree.new()
 	animation_player.get_parent().add_child(animation_tree)
@@ -234,11 +247,17 @@ func setup_animation_tree() -> void:
 		direction_clip.animation = item[0]
 		running.add_blend_point(direction_clip, item[1], -1, item[0])
 	root.add_node("Running", running)
+	root.add_node("RunningFull", running.duplicate(true))
 	root.add_node("GaitRate", AnimationNodeTimeScale.new())
 	root.add_node("GaitSeek", AnimationNodeTimeSeek.new())
+	root.add_node("FullRate", AnimationNodeTimeScale.new())
+	root.add_node("FullSeek", AnimationNodeTimeSeek.new())
 	root.connect_node("GaitRate", 0, "Running")
 	root.connect_node("GaitSeek", 0, "GaitRate")
+	root.connect_node("FullRate", 0, "RunningFull")
+	root.connect_node("FullSeek", 0, "FullRate")
 	var movement = AnimationNodeBlend2.new()
+	movement.sync = true
 	movement.filter_enabled = true
 	var run = animation_player.get_animation("run")
 	for track in run.get_track_count():
@@ -249,7 +268,14 @@ func setup_animation_tree() -> void:
 	root.add_node("Movement", movement)
 	root.connect_node("Movement", 0, "Action")
 	root.connect_node("Movement", 1, "GaitSeek")
-	root.connect_node("output", 0, "Movement")
+	# Synchronized gait branches keep the full body and the combat legs in phase.
+	# Blend trees cannot fan out a node into two different inputs.
+	var locomotion = AnimationNodeBlend2.new()
+	locomotion.sync = true
+	root.add_node("Locomotion", locomotion)
+	root.connect_node("Locomotion", 0, "Movement")
+	root.connect_node("Locomotion", 1, "FullSeek")
+	root.connect_node("output", 0, "Locomotion")
 	animation_tree.tree_root = root
 	animation_tree.active = true
 	playback = animation_tree.get("parameters/Action/playback")
@@ -265,6 +291,11 @@ func weapon_position(left: bool = false) -> Vector3:
 			return skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
 	return global_position + Vector3.UP * effect_height()
 
+func set_facing(yaw: float, immediate: bool = false) -> void:
+	facing_yaw = yaw
+	if immediate and visual:
+		visual.rotation.y = yaw
+
 func face_action(chosen: int, point: Vector3 = Vector3(INF, INF, INF)) -> void:
 	action_target = chosen
 	action_point = point
@@ -272,7 +303,7 @@ func face_action(chosen: int, point: Vector3 = Vector3(INF, INF, INF)) -> void:
 	var destination: Vector3 = target.position if target != null else point
 	if destination.is_finite() and position.distance_squared_to(destination) > 0.001:
 		var aim = position.direction_to(destination)
-		visual.rotation.y = atan2(-aim.x, -aim.z)
+		set_facing(atan2(-aim.x, -aim.z))
 
 func play_action(value: String, duration: float = -1) -> void:
 	var length = 0.72
@@ -343,10 +374,16 @@ func reset_combat() -> void:
 	velocity = Vector3.ZERO
 	was_moving = false
 	movement_blend = 0
+	locomotion_blend = 0
+	previous_visual_velocity = Vector3.ZERO
+	if motion_lean:motion_lean.lean = Vector2.ZERO
+	set_facing(facing_yaw, true)
 	gait_direction = Vector2(0, 1)
 	if animation_tree:
 		animation_tree.set("parameters/Movement/blend_amount", 0.0)
+		animation_tree.set("parameters/Locomotion/blend_amount", 0.0)
 		animation_tree.set("parameters/GaitSeek/seek_request", 0.0)
+		animation_tree.set("parameters/FullSeek/seek_request", 0.0)
 	auto_attack = false
 	pose = "idle"
 	pose_time = 0
@@ -419,12 +456,12 @@ func server_tick(delta: float) -> void:
 	if pose_time > 0 and (arena.actors.has(action_target) or action_point.is_finite()):
 		face_action(action_target, action_point)
 	elif direction.length_squared() > 0.01:
-		visual.rotation.y = atan2(-direction.x, -direction.z)
+		set_facing(atan2(-direction.x, -direction.z))
 	else:
 		var target = arena.actors.get(target_id)
 		if target != null and target.alive():
 			var aim = position.direction_to(target.position)
-			visual.rotation.y = atan2(-aim.x, -aim.z)
+			set_facing(atan2(-aim.x, -aim.z))
 	for index in range(pending.size() - 1, -1, -1):
 		pending[index].time -= delta
 		if pending[index].time > 0:
@@ -571,7 +608,7 @@ func protect(amount: int, duration: float = -1) -> void:
 		aux_time = -1
 
 func snapshot() -> Dictionary:
-	return {"id": actor_id, "hero": hero_id, "skin": skin_id, "build": build.duplicate(true), "enemy_kind": enemy_kind, "dormant": dormant, "kit": kit.pack() if kit else {}, "aux": aux_shield, "aux_time": aux_time, "healing": total_healing, "enemy": enemy, "p": position, "yaw": visual.rotation.y,
+	return {"id": actor_id, "hero": hero_id, "skin": skin_id, "build": build.duplicate(true), "enemy_kind": enemy_kind, "dormant": dormant, "kit": kit.pack() if kit else {}, "aux": aux_shield, "aux_time": aux_time, "healing": total_healing, "enemy": enemy, "p": position, "yaw": facing_yaw,
 		"hp": hp, "max_hp": max_hp, "fury": fury, "cadence": cadence, "cadence_time": cadence_time,
 		"shield": shield, "guard_time": guard_time, "cd": cooldowns.duplicate(), "pose": pose,
 		"pose_time": pose_time, "pose_duration": pose_duration, "pose_serial": pose_serial, "dance": dance_time, "damage": total_damage, "absorbed": total_absorbed,
@@ -589,9 +626,10 @@ func apply_snapshot(data: Dictionary, immediate: bool = false) -> void:
 		kit.unpack(data.get("kit", {}))
 	net_position = data.p
 	net_yaw = data.yaw
+	facing_yaw = net_yaw
 	if immediate:
 		position = net_position
-		visual.rotation.y = net_yaw
+		set_facing(net_yaw, true)
 	hp = data.hp
 	max_hp = data.max_hp
 	fury = data.fury
@@ -613,8 +651,8 @@ func apply_snapshot(data: Dictionary, immediate: bool = false) -> void:
 func update_presentation(delta: float) -> void:
 	if not multiplayer.is_server():
 		pose_time = maxf(0, pose_time - delta)
-		position = position.lerp(net_position, minf(1, delta * 18))
-		visual.rotation.y = lerp_angle(visual.rotation.y, net_yaw, minf(1, delta * 18))
+		position = position.lerp(net_position, 1 - exp(-18.0 * delta))
+	update_motion_style(delta)
 	guard_mesh.visible = shield + aux_shield > 0 and alive()
 	ring.visible = not dormant and (arena.local_target == actor_id or (not enemy and actor_id == multiplayer.get_unique_id()))
 	if playback:
@@ -624,15 +662,20 @@ func update_presentation(delta: float) -> void:
 		if moving:
 			var local_motion = visual.global_basis.inverse() * velocity
 			var direction = Vector2(local_motion.x, -local_motion.z).normalized()
-			gait_direction = gait_direction.lerp(direction, minf(1, delta * 16))
+			# Follow the rendered facing, so rotating into a diagonal doesn't turn
+			# into a sideways slide. The angle is continuous across +/- PI.
+			gait_direction = direction
 			if not was_moving:
 				animation_tree.set("parameters/GaitSeek/seek_request", 0.0)
+				animation_tree.set("parameters/FullSeek/seek_request", 0.0)
 				gait_direction = direction
 		var direction_length = maxf(0.001, gait_direction.length())
 		var normalized_direction = gait_direction / direction_length
 		var diagonal = maxf(1, absf(normalized_direction.x) + absf(normalized_direction.y))
 		animation_tree.set("parameters/Running/blend_position", normalized_direction / diagonal)
+		animation_tree.set("parameters/RunningFull/blend_position", normalized_direction / diagonal)
 		animation_tree.set("parameters/GaitRate/scale", maxf(0.1, speed_ratio * diagonal))
+		animation_tree.set("parameters/FullRate/scale", maxf(0.1, speed_ratio * diagonal))
 		animation_tree.set("parameters/Action/run/Rate/scale", maxf(0.1, speed_ratio * diagonal))
 		if desired in ["dash", "steel_step", "charge"]:
 			animation_tree.set("parameters/Action/" + desired + "/Rate/scale", maxf(1, speed_ratio))
@@ -642,9 +685,28 @@ func update_presentation(delta: float) -> void:
 		if not alive():
 			movement_blend = 0
 		animation_tree.set("parameters/Movement/blend_amount", movement_blend)
+		locomotion_blend = move_toward(locomotion_blend, 1.0 if moving and desired == "run" else 0.0, delta * 16)
+		if not alive():locomotion_blend = 0
+		animation_tree.set("parameters/Locomotion/blend_amount", locomotion_blend)
 		if pose_time > 0 and presentation_serial != pose_serial:
 			start_pose_presentation()
 		if playback.get_current_node() != desired:
 			playback.travel(desired)
 	elif enemy:
 		visual.rotation.z = lerpf(visual.rotation.z, 1.45 if not alive() else 0, minf(1, delta * 3))
+
+func update_motion_style(delta: float) -> void:
+	var old_yaw = visual.rotation.y
+	var in_action = pose_time > 0 and pose not in ["idle", "run"]
+	# Physics and snapshots use facing_yaw immediately. Only the artwork turns.
+	visual.rotation.y = lerp_angle(old_yaw, facing_yaw, 1 - exp(-(34.0 if in_action else 18.0) * delta))
+	if motion_lean == null:return
+	var target_lean = Vector2.ZERO
+	if alive() and not in_action and delta > 0:
+		var motion = visual.global_basis.inverse() * velocity
+		var change = visual.global_basis.inverse() * (velocity - previous_visual_velocity)
+		var turning = angle_difference(old_yaw, visual.rotation.y) / maxf(delta, 0.001)
+		target_lean.x = clampf(-motion.z * 0.007 - change.z * 0.010, -0.055, 0.055)
+		target_lean.y = clampf(turning * velocity.length() * 0.003 + change.x * 0.008, -0.055, 0.055)
+	motion_lean.lean = motion_lean.lean.lerp(target_lean, 1 - exp(-11.0 * delta))
+	previous_visual_velocity = velocity

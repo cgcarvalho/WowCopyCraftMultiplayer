@@ -29,6 +29,13 @@ carrossel. O personagem aparece em 3D ao lado da ficha. O lobby também permite
 trocar a classe antes da luta; durante o combate, o servidor bloqueia a troca.
 Cada jogador pode escolher uma classe diferente ou repetir a classe do aliado.
 
+O movimento responde em cada passo de física, com giro suave do modelo e uma
+inclinação discreta do tronco nas curvas. As passadas continuam durante os ataques.
+A roda do mouse aproxima e afasta a câmera suavemente; ela antecipa um pouco a
+direção da corrida e abre a visibilidade quando o cenário encobre o personagem.
+**Tremor da câmera**, no canto superior direito durante a partida, permite desligar
+os pequenos tremores dos impactos fortes. A preferência é salva neste computador.
+
 ### Roupas alternativas da Aurora
 
 Na seleção da Aurora, a linha **VISUAL** permite usar as setas ou abrir a lista:

@@ -238,7 +238,7 @@ func tick_waves(delta: float) -> void:
 		var target = arena.pick_target(enemy,players)
 		enemy.target_id=target.actor_id
 		var aim = enemy.position.direction_to(target.position)
-		enemy.visual.rotation.y = atan2(-aim.x,-aim.z)
+		enemy.set_facing(atan2(-aim.x,-aim.z))
 		minion_attacks[id] = maxf(0,float(minion_attacks.get(id,0))-delta)
 		if enemy.position.distance_to(target.position) > 1.3:
 			enemy.velocity = arena.steer(enemy.position,target.position) * 1.7
