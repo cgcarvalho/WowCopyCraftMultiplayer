@@ -1,12 +1,7 @@
 class_name DualWarriorAbility
 extends HeroAbility
 
-const MOVES = {
-	"twin_cross": {"name": "Corte Cruzado", "cd": 6, "mana": 0, "cast": 0, "mode": "ENEMY", "range": 155, "power": 18, "radius": 0, "duration": 0, "color": "e5bb85", "description": "Cruza as duas espadas: 18 de dano + 4 por Cadência consumida (máx. 3). Gera 10 de Fúria ao acertar."},
-	"steel_step": {"name": "Passo de Aço", "cd": 10, "mana": 0, "cast": 0, "mode": "ENEMY", "range": 360, "power": 10, "radius": 0, "duration": 0, "color": "a6c5de", "description": "Investe até um inimigo a até 360 unidades, respeitando obstáculos. Causa 10 de dano e gera 10 de Fúria ao alcançar o alvo."},
-	"blade_guard": {"name": "Guarda de Lâminas", "cd": 16, "mana": 30, "cast": 0, "mode": "SELF", "range": 0, "power": 24, "radius": 180, "duration": 0, "color": "c0dbf1", "description": "Recebe 24 de proteção por 3 s. A primeira absorção dessa guarda gera 12 de Fúria e contra-ataca um inimigo a até 180 por 8 de dano."},
-	"blade_dance": {"name": "Dança das Lâminas", "cd": 60, "mana": 65, "cast": 0, "mode": "SELF", "range": 0, "power": 6, "radius": 150, "duration": 4, "color": "e3b374", "description": "Por 4 s, golpeia inimigos a até 150 a cada 0,5 s: oito pulsos de 6 de dano. A área acompanha seu movimento."}
-}
+const MOVES = preload("res://Scripts/Data/AbilityDefinitions.gd").MOVES
 @export var ability: String:
 	set(value):
 		ability = value

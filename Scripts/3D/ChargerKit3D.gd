@@ -14,10 +14,7 @@ func _init(owner_actor) -> void:
 	super(owner_actor)
 
 func ability(id: String) -> Dictionary:
-	var skill=TalentTree3D.build_ability(actor.build,id)
-	if id=="holy_mend" and buffs.has("grace_proc") and cast_id!=id:skill.cast=0
-	if id=="holy_communion":skill.channel=4.0
-	return skill
+	return definitions.ability(actor,id,id=="holy_mend" and buffs.has("grace_proc") and cast_id!=id)
 
 func reset() -> void:
 	super()

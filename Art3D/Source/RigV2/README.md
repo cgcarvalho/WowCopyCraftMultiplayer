@@ -13,6 +13,14 @@ head, foot and weapon motion, clip names, durations and combat contact times.
 Axial twist is distributed along the arm, while the palm controls allow later
 grip adjustments. This is not individual finger articulation.
 
+The optimization pass also removes unreachable GLB accessors and buffer views
+after rig generation. The historical hashes in this directory describe the
+original rig-v2 build; current distribution hashes and semantic comparisons are
+recorded in `../Optimization`. Referenced geometry, image bytes, skin weights,
+animation samples and sockets remain identical. `verify_rigs.py` compares
+referenced storage and sampled poses, so moving a buffer view does not require
+keeping an unused binary prefix. See `docs/optimization.md` for the build steps.
+
 Tiagolas also needs an anatomical correction: the source left elbow/wrist were
 on the wrong side of the body's depth, the left hand had no weighted vertices,
 and the sword/waist plates inherited unrelated weights. His left arm and socket

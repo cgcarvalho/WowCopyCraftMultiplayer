@@ -1,11 +1,11 @@
 class_name HeroCatalog3D
 extends RefCounted
 
-const ORDER = ["Tiagolas", "Aurora", "SirGura", "Charger", "Lulu", "Teo", "Gandalfalo"]
+const ORDER = preload("res://Scripts/Data/CharacterProfiles.gd").PLAYERS
 const RIG_PARENTS = {"Neck":"Spine2", "Head":"Neck", "LeftClavicle":"Spine2", "RightClavicle":"Spine2",
 	"LeftArm":"LeftClavicle", "RightArm":"RightClavicle", "LeftUpperArmTwist":"LeftArm", "RightUpperArmTwist":"RightArm",
 	"LeftForeArmTwist":"LeftForeArm", "RightForeArmTwist":"RightForeArm", "LeftPalm":"LeftHand", "RightPalm":"RightHand"}
-const MODEL_HEIGHTS = {"Tiagolas": 1.80, "Aurora": 1.18, "SirGura": 1.80, "Charger": 1.85, "Lulu": 1.75, "Teo": 1.78, "Gandalfalo": 1.80, "Jefferson": 2.65, "BronzeGladiator": 1.85}
+const MODEL_HEIGHTS = preload("res://Scripts/Data/CharacterProfiles.gd").HEIGHTS
 static var sampling_materials: Dictionary = {}
 const HEROES = {
 	"Tiagolas": {"name": "Tiagolas", "class": "DualWarrior", "role": "Guerreiro • duas espadas", "hp": 140, "damage": 5, "reach": 1.55, "interval": 1.0, "resource": "Fúria", "cap": 100, "start": 0, "regen": 0, "color": "e5bb85", "skills": ["twin_cross", "steel_step", "blade_guard", "blade_dance"]},
@@ -34,9 +34,9 @@ static func ability(id: String) -> Dictionary:
 		return FROST[id]
 	if SHADOW.has(id):
 		return SHADOW[id]
-	if DualWarriorAbility.MOVES.has(id):
-		return DualWarriorAbility.MOVES[id]
-	return HeroAbility.DEFINITIONS.get(id, {})
+	if preload("res://Scripts/Data/AbilityDefinitions.gd").MOVES.has(id):
+		return preload("res://Scripts/Data/AbilityDefinitions.gd").MOVES[id]
+	return preload("res://Scripts/Data/AbilityDefinitions.gd").DEFINITIONS.get(id, {})
 
 static func model_path(id: String) -> String:
 	return "res://Art3D/%s/%s.glb" % [id, id]
@@ -52,11 +52,16 @@ static func has_deformation_rig(skeleton: Skeleton3D) -> bool:
 		if bone < 0 or parent < 0 or skeleton.get_bone_parent(bone) != parent:return false
 	return true
 
-static func instantiate_model(id: String, skin_id: String = "original") -> Node3D:
+static func instantiate_model(id: String, skin_id: String = "original", render_meshes: bool = true) -> Node3D:
 	var path = SkinCatalog3D.model_path(id, skin_id) if HEROES.has(id) else model_path(id)
 	if not ResourceLoader.exists(path):
 		path = model_path(id)
 	var model = load(path).instantiate()
+	if not render_meshes:
+		# Keep the animated skeleton and sockets: projectile timing still uses
+		# the same bones as a visible host. Only presentation nodes are removed.
+		for mesh in model.find_children("*","MeshInstance3D",true,false):mesh.free()
+		return model
 	# Dedicated servers use the dummy renderer and need no texture sampling overrides.
 	if DisplayServer.get_name() == "headless":
 		return model
@@ -78,14 +83,10 @@ static func instantiate_model(id: String, skin_id: String = "original") -> Node3
 static func passive(id: String) -> Dictionary:
 	if id == "Gandalfalo":
 		return {"name": "Zero Absoluto", "summary": "20% de crítico base; críticos dobram o dano, geram 1 cristal e recuperam 3 Mana.", "description": "Resfriamento aumenta em 10 pontos a chance de crítico por acúmulo, até 3, durante 8 s. Cada crítico efetivo gera 1 Cristal de Gelo (máx. 3, duram 10 s) e recupera 3 Mana. Estilhaçar consome cristais para ganhar dano e, com pelo menos 2, garantir um crítico. Marcas e cristais pertencem a cada Gandalfalo."}
-	var result = ClassPassives.definition(HEROES[id]["class"])
+	var result = preload("res://Scripts/Data/PassiveDefinitions.gd").definition(HEROES[id]["class"])
 	if id == "Charger":
 		result.summary = "Aura de 2,2 m: +15% de cura recebida e −5% de dano para você e aliados."
 	return result
 
 static func description(id: String) -> String:
-	var text: String = ability(id).get("description", "")
-	for units in [750, 700, 650, 590, 550, 500, 480, 360, 240, 210, 185, 180, 175, 165, 155, 150, 140, 130, 125, 120, 115]:
-		text = text.replace(str(units) + " unidades", "%.2f m" % (units * 0.01))
-		text = text.replace(str(units), "%.2f m" % (units * 0.01))
-	return text
+	return preload("res://Scripts/3D/AbilityText3D.gd").description(id,ability(id))

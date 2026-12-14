@@ -3,7 +3,7 @@ extends CanvasLayer
 var screen: Control
 var overlay: ColorRect
 var content: VBoxContainer
-var signature = ""
+var signature: Array = []
 var selecting_class = false
 var resource_text: Label
 var passive_text: PassivePanel
@@ -455,9 +455,9 @@ func _process(delta: float) -> void:
 	result_delay = maxf(0, result_delay - delta)
 	var member: Dictionary = session.roster.get(multiplayer.get_unique_id(), {})
 	overlay.visible = not selecting_class and result_delay <= 0 and (session.stage in ["lobby", "victory", "defeat"] or member.get("spectator", false))
-	var current = session.stage + ":" + session.arena_id + ":" + str(session.revision) + ":" + str(session.roster) + ":" + str(session.report)
+	var current = [session.stage, session.arena_id, session.revision, session.roster, session.report]
 	if current != signature:
-		signature = current
+		signature = current.duplicate(true)
 		rebuild()
 
 func update_enemy_cast(hero: Character) -> void:

@@ -6,6 +6,7 @@ var samples: Array = [[], []]
 var focus: Node3D
 var age = 0.0
 var last_serial = -1
+var ribbon_buffers: Array = []
 
 func _ready() -> void:
 	actor = get_parent()
@@ -17,7 +18,9 @@ func _ready() -> void:
 	for index in 2:
 		var ribbon = MeshInstance3D.new()
 		ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		ribbon.mesh = ArrayMesh.new()
+		var buffer=preload("res://Scripts/3D/RibbonMesh3D.gd").new()
+		ribbon.mesh = buffer.mesh
+		ribbon_buffers.append(buffer)
 		var material = StandardMaterial3D.new()
 		material.vertex_color_use_as_albedo = true
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -65,21 +68,5 @@ func _process(delta: float) -> void:
 		focus.scale = Vector3.ONE * (0.85 + sin(age * 9) * 0.10 + 0.25 * time / maxf(0.01, actor.pose_duration))
 
 func update_ribbon(index: int) -> void:
-	var geometry = ribbons[index].mesh as ArrayMesh
-	geometry.clear_surfaces()
-	if samples[index].size() < 2:
-		return
-	var vertices = PackedVector3Array()
-	var colors = PackedColorArray()
 	var color = Color("fff0c4") if actor.hero_id != "Charger" else Color("ffde86")
-	for entry in range(1, samples[index].size()):
-		var a = samples[index][entry - 1]
-		var b = samples[index][entry]
-		for item in [[a, "base"], [a, "tip"], [b, "tip"], [a, "base"], [b, "tip"], [b, "base"]]:
-			vertices.append(item[0][item[1]])
-			colors.append(Color(color, maxf(0, 1 - (age - item[0].age) / 0.14) * 0.42))
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_COLOR] = colors
-	geometry.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	ribbons[index].visible = ribbon_buffers[index].update(samples[index],age,color)

@@ -17,16 +17,10 @@ func _init(owner_actor) -> void:
 	super(owner_actor)
 
 func data() -> Dictionary:
-	var result: Dictionary=HeroCatalog3D.HEROES[actor.hero_id].duplicate(true)
-	result.merge(TalentTree3D.TREES[spec()].stats,true)
-	result.skills=actor.skill_ids()
-	if buffs.has("hunt"):result.interval=float(result.interval)/1.3
-	return result
+	return definitions.data(actor,1.0/1.3 if buffs.has("hunt") else 1.0)
 
 func ability(id: String) -> Dictionary:
-	var skill=TalentTree3D.build_ability(actor.build,id)
-	if id=="marks_aim" and has("marks_mobile") and count("aim")==3 and cast_id!=id:skill.cast=0
-	return skill
+	return definitions.ability(actor,id,id=="marks_aim" and has("marks_mobile") and count("aim")==3 and cast_id!=id)
 
 func reset() -> void:
 	super()

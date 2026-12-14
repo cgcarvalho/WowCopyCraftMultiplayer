@@ -1,0 +1,449 @@
+{
+  "baseline_commit": "13233fce87c8a865f58c489e41c2652ed3cfdf0a",
+  "baseline": {
+    "animations": [
+      {
+        "base": {
+          "clips": 19,
+          "transitions": 342
+        },
+        "builds": [
+          {
+            "clips": 23,
+            "spec": "duelist",
+            "total_build_change_us": 59825,
+            "transitions": 506
+          },
+          {
+            "clips": 27,
+            "spec": "blood",
+            "total_build_change_us": 10619,
+            "transitions": 702
+          }
+        ],
+        "hero": "Tiagolas",
+        "return_to_first": {
+          "clips": 27,
+          "transitions": 702
+        }
+      },
+      {
+        "base": {
+          "clips": 21,
+          "transitions": 420
+        },
+        "builds": [
+          {
+            "clips": 27,
+            "spec": "affliction",
+            "total_build_change_us": 36813,
+            "transitions": 702
+          },
+          {
+            "clips": 34,
+            "spec": "destruction",
+            "total_build_change_us": 13623,
+            "transitions": 1122
+          }
+        ],
+        "hero": "Aurora",
+        "return_to_first": {
+          "clips": 34,
+          "transitions": 1122
+        }
+      },
+      {
+        "base": {
+          "clips": 19,
+          "transitions": 342
+        },
+        "builds": [
+          {
+            "clips": 23,
+            "spec": "berserker",
+            "total_build_change_us": 7933,
+            "transitions": 506
+          },
+          {
+            "clips": 27,
+            "spec": "guardian",
+            "total_build_change_us": 9692,
+            "transitions": 702
+          }
+        ],
+        "hero": "SirGura",
+        "return_to_first": {
+          "clips": 27,
+          "transitions": 702
+        }
+      },
+      {
+        "base": {
+          "clips": 21,
+          "transitions": 420
+        },
+        "builds": [
+          {
+            "clips": 25,
+            "spec": "protection",
+            "total_build_change_us": 41395,
+            "transitions": 600
+          },
+          {
+            "clips": 29,
+            "spec": "vengeance",
+            "total_build_change_us": 10902,
+            "transitions": 812
+          },
+          {
+            "clips": 35,
+            "spec": "holy",
+            "total_build_change_us": 13665,
+            "transitions": 1190
+          }
+        ],
+        "hero": "Charger",
+        "return_to_first": {
+          "clips": 35,
+          "transitions": 1190
+        }
+      },
+      {
+        "base": {
+          "clips": 21,
+          "transitions": 420
+        },
+        "builds": [
+          {
+            "clips": 27,
+            "spec": "precision",
+            "total_build_change_us": 46422,
+            "transitions": 702
+          },
+          {
+            "clips": 31,
+            "spec": "pack",
+            "total_build_change_us": 13156,
+            "transitions": 930
+          }
+        ],
+        "hero": "Lulu",
+        "return_to_first": {
+          "clips": 31,
+          "transitions": 930
+        }
+      },
+      {
+        "base": {
+          "clips": 22,
+          "transitions": 462
+        },
+        "builds": [
+          {
+            "clips": 28,
+            "spec": "artillery",
+            "total_build_change_us": 10295,
+            "transitions": 756
+          },
+          {
+            "clips": 34,
+            "spec": "mechanist",
+            "total_build_change_us": 11854,
+            "transitions": 1122
+          }
+        ],
+        "hero": "Teo",
+        "return_to_first": {
+          "clips": 34,
+          "transitions": 1122
+        }
+      },
+      {
+        "base": {
+          "clips": 21,
+          "transitions": 420
+        },
+        "builds": [
+          {
+            "clips": 21,
+            "spec": "frost",
+            "total_build_change_us": 7326,
+            "transitions": 420
+          },
+          {
+            "clips": 27,
+            "spec": "storm",
+            "total_build_change_us": 9398,
+            "transitions": 702
+          }
+        ],
+        "hero": "Gandalfalo",
+        "return_to_first": {
+          "clips": 27,
+          "transitions": 702
+        }
+      }
+    ],
+    "dot_count": 2,
+    "headless_blizzard": {
+      "effect_parts": 20,
+      "new_children": 1
+    },
+    "hud_hidden_process": {
+      "actors": 6,
+      "median_us": 1099,
+      "p95_us": 1216
+    },
+    "method": "Godot headless, one process, warm microbenchmarks; CPU timings do not measure GPU or FPS",
+    "two_players_boss_dots": {
+      "actors": 3,
+      "compressed_bytes": 1017,
+      "compressed_payload_bytes_per_second_at_20hz": 20340,
+      "median_pack_us": 201,
+      "p95_pack_us": 205,
+      "raw_bytes": 4864,
+      "reliable_fallback": false
+    },
+    "two_players_boss_idle": {
+      "actors": 3,
+      "compressed_bytes": 883,
+      "compressed_payload_bytes_per_second_at_20hz": 17660,
+      "median_pack_us": 177,
+      "p95_pack_us": 181,
+      "raw_bytes": 4488,
+      "reliable_fallback": false
+    },
+    "two_players_coliseum_wave2": {
+      "actors": 6,
+      "compressed_bytes": 1132,
+      "compressed_payload_bytes_per_second_at_20hz": 22640,
+      "median_pack_us": 253,
+      "p95_pack_us": 260,
+      "raw_bytes": 7208,
+      "reliable_fallback": false
+    }
+  },
+  "optimized": {
+    "animations": [
+      {
+        "base": {
+          "clips": 19,
+          "transitions": 1
+        },
+        "builds": [
+          {
+            "clips": 23,
+            "spec": "duelist",
+            "total_build_change_us": 79823,
+            "transitions": 0
+          },
+          {
+            "clips": 23,
+            "spec": "blood",
+            "total_build_change_us": 2598,
+            "transitions": 0
+          }
+        ],
+        "hero": "Tiagolas",
+        "return_to_first": {
+          "clips": 23,
+          "transitions": 0
+        }
+      },
+      {
+        "base": {
+          "clips": 21,
+          "transitions": 1
+        },
+        "builds": [
+          {
+            "clips": 27,
+            "spec": "affliction",
+            "total_build_change_us": 36696,
+            "transitions": 0
+          },
+          {
+            "clips": 28,
+            "spec": "destruction",
+            "total_build_change_us": 3567,
+            "transitions": 0
+          }
+        ],
+        "hero": "Aurora",
+        "return_to_first": {
+          "clips": 27,
+          "transitions": 0
+        }
+      },
+      {
+        "base": {
+          "clips": 19,
+          "transitions": 1
+        },
+        "builds": [
+          {
+            "clips": 23,
+            "spec": "berserker",
+            "total_build_change_us": 2449,
+            "transitions": 0
+          },
+          {
+            "clips": 23,
+            "spec": "guardian",
+            "total_build_change_us": 2450,
+            "transitions": 0
+          }
+        ],
+        "hero": "SirGura",
+        "return_to_first": {
+          "clips": 23,
+          "transitions": 0
+        }
+      },
+      {
+        "base": {
+          "clips": 21,
+          "transitions": 1
+        },
+        "builds": [
+          {
+            "clips": 25,
+            "spec": "protection",
+            "total_build_change_us": 41539,
+            "transitions": 0
+          },
+          {
+            "clips": 25,
+            "spec": "vengeance",
+            "total_build_change_us": 2473,
+            "transitions": 0
+          },
+          {
+            "clips": 27,
+            "spec": "holy",
+            "total_build_change_us": 3053,
+            "transitions": 0
+          }
+        ],
+        "hero": "Charger",
+        "return_to_first": {
+          "clips": 25,
+          "transitions": 0
+        }
+      },
+      {
+        "base": {
+          "clips": 21,
+          "transitions": 1
+        },
+        "builds": [
+          {
+            "clips": 27,
+            "spec": "precision",
+            "total_build_change_us": 39572,
+            "transitions": 0
+          },
+          {
+            "clips": 25,
+            "spec": "pack",
+            "total_build_change_us": 2472,
+            "transitions": 0
+          }
+        ],
+        "hero": "Lulu",
+        "return_to_first": {
+          "clips": 27,
+          "transitions": 0
+        }
+      },
+      {
+        "base": {
+          "clips": 22,
+          "transitions": 1
+        },
+        "builds": [
+          {
+            "clips": 28,
+            "spec": "artillery",
+            "total_build_change_us": 2885,
+            "transitions": 0
+          },
+          {
+            "clips": 28,
+            "spec": "mechanist",
+            "total_build_change_us": 2843,
+            "transitions": 0
+          }
+        ],
+        "hero": "Teo",
+        "return_to_first": {
+          "clips": 28,
+          "transitions": 0
+        }
+      },
+      {
+        "base": {
+          "clips": 21,
+          "transitions": 1
+        },
+        "builds": [
+          {
+            "clips": 21,
+            "spec": "frost",
+            "total_build_change_us": 1387,
+            "transitions": 0
+          },
+          {
+            "clips": 27,
+            "spec": "storm",
+            "total_build_change_us": 3068,
+            "transitions": 0
+          }
+        ],
+        "hero": "Gandalfalo",
+        "return_to_first": {
+          "clips": 21,
+          "transitions": 0
+        }
+      }
+    ],
+    "dot_count": 2,
+    "headless_blizzard": {
+      "effect_parts": 20,
+      "new_children": 1
+    },
+    "hud_hidden_process": {
+      "actors": 6,
+      "median_us": 581,
+      "p95_us": 638
+    },
+    "method": "Godot headless, one process, warm microbenchmarks; CPU timings do not measure GPU or FPS",
+    "two_players_boss_dots": {
+      "actors": 3,
+      "compressed_bytes": 696,
+      "compressed_payload_bytes_per_second_at_20hz": 13920,
+      "median_pack_us": 163,
+      "p95_pack_us": 167,
+      "raw_bytes": 3112,
+      "reliable_fallback": false
+    },
+    "two_players_boss_idle": {
+      "actors": 3,
+      "compressed_bytes": 580,
+      "compressed_payload_bytes_per_second_at_20hz": 11600,
+      "median_pack_us": 139,
+      "p95_pack_us": 207,
+      "raw_bytes": 2736,
+      "reliable_fallback": false
+    },
+    "two_players_coliseum_wave2": {
+      "actors": 6,
+      "compressed_bytes": 748,
+      "compressed_payload_bytes_per_second_at_20hz": 14960,
+      "median_pack_us": 201,
+      "p95_pack_us": 207,
+      "raw_bytes": 3824,
+      "reliable_fallback": false
+    }
+  }
+}

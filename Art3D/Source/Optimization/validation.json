@@ -1,0 +1,40 @@
+{
+  "baseline_commit": "13233fce87c8a865f58c489e41c2652ed3cfdf0a",
+  "engine": "Godot 4.7.1 / Forward+",
+  "full_regression": {
+    "suites": 70,
+    "checks": 4646,
+    "failures": 0
+  },
+  "python_asset_tests": {
+    "tests": 5,
+    "failures": 0
+  },
+  "rig_source_comparison": {
+    "models": 22,
+    "checks": 25783,
+    "failures": 0
+  },
+  "glb_semantic_comparison": {
+    "models": 24,
+    "source_bytes": 354596616,
+    "runtime_bytes": 328459760,
+    "saved_bytes": 26136856,
+    "further_unreachable_bytes": 0
+  },
+  "native_render_checks": {
+    "arenas": 6,
+    "checks": 24,
+    "failures": 0
+  },
+  "native_graphics_samples": {
+    "adapter": "NVIDIA GeForce RTX 3070",
+    "renderer": "forward_plus",
+    "scenarios": 18,
+    "warmup_frames": 40,
+    "measured_frames_per_scenario": 80
+  },
+  "network_protocol": 2,
+  "same_version_required_on_both_peers": true,
+  "windows_executable_generated": false
+}

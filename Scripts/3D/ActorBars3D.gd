@@ -7,9 +7,10 @@ func _ready() -> void:
 	process_priority = 100
 
 func _process(delta: float) -> void:
-	refresh(delta)
+	refresh(delta, false)
 
-func refresh(delta: float = 0) -> void:
+func refresh(delta: float = 0, force: bool = true) -> void:
+	arena.dot_status.refresh(arena,force)
 	var camera = arena.camera
 	if not is_instance_valid(camera):return
 	var viewport = get_viewport().get_visible_rect()
@@ -26,13 +27,16 @@ func refresh(delta: float = 0) -> void:
 		var card = plate.card
 		var width = 204 if actor.enemy and actor.enemy_kind=="boss" else (142 if actor.enemy else 152)
 		card.size.x=width
-		card.set_actor(actor,plate.display_name)
 		var point: Vector3 = plate.global_position
 		var visible = arena.phase!="menu" and actor.is_visible_in_tree() and plate.is_visible_in_tree() and not actor.dormant and not camera.is_position_behind(point)
 		var anchor = camera.unproject_position(point) if visible else Vector2(-10000,-10000)
 		visible = visible and viewport.has_point(anchor)
 		card.visible = visible
-		if not visible:continue
+		if not visible:
+			# Membership must still clear on cleanse/death while offscreen.
+			card.set_effects(arena.dot_status.for_target(actor.actor_id))
+			continue
+		card.set_actor(actor,plate.display_name,false,arena.dot_status.for_target(actor.actor_id))
 		card.advance(delta)
 		card.size = Vector2(width,card.custom_minimum_size.y)
 		var desired = anchor-Vector2(width*.5,card.size.y+7)

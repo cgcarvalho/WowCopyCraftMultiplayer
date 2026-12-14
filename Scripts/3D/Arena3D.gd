@@ -20,6 +20,7 @@ var remote_arena_revision = -1
 var scenery: Node3D
 var rules: Node
 var actor_bars: CanvasLayer
+var dot_status = preload("res://Scripts/3D/DotStatus3D.gd").new()
 var pending_hero: Dictionary = {}
 var aiming_skill = ""
 var ground_marker: MeshInstance3D
@@ -41,16 +42,22 @@ var send_time = 0.0
 var input_time = 0.0
 var last_input: Array = []
 var snapshot_serial = 0
+var roster_revision = 0
+var replication = preload("res://Scripts/3D/ArenaReplication3D.gd").new()
 var last_serial = -1
 var input_seen: Dictionary = {}
 var command_seen: Dictionary = {}
 var effects: Array[Dictionary] = []
+var presentation_enabled = not OS.get_cmdline_user_args().has("--no-presentation-3d")
+var fx_pool = preload("res://Scripts/3D/FXPool3D.gd").new(self)
 var connection_pending = false
 var status_message = ""
 var status_time = 0.0
 var training = false
 var previous_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 var previous_graphics: Dictionary = {}
+
+var arena_controller = preload("res://Scripts/3D/ArenaCombat3D.gd").new(self)
 
 func _ready() -> void:
 	name = "Arena3D"
@@ -72,12 +79,13 @@ func _ready() -> void:
 	add_child(camera)
 	camera.current = true
 	update_camera(1)
-	actor_bars = preload("res://Scripts/3D/ActorBars3D.gd").new()
-	actor_bars.arena = self
-	add_child(actor_bars)
-	hud = Interface.new()
-	hud.arena = self
-	add_child(hud)
+	if presentation_enabled:
+		actor_bars = preload("res://Scripts/3D/ActorBars3D.gd").new()
+		actor_bars.arena = self
+		add_child(actor_bars)
+		hud = Interface.new()
+		hud.arena = self
+		add_child(hud)
 	multiplayer.peer_connected.connect(peer_joined)
 	multiplayer.peer_disconnected.connect(peer_left)
 	multiplayer.connected_to_server.connect(connected)
@@ -97,7 +105,15 @@ func replace_scenery() -> void:
 		scenery.queue_free()
 	scenery = Scenery.new()
 	scenery.map_id = selected_arena
+	scenery.presentation_enabled = presentation_enabled
 	add_child(scenery)
+
+func set_graphics_quality(id: String, persist: bool = true) -> bool:
+	if not RenderQuality.select(get_viewport(),id,persist):return false
+	for world in scenery.find_children("*","WorldEnvironment",true,false):
+		RenderQuality.configure_environment(world.environment)
+	if hud!=null:hud.quality_picker.select(RenderQuality.IDS.find(id))
+	return true
 
 func select_arena(id: String) -> bool:
 	if not multiplayer.is_server() or phase not in ["menu", "lobby", "victory", "defeat"] or id not in ArenaCatalog3D.IDS:
@@ -214,6 +230,7 @@ func apply_build(sender: int,build: Dictionary) -> bool:
 	return true
 
 func show_preview() -> void:
+	if not presentation_enabled:return
 	if is_instance_valid(selection_preview):
 		remove_child(selection_preview)
 		selection_preview.queue_free()
@@ -325,8 +342,9 @@ func peer_left(id: int) -> void:
 
 func broadcast_roster() -> void:
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+		roster_revision += 1
 		snapshot_serial += 1
-		receive_roster.rpc(pack_actors(), phase, round_id, snapshot_serial, encounter.pack(), selected_arena, arena_revision, rules.pack())
+		receive_roster.rpc(pack_actors(), phase, round_id, snapshot_serial, encounter.pack(), selected_arena, arena_revision, rules.pack(), roster_revision)
 
 func pack_actors() -> Array:
 	var result: Array = []
@@ -335,10 +353,11 @@ func pack_actors() -> Array:
 	return result
 
 @rpc("authority", "call_remote", "reliable")
-func receive_roster(states: Array, new_phase: String, new_round: int, serial: int, boss_state: Dictionary, map_id: String = "", revision: int = -1, map_state: Dictionary = {}) -> void:
+func receive_roster(states: Array, new_phase: String, new_round: int, serial: int, boss_state: Dictionary, map_id: String = "", revision: int = -1, map_state: Dictionary = {}, definition_revision: int = 0) -> void:
 	if new_round < round_id or (new_round == round_id and serial < last_serial):
 		return
 	if not apply_remote_arena(map_id, revision):return
+	replication.accept_roster(states,definition_revision)
 	apply_actor_states(states, true)
 	phase = new_phase
 	round_id = new_round
@@ -383,12 +402,10 @@ func receive_snapshot(states: Array, new_phase: String, new_round: int, serial: 
 	select_valid_target()
 
 func snapshot_packet() -> PackedByteArray:
-	return var_to_bytes([pack_actors(),phase,round_id,snapshot_serial,encounter.pack(),selected_arena,arena_revision,rules.pack()]).compress(FileAccess.COMPRESSION_DEFLATE)
+	return replication.encode(self)
 
 func decode_frame(packet: PackedByteArray) -> void:
-	var value = bytes_to_var(packet.decompress_dynamic(262144,FileAccess.COMPRESSION_DEFLATE))
-	if value is Array and value.size()==8:
-		receive_snapshot(value[0],value[1],value[2],value[3],value[4],value[5],value[6],value[7])
+	replication.decode(self,packet)
 
 @rpc("authority","call_remote","unreliable_ordered",1)
 func receive_frame(packet: PackedByteArray) -> void:
@@ -397,6 +414,10 @@ func receive_frame(packet: PackedByteArray) -> void:
 @rpc("authority","call_remote","reliable",1)
 func receive_large_frame(packet: PackedByteArray) -> void:
 	decode_frame(packet)
+
+@rpc("authority","call_remote","unreliable",3)
+func receive_frame_chunk(serial: int, part: int, count: int, bytes: PackedByteArray) -> void:
+	replication.receive_chunk(self,serial,part,count,bytes)
 
 func start_round() -> void:
 	if not multiplayer.is_server() or phase not in ["menu", "lobby", "victory", "defeat"]:
@@ -452,7 +473,7 @@ func _physics_process(delta: float) -> void:
 	if phase == "active":
 		input_time -= delta
 		var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		if hud.has_text_focus():
+		if not presentation_enabled or (hud!=null and hud.has_text_focus()):
 			direction = Vector2.ZERO
 		var current_input = [direction, local_target, local_attacking and aiming_skill.is_empty(), round_id]
 		if multiplayer.is_server():
@@ -479,11 +500,7 @@ func _physics_process(delta: float) -> void:
 			send_time = 0.05
 			snapshot_serial += 1
 			if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
-				var packet = snapshot_packet()
-				if packet.size() <= 1200:
-					receive_frame.rpc(packet)
-				else:
-					receive_large_frame.rpc(packet)
+				replication.send(self)
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 2)
 func server_input(direction: Vector2, target: int, attacking: bool, token: int) -> void:
@@ -544,95 +561,28 @@ func command_result(result: String) -> void:
 	message(result)
 
 func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = false,redirected: bool = false) -> bool:
-	if not multiplayer.is_server() or phase != "active" or not source.alive() or not target.alive() or source.enemy == target.enemy:
-		return false
-	var multiplier = source.kit.damage_multiplier() if source.kit else 1.0
-	if critical:
-		multiplier *= 2.0
-	var reduction=0.0
-	if target.kit!=null and target.kit.has_method("damage_reduction"):
-		reduction=target.kit.damage_reduction()
-		if target.kit.buffs.has("rage"):multiplier*=1.15
-	if not target.enemy:
-		for paladin in living_players():
-			if paladin.kit!=null and paladin.kit.has_method("protection_for"):
-				reduction=maxf(reduction,paladin.kit.protection_for(target))
-	multiplier*=1.0-reduction
-	if not target.enemy:multiplier*=1.0-group_reduction(target)
-	if not target.enemy and has_aura(target):
-		multiplier *= 0.95
-	var power = rules.filter_damage(target, maxi(1, roundi(amount * multiplier)))
-	if power <= 0:return false
-	if not target.enemy and not redirected:
-		for guardian in living_players():
-			if guardian!=target and not guardian.build.is_empty() and TalentTree3D.has(guardian.build,"guard_intercept") and guardian.kit.buffs.has("block") and guardian.position.distance_to(target.position)<=2.5:
-				var shared=floori(power*0.25)
-				if shared>0:hit(source,guardian,shared,false,true);power-=shared
-				break
-	var actual = target.receive_damage(power,redirected)
-	if actual>0 and not source.enemy:add_threat(source,target,actual)
-	source.total_damage += actual
-	if actual > 0:
-		effect("impact", source.actor_id, target.actor_id)
-		damage_event(target.position, actual, target.enemy, false, critical)
-		if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
-			damage_event.rpc(target.position, actual, target.enemy, false, critical)
-	return actual > 0
+	return arena_controller.hit(source, target, amount, critical, redirected)
 
 func has_aura(recipient: Tiagolas3D) -> bool:
-	return actors.values().any(func(actor): return not actor.enemy and actor.alive() and actor.hero_id == "Charger" and actor.build.is_empty() and actor.position.distance_to(recipient.position) <= 2.2)
+	return arena_controller.has_aura(recipient)
 
 func heal(source: Tiagolas3D, recipient: Tiagolas3D, amount: int) -> int:
-	if not multiplayer.is_server() or phase != "active" or not source.alive() or not recipient.alive() or source.enemy != recipient.enemy:
-		return 0
-	var actual = recipient.receive_heal(roundi(amount * (1.15 if has_aura(recipient) else 1.0)))
-	source.total_healing += actual
-	if actual>0:
-		for enemy in actors.values():
-			if enemy.enemy and enemy.alive():add_threat(source,enemy,actual*0.5)
-	if actual > 0:
-		damage_event(recipient.position, actual, false, true)
-		if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
-			damage_event.rpc(recipient.position, actual, false, true)
-	return actual
+	return arena_controller.heal(source, recipient, amount)
 
 func add_threat(source: Tiagolas3D,target: Tiagolas3D,amount: float) -> void:
-	if not target.enemy or source.enemy:return
-	if not threat.has(target.actor_id):threat[target.actor_id]={}
-	var multiplier=3.0 if source.build.get("spec","") in ["guardian","protection","vengeance"] else 1.0
-	threat[target.actor_id][source.actor_id]=float(threat[target.actor_id].get(source.actor_id,0))+amount*multiplier
+	arena_controller.add_threat(source, target, amount)
 
 func taunt(source: Tiagolas3D,target: Tiagolas3D,duration: float) -> void:
-	if target==null or not target.alive() or not target.enemy:return
-	taunts[target.actor_id]={"id":source.actor_id,"time":duration}
-	var highest=0.0
-	for value in threat.get(target.actor_id,{}).values():highest=maxf(highest,float(value))
-	add_threat(source,target,highest+30)
+	arena_controller.taunt(source, target, duration)
 
 func pick_target(enemy: Tiagolas3D,players: Array):
-	if players.is_empty():return null
-	var forced=actors.get(taunts.get(enemy.actor_id,{}).get("id",0))
-	if forced!=null and forced.alive() and players.has(forced):return forced
-	players.sort_custom(func(a,b):
-		var scores=threat.get(enemy.actor_id,{})
-		var a_score=float(scores.get(a.actor_id,0));var b_score=float(scores.get(b.actor_id,0))
-		return a_score>b_score if not is_equal_approx(a_score,b_score) else enemy.position.distance_squared_to(a.position)<enemy.position.distance_squared_to(b.position))
-	return players[0]
+	return arena_controller.pick_target(enemy, players)
 
 func group_reduction(target: Tiagolas3D) -> float:
-	var reduction=0.0
-	for ally in living_players():
-		if ally.build.is_empty():continue
-		if TalentTree3D.has(ally.build,"mech_link") and ally.kit.in_beacon(target.position):reduction=maxf(reduction,0.1)
-		for field in ally.kit.fields:
-			if field.id=="guard_wall" and target.position.distance_to(field.point)<=field.radius:reduction=maxf(reduction,0.25)
-	return reduction
+	return arena_controller.group_reduction(target)
 
 func has_sight(source: Tiagolas3D, target: Tiagolas3D) -> bool:
-	if source == target:
-		return true
-	var query = PhysicsRayQueryParameters3D.create(source.position + Vector3.UP, target.position + Vector3.UP, 1)
-	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	return arena_controller.has_sight(source, target)
 
 func projectile(source: int,target: int,color: Color,kind: String = "shadow_bolt",duration: float = 0.3,windup: float = 0.0,origin: Vector3 = Vector3(INF,INF,INF)) -> void:
 	if not origin.is_finite():origin=actors[source].weapon_position()
@@ -642,6 +592,7 @@ func projectile(source: int,target: int,color: Color,kind: String = "shadow_bolt
 
 @rpc("authority", "call_remote", "unreliable")
 func projectile_event(source: int, target: int, color: Color, kind: String = "shadow_bolt", duration: float = 0.3, origin: Vector3 = Vector3(INF, INF, INF), token: int = -1, windup: float = 0.0) -> void:
+	if not presentation_enabled:return
 	if DisplayServer.get_name() == "headless" or phase != "active" or (token >= 0 and token != round_id) or not actors.has(source) or not actors.has(target):
 		return
 	var effect = ProjectileFX.new()
@@ -658,6 +609,7 @@ func projectile_event(source: int, target: int, color: Color, kind: String = "sh
 
 @rpc("authority", "call_remote", "unreliable", 1)
 func damage_event(point: Vector3, amount: int, enemy_hit: bool, healing: bool = false, critical: bool = false) -> void:
+	if not presentation_enabled:return
 	var controlled = actors.get(multiplayer.get_unique_id())
 	if controlled != null and not healing and amount >= 20 and controlled.position.distance_to(point) < (4.0 if enemy_hit else 0.6):
 		camera_rig.impact(0.048 if critical else 0.030)
@@ -757,6 +709,7 @@ func effect(skill: String, id: int, target: int = 0, point: Vector3 = Vector3(IN
 
 @rpc("authority", "call_remote", "unreliable")
 func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vector3(INF, INF, INF), token: int = -1) -> void:
+	if not presentation_enabled or effects.size()>=RenderQuality.settings().effects:return
 	if not actors.has(id) or phase != "active" or (token >= 0 and token != round_id):
 		return
 	var actor = actors[id]
@@ -787,8 +740,7 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 		color = Color("ffe6a1")
 	if original.begins_with("guard_"):color=Color("8bc4ed")
 	if original.begins_with("blood_"):color=Color("c83758")
-	var node = SkillFX.new()
-	node.build(skill, color)
+	var node = fx_pool.acquire(skill, color)
 	var recipient = actors.get(target, actor)
 	if skill in ["impact", "holy_light", "corruption", "curse_of_death", "soul_reap", "ice_shatter", "ice_critical", "lightning_impact","chaos_impact"]:
 		recipient.add_child(node)
@@ -818,7 +770,7 @@ func clear_effects() -> void:
 			projectile_node.queue_free()
 	for item in effects:
 		if is_instance_valid(item.node):
-			item.node.queue_free()
+			fx_pool.release(item.node)
 	effects.clear()
 
 func _process(delta: float) -> void:
@@ -829,14 +781,15 @@ func _process(delta: float) -> void:
 		selection_preview.visible = phase == "menu"
 	for actor in actors.values():
 		actor.update_presentation(delta)
-	update_camera(delta)
-	update_ground_marker()
+	if presentation_enabled:
+		update_camera(delta)
+		update_ground_marker()
 	for index in range(effects.size() - 1, -1, -1):
 		var item = effects[index]
 		item.time -= delta
 		if not is_instance_valid(item.node) or item.time <= 0 or phase != "active" or not actors.has(item.owner) or not actors[item.owner].alive():
 			if is_instance_valid(item.node):
-				item.node.queue_free()
+				fx_pool.release(item.node)
 			effects.remove_at(index)
 		else:
 			item.node.advance(delta)
@@ -845,6 +798,7 @@ func update_camera(delta: float) -> void:
 	camera_rig.update(self, delta)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not presentation_enabled:return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E and not hud.has_text_focus():
 		request_interaction()
 		return
@@ -910,6 +864,8 @@ func message(value: String) -> void:
 		status_time = 5.0
 
 func disconnect_game(reason: String = "") -> void:
+	replication.reset()
+	roster_revision = 0
 	camera_rig.reset(zoom)
 	last_input.clear()
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:

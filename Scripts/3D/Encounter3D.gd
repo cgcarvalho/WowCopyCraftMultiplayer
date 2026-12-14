@@ -148,6 +148,9 @@ func clear_warning() -> void:
 	shown_kind = ""
 
 func _process(delta: float) -> void:
+	if not arena.presentation_enabled:
+		clear_warning()
+		return
 	var boss = arena.actors.get(-1)
 	if arena.phase != "active" or boss == null or not boss.alive():
 		clear_warning()

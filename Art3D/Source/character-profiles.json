@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "players": ["Tiagolas", "Aurora", "SirGura", "Charger", "Lulu", "Teo", "Gandalfalo"],
+  "models": {
+    "Tiagolas": {"height": 1.8, "rig": "adult"},
+    "Aurora": {"height": 1.18, "rig": "child_hair"},
+    "SirGura": {"height": 1.8, "rig": "adult"},
+    "Charger": {"height": 1.85, "rig": "heavy"},
+    "Lulu": {"height": 1.75, "rig": "adult_hair"},
+    "Teo": {"height": 1.78, "rig": "adult"},
+    "Gandalfalo": {"height": 1.8, "rig": "adult"},
+    "Jefferson": {"height": 2.65, "rig": "boss"},
+    "BronzeGladiator": {"height": 1.85, "rig": "gladiator"}
+  }
+}

@@ -4,6 +4,7 @@ render_mode unshaded, cull_disabled, depth_draw_never, fog_disabled;
 uniform float morph : hint_range(0.0, 1.0) = 0.0;
 uniform float effect_time = 0.0;
 uniform float burst : hint_range(0.0, 1.0) = 0.0;
+uniform int march_steps : hint_range(16, 52) = 52;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -92,6 +93,7 @@ void fragment() {
 	float closest = 1.0;
 	float hit = 0.0;
 	for (int i = 0; i < 52; i++) {
+		if (i >= march_steps) { break; }
 		vec3 p = ray - vec3(0.0, 0.0, travel);
 		float distance_to_shape = shape(p);
 		closest = min(closest, distance_to_shape);

@@ -399,14 +399,16 @@ def save(kind,source,output):
     report={'arena':kind,'triangles':len(root.data.loop_triangles),'materials':len(root.data.materials),'floor_meters':[23,17]}
     print('ARENA_BUILD_OK',json.dumps(report));return report
 
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+
 def tint_export(path,kind):
     """Keep authored color factors when glTF exports the shared neutral albedo.
 
     Blender's MixRGB export preserves the image but may omit its constant tint.
     Only material JSON is changed; mesh and image binary chunks are untouched.
     """
-    raw=path.read_bytes();length=struct.unpack_from('<I',raw,12)[0]
-    document=json.loads(raw[20:20+length]);binary=raw[20+length:]
+    from asset_pipeline.glb import GlbDocument
+    container=GlbDocument(path);document=container.data
     for mat in document.get('materials',[]):
         pbr=mat.get('pbrMetallicRoughness',{})
         name=mat.get('name','')
@@ -415,9 +417,7 @@ def tint_export(path,kind):
         color=list(shader.inputs['Base Color'].default_value)
         factor=2.4 if name=='wood' or (kind=='dock' and name.startswith('floor')) else 2.0
         pbr['baseColorFactor']=[min(1,c*factor) for c in color[:3]]+[1]
-    encoded=json.dumps(document,separators=(',',':')).encode('utf-8')
-    encoded+=b' '*((-len(encoded))%4)
-    path.write_bytes(struct.pack('<III',0x46546c67,2,20+len(encoded)+len(binary))+struct.pack('<I',len(encoded))+b'JSON'+encoded+binary)
+    container.save(path)
 
 def main():
     global TEXTURES

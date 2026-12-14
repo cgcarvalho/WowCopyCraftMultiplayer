@@ -23,7 +23,7 @@ var interrupts = 0
 var view: Node3D
 
 func _ready() -> void:
-	if DisplayServer.get_name() != "headless":
+	if arena.presentation_enabled and DisplayServer.get_name() != "headless":
 		view = load("res://Scripts/3D/ArenaMechanicsView3D.gd").new()
 		view.rules = self
 		view.arena = arena

@@ -95,6 +95,8 @@ func arrange() -> void:
 	cooldown_cover.queue_redraw()
 
 func bind(id: String, title: String, hotkey: String, artwork: Texture2D, color_: Color) -> void:
+	if skill_id==id and caption.text==title and key_label.text==hotkey and sprite.texture==artwork and accent==color_:
+		return
 	skill_id=id
 	caption.text=title
 	key_label.text=hotkey
@@ -103,6 +105,7 @@ func bind(id: String, title: String, hotkey: String, artwork: Texture2D, color_:
 	arrange()
 
 func state(available: bool, remaining: float, duration: float, cost: String, insufficient: bool = false, selected: bool = false) -> void:
+	var previous_fraction = cooldown_fraction
 	disabled=not available
 	cooldown_remaining=maxf(0,remaining)
 	cooldown_fraction=clampf(remaining/maxf(.001,duration),0,1)
@@ -114,7 +117,7 @@ func state(available: bool, remaining: float, duration: float, cost: String, ins
 	sprite.self_modulate=Color.WHITE if available else Color("929ba6")
 	frame.border_color=Color("90dcc6") if selected else accent.darkened(.35)
 	disabled_frame.border_color=Color("7dc8df") if selected else Color("3c4a5a")
-	cooldown_cover.queue_redraw()
+	if previous_fraction != cooldown_fraction:cooldown_cover.queue_redraw()
 
 func draw_cooldown() -> void:
 	if cooldown_fraction<=0 or cooldown_cover.size.x<=0:return

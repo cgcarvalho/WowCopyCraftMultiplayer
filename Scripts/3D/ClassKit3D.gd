@@ -1,6 +1,7 @@
 extends RefCounted
 
 var actor
+var definitions = preload("res://Scripts/3D/ResolvedBuild3D.gd").new()
 var cast_id = ""
 var cast_remaining = 0.0
 var cast_target = 0
@@ -9,7 +10,7 @@ var momentum = 0
 var momentum_time = 0.0
 var steady_time = 0.0
 var shadow_ready = false
-var proc_chance = ClassPassives.DOT_CHANCE
+var proc_chance = preload("res://Scripts/Data/PassiveDefinitions.gd").DOT_CHANCE
 var regen_fraction = 0.0
 var projectiles: Array[Dictionary] = []
 var dots: Array[Dictionary] = []
@@ -36,7 +37,10 @@ func reset() -> void:
 	circuit = 0
 
 func data() -> Dictionary:
-	return HeroCatalog3D.HEROES[actor.hero_id]
+	return definitions.data(actor)
+
+func ability(id: String) -> Dictionary:
+	return definitions.ability(actor, id)
 
 func tick(delta: float) -> void:
 	if not actor.multiplayer.is_server():

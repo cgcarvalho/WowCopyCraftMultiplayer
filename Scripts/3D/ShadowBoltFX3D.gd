@@ -22,6 +22,7 @@ func _ready() -> void:
 	set_process(false)
 	face_material = ShaderMaterial.new()
 	face_material.shader = preload("res://Art3D/Spells/ShadowBolt.gdshader")
+	face_material.set_shader_parameter("march_steps",preload("res://Scripts/3D/RenderQuality3D.gd").settings().shadow_steps)
 	face = MeshInstance3D.new()
 	var quad = QuadMesh.new()
 	quad.size = Vector2(1.12,1.28)

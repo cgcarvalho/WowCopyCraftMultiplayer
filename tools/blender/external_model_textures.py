@@ -1,19 +1,16 @@
 """Reuse the game's existing textures when rebuilding a GLB's geometry/rig."""
-import json
-import struct
 from pathlib import Path
 from urllib.parse import quote
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from asset_pipeline.glb import GlbDocument
 
 
 def externalize(path):
     path = Path(path)
-    raw = path.read_bytes()
-    json_length = struct.unpack_from('<I', raw, 12)[0]
-    doc = json.loads(raw[20:20 + json_length])
-    binary_offset = 20 + json_length
-    binary_length, binary_type = struct.unpack_from('<II', raw, binary_offset)
-    assert binary_type == 0x004E4942
-    binary = raw[binary_offset + 8:binary_offset + 8 + binary_length]
+    container=GlbDocument(path)
+    doc=container.data
+    binary=container.binary
     removed = set()
     for item in doc.get('images', []):
         suffix = '.jpg' if item['mimeType'] == 'image/jpeg' else '.png'
@@ -47,10 +44,5 @@ def externalize(path):
     remap(doc)
     doc['bufferViews'] = views
     doc['buffers'][0]['byteLength'] = len(packed)
-    encoded = json.dumps(doc, separators=(',', ':')).encode()
-    encoded += b' ' * (-len(encoded) % 4)
-    packed.extend(b'\0' * (-len(packed) % 4))
-    total = 12 + 8 + len(encoded) + 8 + len(packed)
-    path.write_bytes(struct.pack('<III', 0x46546C67, 2, total) +
-        struct.pack('<II', len(encoded), 0x4E4F534A) + encoded +
-        struct.pack('<II', len(packed), 0x004E4942) + packed)
+    container.binary=packed
+    container.save(path)

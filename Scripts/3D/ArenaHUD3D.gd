@@ -39,6 +39,9 @@ var lobby_talent_button: Button
 var skin_picker: HBoxContainer
 var lobby_skin_picker: HBoxContainer
 var camera_shake: CheckButton
+var static_signature: Array = []
+var static_refresh_count = 0
+var quality_picker: OptionButton
 
 func _ready() -> void:
 	root = Control.new()
@@ -120,6 +123,13 @@ func _ready() -> void:
 	camera_shake.add_theme_font_size_override("font_size", 13)
 	camera_shake.toggled.connect(func(enabled: bool): arena.camera_rig.set_shake_enabled(enabled))
 	right.add_child(camera_shake)
+	quality_picker=OptionButton.new()
+	quality_picker.name="GraphicsQuality"
+	quality_picker.tooltip_text="Ajusta antialiasing, efeitos de luz e distância de detalhe. Alto preserva a qualidade atual."
+	for title in arena.RenderQuality.LABELS:quality_picker.add_item(title)
+	quality_picker.select(arena.RenderQuality.IDS.find(arena.RenderQuality.current))
+	quality_picker.item_selected.connect(func(index):arena.set_graphics_quality(arena.RenderQuality.IDS[index]))
+	right.add_child(quality_picker)
 	bottom = VBoxContainer.new()
 	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	bottom.offset_left = 24
@@ -330,13 +340,17 @@ func resize_layout() -> void:
 func has_text_focus() -> bool:
 	return root.get_viewport().gui_get_focus_owner() is LineEdit or (talent_panel!=null and talent_panel.visible)
 
-func _process(delta: float) -> void:
+func refresh_static() -> void:
+	var selected_build: Dictionary = arena.selected_builds.get(arena.selected_hero,{})
+	var signature = [arena.phase,arena.multiplayer.is_server(),arena.selected_hero,arena.skin_for(arena.selected_hero),arena.selected_arena,selected_build,root.size,menu.get_combined_minimum_size(),lobby_skin_picker.get_rect()]
+	if signature == static_signature:return
+	static_signature = signature.duplicate(true)
+	static_refresh_count += 1
 	if arena.phase=="active" and talent_panel.visible:talent_panel.hide()
 	lobby_talent_button.disabled=arena.phase=="active"
 	menu.visible = arena.phase == "menu"
 	header.visible = not menu.visible
 	skill_bar.visible = arena.phase == "active"
-	status.text = arena.status_message if arena.status_time > 0 else ""
 	start_button.visible = arena.phase in ["lobby", "victory", "defeat"] and arena.multiplayer.is_server()
 	start_button.text = "Começar combate" if arena.phase == "lobby" else "Jogar novamente"
 	result.visible = arena.phase in ["lobby", "victory", "defeat"]
@@ -359,11 +373,8 @@ func _process(delta: float) -> void:
 		picker.disabled = not arena.multiplayer.is_server() or arena.phase == "active"
 	arena_description.text = ArenaCatalog3D.definition(arena.selected_arena).description if arena.multiplayer.is_server() else "Arena definida pelo anfitrião"
 	arena_status.visible = arena.phase != "menu"
-	arena_status.text = arena.rules.status_text()
-	if arena.rules.marks.has(arena.multiplayer.get_unique_id()):
-		arena_status.text += " • Maldição da Lua %.0f s" % ceilf(arena.rules.marks[arena.multiplayer.get_unique_id()])
 	var selected: Dictionary = HeroCatalog3D.HEROES[arena.selected_hero]
-	var selected_build: Dictionary=arena.selected_builds.get(arena.selected_hero,TalentTree3D.default_build(arena.selected_hero))
+	if not arena.selected_builds.has(arena.selected_hero):selected_build=TalentTree3D.default_build(arena.selected_hero)
 	talent_button.text="Talentos • "+TalentTree3D.title(selected_build)
 	hero_title.text = selected.name + "  %d/%d" % [HeroCatalog3D.ORDER.find(arena.selected_hero) + 1, HeroCatalog3D.ORDER.size()]
 	var descriptions: Array[String] = []
@@ -379,6 +390,15 @@ func _process(delta: float) -> void:
 	menu.position = (root.size - menu.size) * 0.5
 	if root.size.x >= 760:
 		menu.position.x = 24
+
+func _process(delta: float) -> void:
+	arena.dot_status.refresh(arena)
+	refresh_static()
+	status.text = arena.status_message if arena.status_time > 0 else ""
+	arena_status.text = arena.rules.status_text()
+	if arena.rules.marks.has(arena.multiplayer.get_unique_id()):
+		arena_status.text += " • Maldição da Lua %.0f s" % ceilf(arena.rules.marks[arena.multiplayer.get_unique_id()])
+
 	var player = arena.actors.get(arena.multiplayer.get_unique_id())
 	cast_bar.refresh(player,delta,arena.phase=="active")
 	player_vitals.visible = player!=null
@@ -391,7 +411,7 @@ func _process(delta: float) -> void:
 		boss_vitals.hide()
 		return
 	var hero: Dictionary = HeroCatalog3D.HEROES[player.hero_id]
-	player_vitals.set_actor(player,hero.name.to_upper())
+	player_vitals.set_actor(player,hero.name.to_upper(),false,arena.dot_status.for_target(player.actor_id))
 	player_vitals.advance(delta)
 	player_status.text = "%s %d/%d\n%s" % [hero.resource, player.fury, hero.cap, player.passive_status()]
 	room_status.text = "SOLO" if arena.training else ("ANFITRIÃO • %d / 2" % [player_count] if arena.multiplayer.is_server() else "CONECTADO • COOPERATIVO")
@@ -402,7 +422,7 @@ func _process(delta: float) -> void:
 		if boss.dormant:
 			boss_status.text = "COLISEU • ONDAS"
 		else:
-			boss_vitals.set_actor(boss,"JEFFERSON, O ARCANISTA")
+			boss_vitals.set_actor(boss,"JEFFERSON, O ARCANISTA",false,arena.dot_status.for_target(boss.actor_id))
 			boss_vitals.advance(delta)
 	var selected_target = arena.actors.get(arena.local_target)
 	if selected_target != null and not selected_target.enemy:

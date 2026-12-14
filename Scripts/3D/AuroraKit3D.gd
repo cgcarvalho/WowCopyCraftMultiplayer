@@ -9,9 +9,7 @@ func _init(owner_actor) -> void:
 	proc_chance=0.10
 
 func ability(id: String) -> Dictionary:
-	var skill=TalentTree3D.build_ability(actor.build,id)
-	if id=="aff_haunt" and buffs.has("haunt_proc") and cast_id!=id:skill.cast=0
-	return skill
+	return definitions.ability(actor,id,id=="aff_haunt" and buffs.has("haunt_proc") and cast_id!=id)
 
 func can_move_cast() -> bool:
 	return buffs.has("void_walk") and cast_id in ["dest_bolt","dest_chaos"]

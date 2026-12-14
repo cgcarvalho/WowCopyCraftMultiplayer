@@ -24,6 +24,8 @@ var dot_effects: Array = []
 var dot_badges: Dictionary = {}
 var effects_height = 0.0
 var bar_y = 20.0
+var vitals_signature: Array = []
+var effect_keys: Array = []
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -85,7 +87,7 @@ func arrange() -> void:
 	shield_label.size = Vector2(size.x,14)
 	queue_redraw()
 
-func set_actor(actor: Node3D, title: String = "", reset: bool = false) -> void:
+func set_actor(actor: Node3D, title: String = "", reset: bool = false, effects = null) -> void:
 	var local = not actor.enemy and actor.actor_id == actor.multiplayer.get_unique_id()
 	var living = actor.alive()
 	var caption = title
@@ -96,11 +98,15 @@ func set_actor(actor: Node3D, title: String = "", reset: bool = false) -> void:
 	if not living:next_color = Color("75818c")
 	elif not actor.enemy and float(actor.hp)/maxi(1,actor.max_hp) <= .25:next_color = Color("ef936e")
 	var token = actor.arena.round_id
-	set_effects(preload("res://Scripts/3D/DotStatus3D.gd").for_actor(actor))
+	set_effects(preload("res://Scripts/3D/DotStatus3D.gd").for_actor(actor) if effects==null else effects)
 	set_vitals(actor.hp,actor.max_hp,actor.shield+actor.aux_shield if living else 0,caption,next_color,actor.arena.local_target==actor.actor_id,reset or token!=round_token or not living)
 	round_token = token
 
 func set_vitals(health: int, capacity: int, protection: int, caption: String, accent: Color, selected: bool, reset: bool = false) -> void:
+	var next = [health,capacity,protection,caption,accent,selected]
+	if not reset and vitals_signature == next:return
+	vitals_signature = next
+	var shield_changed = shield_label.visible != (protection>0)
 	var limit = maxi(0,capacity)
 	var current = clampi(health,0,limit)
 	var ratio = float(current)/maxi(1,limit)
@@ -122,7 +128,8 @@ func set_vitals(health: int, capacity: int, protection: int, caption: String, ac
 	shield_label.visible = protection>0
 	frame_style.border_color = Color("f5ce83") if highlighted else Color("516375")
 	fill_style.bg_color = color
-	arrange()
+	if shield_changed:arrange()
+	else:queue_redraw()
 
 func set_effects(effects: Array) -> void:
 	dot_effects=effects
@@ -139,11 +146,15 @@ func set_effects(effects: Array) -> void:
 			dot_badges[key].hide()
 			dot_badges[key].queue_free()
 			dot_badges.erase(key)
+	if keys != effect_keys:
+		effect_keys = keys
+		arrange()
 
 func advance(delta: float) -> void:
+	var previous = trail_ratio
 	damage_hold = maxf(0,damage_hold-delta)
 	if damage_hold<=0:trail_ratio = move_toward(trail_ratio,hp_ratio,delta*1.4)
-	queue_redraw()
+	if previous != trail_ratio:queue_redraw()
 
 func _draw() -> void:
 	if not frame_style:return

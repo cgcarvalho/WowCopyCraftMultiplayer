@@ -14,19 +14,22 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from combat_animations import author as animate
 
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from asset_pipeline.profiles import load_profiles
+
 PROFILES = {
-    'Tiagolas': dict(height=1.80, hip=.46, shoulder=.74, neck=.79,
+    'Tiagolas': dict(hip=.46, shoulder=.74, neck=.79,
                     right=(-.175,-.16,.53), left=(.175,-.16,.53)),
-    'Aurora': dict(height=1.18, hip=.29, shoulder=.50, neck=.56,
+    'Aurora': dict(hip=.29, shoulder=.50, neck=.56,
                   right=(-.17,-.12,.405), left=(.17,-.12,.39)),
-    'SirGura': dict(height=1.80, hip=.42, shoulder=.73, neck=.79,
+    'SirGura': dict(hip=.42, shoulder=.73, neck=.79,
                    right=(-.22,-.16,.56), left=(.18,-.14,.56)),
-    'Charger': dict(height=1.85, hip=.42, shoulder=.71, neck=.77,
+    'Charger': dict(hip=.42, shoulder=.71, neck=.77,
                    right=(-.20,-.16,.56), left=(.18,-.14,.54)),
-    'Lulu': dict(height=1.75, hip=.46, shoulder=.75, neck=.78,
+    'Lulu': dict(hip=.46, shoulder=.75, neck=.78,
                 right=(-.015,-.14,.60), left=(.15,-.14,.53),
                 right_elbow=(-.14,-.04,.65), left_elbow=(.12,-.02,.64)),
-    'Teo': dict(height=1.78, hip=.42, shoulder=.71, neck=.78,
+    'Teo': dict(hip=.42, shoulder=.71, neck=.78,
                right=(-.20,-.16,.43), left=(.22,-.10,.66)),
 }
 SOCKETS = {
@@ -37,6 +40,7 @@ SOCKETS = {
     'Lulu': [(.218,-.15,.49),(.158,-.11,.53)],
     'Teo': [(-.26,-.21,.27),(.22,-.10,.73)],
 }
+for _hero,_profile in PROFILES.items():_profile['height']=load_profiles()['models'][_hero]['height']
 
 def normalize(meshes, height):
     points=[o.matrix_world @ v.co for o in meshes for v in o.data.vertices]

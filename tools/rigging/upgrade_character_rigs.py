@@ -12,15 +12,18 @@ import json
 import math
 from pathlib import Path
 import shutil
-import struct
 import sys
 from urllib.parse import unquote
 
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from asset_pipeline.glb import GlbDocument
+from asset_pipeline.profiles import load_profiles
+
 VERSION = 2
-HEROES = ['Tiagolas', 'Aurora', 'SirGura', 'Charger', 'Lulu', 'Teo', 'Gandalfalo']
+HEROES = load_profiles()['players']
 CORE = ['Neck', 'LeftClavicle', 'RightClavicle', 'LeftUpperArmTwist',
         'RightUpperArmTwist', 'LeftForeArmTwist', 'RightForeArmTwist', 'LeftPalm', 'RightPalm']
 DTYPES = {5121:np.dtype('u1'), 5123:np.dtype('<u2'), 5125:np.dtype('<u4'), 5126:np.dtype('<f4')}
@@ -96,18 +99,7 @@ def smooth(a, b, value):
     return value*value*(3-2*value)
 
 
-class Document:
-    def __init__(self, path):
-        self.path = Path(path)
-        raw = self.path.read_bytes()
-        if struct.unpack_from('<III', raw) != (0x46546c67, 2, len(raw)):raise ValueError('Invalid GLB')
-        size, kind = struct.unpack_from('<II', raw, 12)
-        if kind != 0x4e4f534a:raise ValueError('Missing GLB JSON')
-        self.data = json.loads(raw[20:20+size])
-        length, kind = struct.unpack_from('<II', raw, 20+size)
-        if kind != 0x004e4942:raise ValueError('Missing GLB binary')
-        self.binary = bytearray(raw[28+size:28+size+length])
-
+class Document(GlbDocument):
     def accessor(self, index):
         item = self.data['accessors'][index]
         view = self.data['bufferViews'][item['bufferView']]
@@ -128,16 +120,6 @@ class Document:
         if kind == 'SCALAR':record.update(min=[float(values.min())], max=[float(values.max())])
         accessors.append(record)
         return len(accessors)-1
-
-    def save(self, path):
-        self.data['buffers'][0]['byteLength'] = len(self.binary)
-        encoded = json.dumps(self.data, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
-        encoded += b' '*(-len(encoded)%4)
-        packed = bytes(self.binary) + b'\0'*(-len(self.binary)%4)
-        total = 28+len(encoded)+len(packed)
-        Path(path).write_bytes(struct.pack('<III', 0x46546c67, 2, total) +
-            struct.pack('<II', len(encoded), 0x4e4f534a) + encoded +
-            struct.pack('<II', len(packed), 0x004e4942) + packed)
 
     def image(self, image, texture_root):
         if 'uri' in image:
@@ -264,7 +246,7 @@ def upgrade(source, destination, hero, weight_reference=None):
     if bind_error > 0.0001:raise ValueError('Inconsistent inverse bind frame')
     head = old_world[indices['Head']][:3,3]
     hips = old_world[indices['Hips']][:3,3]
-    height = {'Aurora':1.18,'Lulu':1.75,'Charger':1.85,'Teo':1.78}.get(hero,1.80)
+    height = load_profiles()['models'][hero]['height']
     inserted = {}
     helpers = {}
 

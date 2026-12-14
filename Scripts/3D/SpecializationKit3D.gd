@@ -1,5 +1,14 @@
 extends "res://Scripts/3D/ClassKit3D.gd"
 
+const ACTIONS = {
+	"Tiagolas":preload("res://Scripts/3D/Kits/TiagolasActions3D.gd"),
+	"SirGura":preload("res://Scripts/3D/Kits/WarriorActions3D.gd"),
+	"Charger":preload("res://Scripts/3D/Kits/ChargerActions3D.gd"),
+	"Lulu":preload("res://Scripts/3D/Kits/LuluActions3D.gd"),
+	"Gandalfalo":preload("res://Scripts/3D/Kits/MageActions3D.gd"),
+	"Teo":preload("res://Scripts/3D/Kits/EngineerActions3D.gd"),
+}
+
 var counters: Dictionary = {}
 var buffs: Dictionary = {}
 var marks: Dictionary = {}
@@ -28,19 +37,11 @@ func has(id: String) -> bool:
 	return TalentTree3D.has(actor.build,id)
 
 func data() -> Dictionary:
-	var result: Dictionary = HeroCatalog3D.HEROES[actor.hero_id].duplicate(true)
-	result.merge(TalentTree3D.TREES[spec()].stats,true)
-	result.skills = actor.skill_ids()
-	if buffs.has("rage") or buffs.has("hunt"):result.interval=float(result.interval)*0.65
-	return result
+	return definitions.data(actor, 0.65 if buffs.has("rage") or buffs.has("hunt") else 1.0)
 
 func ability(id: String) -> Dictionary:
-	var skill = HeroCatalog3D.ability(id).duplicate(true)
-	if skill.is_empty():return skill
-	if id=="holy_mend" and buffs.get("grace_proc",0)>0:skill.cast=0
-	if id=="marks_aim" and has("marks_mobile") and count("aim")>=3:skill.cast=0
-	if id=="holy_communion":skill.channel=4.0
-	return skill
+	var instant = (id=="holy_mend" and buffs.get("grace_proc",0)>0) or (id=="marks_aim" and has("marks_mobile") and count("aim")>=3)
+	return definitions.ability(actor, id, instant)
 
 func count(id: String) -> int:
 	return int(counters.get(id,0))
@@ -252,10 +253,6 @@ func commit(id: String,target_id: int,aim: Vector3) -> void:
 	actor.play_action(id,float(skill.duration) if id in ["holy_communion","fury_storm","duel_blades","blood_dance"] else -1)
 	var target=actor.arena.actors.get(target_id)
 	match id:
-		"blood_hemorrhage":
-			var power=consume_dots(target_id)
-			if power>0:hit(target,power)
-			if has("blood_burst") and target.alive():actor.gain_fury(15)
 		"fury_storm","duel_blades","blood_dance","marks_rain","blizzard","storm_tempest","art_barrage":
 			var point: Vector3=actor.position if skill.mode=="SELF" else aim
 			var power=int(skill.power)
@@ -263,142 +260,9 @@ func commit(id: String,target_id: int,aim: Vector3) -> void:
 				if has("storm_tempest"):power+=count("charge")*2
 				counters.charge=0
 			add_field(id,point,float(skill.radius)*0.01,power,float(skill.duration),0.5 if id=="duel_blades" else 1.0)
-		"fury_execute":
-			var wounded=target.hp<float(target.max_hp)*0.35
-			hit(target,24+(18 if wounded else 0))
-			if wounded and has("fury_execute"):actor.gain_fury(15)
-			if has("fury_sweep"):
-				for other in enemies(target.position,1.5):
-					if other!=target:hit(other,12);break
-		"fury_cleave":area(actor.position,1.6,18)
-		"fury_rage":buffs.rage=6.0;counters.rage_extra=0.0
-		"fury_slam":step_to(aim);area(actor.position,1.8,42)
-		"guard_bash":
-			var blocks=count("blocks");counters.blocks=0
-			if has("guard_sweep"):area(target.position,1.4,12+blocks*8)
-			else:hit(target,12+blocks*8)
-			if has("guard_recover"):heal(actor,blocks*4)
-		"guard_taunt":
-			for other in enemies(target.position,2 if has("guard_challenge") else 0.05):actor.arena.taunt(actor,other,5)
-		"guard_block":protect(32,5);buffs.block=5.0
-		"guard_last":
-			protect(45,6);buffs.last_stand=6.0
-			if has("guard_last"):
-				for ally in allies(actor.position,3):ally.protect(20,6)
-		"guard_wall":add_field(id,aim,2.3,0,6,1)
-		"prot_throw":
-			var recipients=chain_targets(target,3 if has("prot_chain") else 1,1.8)
-			for index in recipients.size():launch(id,recipients[index],14)
-		"prot_ground":add_field(id,aim,2,4,6,1)
-		"prot_aegis":
-			protect(32,5);buffs.erase("resolve_spent")
-			if has("prot_share"):
-				for ally in allies(actor.position,2.5):
-					if ally!=actor:ally.protect(12,5)
-		"prot_sanctuary":
-			protect(30,6);buffs.sanctuary=6.0
-			for other in enemies(actor.position,3):actor.arena.taunt(actor,other,5)
-		"prot_verdict":
-			var before=target.hp+target.shield+target.aux_shield
-			hit(target,36);protect(before-target.hp-target.shield-target.aux_shield,5);actor.arena.taunt(actor,target,5)
-		"holy_mend":
-			buffs.erase("grace_proc")
-			if heal(target,16)>0:actor.gain_fury(1)
-		"holy_beacon":
-			if pet_target==target_id and beacon_time>0 and has("holy_beacon"):heal(target,10)
-			pet_target=target_id;beacon_time=10
-		"holy_pulse","holy_dawn":
-			for ally in allies(actor.position,float(skill.radius)*0.01):
-				heal(ally,int(skill.power))
-				if id=="holy_pulse" and has("holy_shield"):ally.protect(8,3)
-			if id=="holy_dawn" and has("holy_dawn"):add_field("holy_afterglow",actor.position,4,3,4,1)
-		"holy_communion":
-			add_field(id,actor.position,4,12,4,1);cast_id=id;cast_remaining=4.0
-		"duel_cross":
-			var cadence=count("cadence");counters.cadence=1 if cadence==3 and has("duel_refund") else 0
-			if has("duel_cleave"):area(target.position,1.4,9+cadence*3);hit(target,9+cadence*3)
-			else:hit(target,18+cadence*6)
-			actor.gain_fury(10)
-		"duel_step","blood_step":
-			actor.dash_target=target_id;actor.dash_time=1.0;actor.dash_damage=int(skill.power);actor.dash_gain=10
-			buffs[id]=1.2
-		"duel_flurry":buffs.flurry=5.0
-		"duel_execution":
-			for index in 4:projectiles.append({"id":id,"target":target_id,"power":16,"final":index==3,"time":0.12+index*0.18,"reach":1.8})
-		"blood_rend":hit(target,4);add_bleed(target_id)
-		"blood_leech":
-			for other in enemies(actor.position,2):
-				for dot in dots:
-					if dot.target==other.actor_id:
-						dot_hit(dot,other);heal(actor,4)
-						if has("blood_heal"):heal(lowest_ally(actor.position,3),4)
-		"marks_aim":
-			var aim_count=count("aim");counters.aim=0;launch(id,target,26+aim_count*7)
-			if has("marks_pierce") and aim_count>0:line_shot(target,13,1)
-		"marks_pierce":launch(id,target,20);line_shot(target,20,1)
-		"marks_disengage":
-			step_to(actor.position+actor.visual.global_basis.z*2)
-			if has("marks_evade"):buffs.preserve_aim=0.5;add_count("aim",1)
-			else:counters.aim=0
-			if has("marks_reload"):actor.gain_fury(20)
-		"marks_deadeye":
-			launch(id,target,62)
-		"pack_mark":hit(target,8);pet_target=target_id;marks[target_id]={"time":8.0,"stacks":1}
-		"pack_bite":
-			var bond=count("bond");counters.bond=0
-			hit(target,14+bond*4+(8 if has("pack_flank") and pet_position.distance_to(actor.position)>2 else 0))
-		"pack_recall":
-			pet_recall=3;protect(6*count("bond"),4)
-			if has("pack_mend"):heal(actor,5*count("bond"))
-			counters.bond=0
-		"pack_hunt":buffs.hunt=8.0
-		"pack_pounce":
-			var recipients=enemies(target.position,2);recipients.erase(target);recipients.push_front(target)
-			for index in mini(3,recipients.size()):projectiles.append({"id":id,"target":recipients[index].actor_id,"power":22,"time":0.12+index*0.18})
-			buffs.pounce=0.7;pet_target=target_id
-		"frost_lance":launch(id,target,18)
-		"ice_shatter":
-			var spent=crystals;crystals=1 if spent==3 and has("frost_store") else 0
-			hit(target,22+spent*8,spent>=2)
-		"glacial_armor":protect(24,5);focus_time=6;counters.focus_extra=0.0;buffs.erase("frost_spent")
-		"frost_glacier":
-			for other in enemies(actor.position,3):
-				var stacks=int(marks.get(other.actor_id,{}).get("stacks",0));marks.erase(other.actor_id);hit(other,18+stacks*12)
-		"storm_bolt":launch(id,target,16)
-		"storm_chain":
-			var charge=count("charge");counters.charge=0
-			var recipients=chain_targets(target,5 if has("storm_chain") else 3,2.3)
-			for index in recipients.size():
-				var origin: Vector3=actor.weapon_position() if index==0 else recipients[index-1].position+Vector3.UP*recipients[index-1].effect_height()
-				launch(id,recipients[index],14+charge*4,origin)
-			if has("storm_return") and recipients.size()==1:launch(id,target,10+charge*2)
-		"storm_step":
-			var origin: Vector3=actor.position;step_to(actor.position-actor.visual.global_basis.z*2)
-			if has("storm_shield"):protect(count("charge")*6,4);counters.charge=0
-			if has("storm_trail"):add_field("storm_trail",origin,1.5,5,3,1)
-		"storm_judgment":launch(id,target,40+count("charge")*12);counters.charge=0
-		"art_repeater":
-			if has("art_burst"):
-				for index in 3:launch(id,target,6)
-			else:launch(id,target,16)
-		"art_grenade","art_rocket":
-			area(aim,float(skill.radius)*0.01,int(skill.power)+count("heat")/(5 if id=="art_grenade" else 2));counters.heat=0
-			if id=="art_grenade" and has("art_shrapnel"):add_field("art_shrapnel",aim,1.7,4,3,1)
-		"art_vent":
-			if has("art_cooling"):actor.gain_fury(count("heat")/2)
-			if has("art_armor"):protect(count("heat")/2,4)
-			counters.heat=0
-		"mech_turret":device=aim;device_time=16;device_tick=0.4
-		"mech_beacon":beacon=aim;beacon_time=12
-		"mech_repair":
-			device_time=minf(16,device_time+6);heal(actor,12)
-			if has("mech_repair"):
-				for ally in allies(device,2):
-					if ally!=actor:heal(ally,12)
-		"mech_overdrive":
-			buffs.overdrive=6.0
-			if has("mech_overdrive"):device_time=16;beacon_time=12
-		"mech_drone":buffs.drone=6.0;buffs.drone_tick=0.1
+		_:
+			if ACTIONS.has(actor.hero_id):ACTIONS[actor.hero_id].apply(self,id,target_id,aim,skill,target)
+
 	actor.arena.effect(id,actor.actor_id,target_id,aim)
 
 func after_tick() -> void:

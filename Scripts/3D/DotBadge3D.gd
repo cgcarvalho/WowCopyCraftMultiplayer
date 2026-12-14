@@ -8,6 +8,7 @@ var owner_tag: Label
 var stacks: Label
 var frame: StyleBoxFlat
 var effect: Dictionary = {}
+var signature: Array = []
 
 func _ready() -> void:
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -43,6 +44,9 @@ func label(font_size: int, point: Vector2, dimensions: Vector2) -> Label:
 
 func update_effect(value: Dictionary) -> void:
 	effect=value
+	var next=[effect.icon,effect.color,Status.timer_text(effect.remaining),effect.remaining<=3,effect.duplicate_source,effect.own,effect.get("stacks",1)]
+	if signature==next:return
+	signature=next
 	icon.texture=effect.icon
 	icon.visible=effect.icon!=null
 	moon.visible=not icon.visible

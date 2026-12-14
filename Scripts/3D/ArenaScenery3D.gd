@@ -1,6 +1,7 @@
 extends Node3D
 
 var map_id = "ruins"
+var presentation_enabled = true
 
 func _ready() -> void:
 	name = "Scenery_" + map_id
@@ -13,7 +14,7 @@ func _ready() -> void:
 	for rect in ArenaCatalog3D.obstacles(map_id):
 		var center = rect.get_center()
 		collider(Vector3(center.x, data.obstacle_height * .5, center.y), Vector3(rect.size.x, data.obstacle_height, rect.size.y))
-	if DisplayServer.get_name() == "headless":
+	if not presentation_enabled or DisplayServer.get_name() == "headless":
 		return
 	var environment = WorldEnvironment.new()
 	var settings = preload("res://Scripts/3D/RenderQuality3D.gd").environment()
