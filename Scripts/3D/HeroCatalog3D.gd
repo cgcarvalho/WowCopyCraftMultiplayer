@@ -2,6 +2,9 @@ class_name HeroCatalog3D
 extends RefCounted
 
 const ORDER = ["Tiagolas", "Aurora", "SirGura", "Charger", "Lulu", "Teo", "Gandalfalo"]
+const RIG_PARENTS = {"Neck":"Spine2", "Head":"Neck", "LeftClavicle":"Spine2", "RightClavicle":"Spine2",
+	"LeftArm":"LeftClavicle", "RightArm":"RightClavicle", "LeftUpperArmTwist":"LeftArm", "RightUpperArmTwist":"RightArm",
+	"LeftForeArmTwist":"LeftForeArm", "RightForeArmTwist":"RightForeArm", "LeftPalm":"LeftHand", "RightPalm":"RightHand"}
 const MODEL_HEIGHTS = {"Tiagolas": 1.80, "Aurora": 1.18, "SirGura": 1.80, "Charger": 1.85, "Lulu": 1.75, "Teo": 1.78, "Gandalfalo": 1.80, "Jefferson": 2.65, "BronzeGladiator": 1.85}
 static var sampling_materials: Dictionary = {}
 const HEROES = {
@@ -40,6 +43,14 @@ static func model_path(id: String) -> String:
 
 static func model_height(id: String) -> float:
 	return MODEL_HEIGHTS.get(id, 1.8)
+
+static func has_deformation_rig(skeleton: Skeleton3D) -> bool:
+	if skeleton == null:return false
+	for name in RIG_PARENTS:
+		var bone = skeleton.find_bone(name)
+		var parent = skeleton.find_bone(RIG_PARENTS[name])
+		if bone < 0 or parent < 0 or skeleton.get_bone_parent(bone) != parent:return false
+	return true
 
 static func instantiate_model(id: String, skin_id: String = "original") -> Node3D:
 	var path = SkinCatalog3D.model_path(id, skin_id) if HEROES.has(id) else model_path(id)

@@ -9,7 +9,11 @@ func _process_modification_with_delta(_delta: float) -> void:
 		return
 	apply_lean(rig, "Spine2", lean)
 	# A smaller counter rotation keeps the gaze level without bending the neck sharply.
-	apply_lean(rig, "Head", -lean * 0.45)
+	if rig.find_bone("Neck") >= 0:
+		apply_lean(rig, "Neck", -lean * 0.22)
+		apply_lean(rig, "Head", -lean * 0.23)
+	else:
+		apply_lean(rig, "Head", -lean * 0.45)
 
 func apply_lean(rig: Skeleton3D, bone_name: String, angles: Vector2) -> void:
 	var bone = rig.find_bone(bone_name)

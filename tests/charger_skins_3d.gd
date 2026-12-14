@@ -60,7 +60,7 @@ func _ready() -> void:
 	for id in SkinCatalog3D.CHARGER:
 		check(hero.set_skin(id) and hero.snapshot().skin == id, id + " equips and serializes the selected costume")
 		check(hero.hp == 83 and hero.fury == 4 and hero.cooldowns.prot_throw == 6.5 and hero.build == before_build and hero.position == before_position and hero.kit == before_kit, id + " preserves health, Holy Power, cooldowns, talents, position and live class state")
-		check(hero.visual.get_child_count() == 1 and hero.skeleton.get_bone_count() == 18, id + " replaces its previous model without duplicating skeletons")
+		check(hero.visual.get_child_count() == 1 and HeroCatalog3D.has_deformation_rig(hero.skeleton), id + " replaces its previous model with one complete deformation rig")
 		check(hero.animation_tree.active and hero.animation_player.has_animation("run") and hero.animation_player.has_animation("strafe_left") and hero.animation_player.has_animation("death"), id + " retains the complete locomotion and death graph")
 		check(hero.animation_player.has_animation("prot_throw") and hero.animation_player.has_animation("prot_ground") and hero.animation_player.has_animation("prot_aegis") and hero.animation_player.has_animation("prot_sanctuary"), id + " supports the full Protection animation kit")
 		check(is_equal_approx(hero.get_child(0).shape.height, 1.85) and is_equal_approx(hero.nameplate.position.y, 2.20), id + " retains Charger's gameplay collision and health-bar height")

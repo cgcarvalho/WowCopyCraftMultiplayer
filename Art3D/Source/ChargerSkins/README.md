@@ -25,7 +25,8 @@ These labels describe the downloaded GLB, not a remote Studio parts catalogue.
 
 `shared-head.glb` can be reproduced with the brewmaster decoded source/parts,
 `head-config.json`, and `--skin head`. Runtime budgets are approximately 120,000
-triangles, 18 bones and 21 source animations. Protection and Holy aliases are
+triangles, 27 runtime bones after the [v2 post-process](../RigV2/README.md),
+and 21 source animations. Protection and Holy aliases are
 provided by the existing character animation system. Hammer and shield are
 bound to their respective hands.
 

@@ -53,12 +53,14 @@ func neck_connected(mesh: MeshInstance3D) -> bool:
 		keys[index] = vertex
 		var head = 0.0
 		var chest = 0.0
+		var neck = 0.0
 		for offset in stride:
 			var slot = index * stride + offset
 			var bone = mesh.skin.get_bind_name(bones[slot])
 			if bone == &"Head": head += weights[slot]
 			if bone == &"Spine2": chest += weights[slot]
-		if head > .05 and chest > .05: blended += 1
+			if bone == &"Neck": neck += weights[slot]
+		if (head > .05 and neck > .05) or (neck > .05 and chest > .05) or (head > .05 and chest > .05): blended += 1
 		if p.y > 1.50 and head > .95: starts.append(vertex)
 		if p.y < 1.36 and chest > .5: ends[vertex] = true
 	for index in range(0, indices.size(), 3):
@@ -120,7 +122,7 @@ func _ready() -> void:
 	for id in SkinCatalog3D.LULU:
 		check(hero.set_skin(id) and hero.snapshot().skin == id, id + " equips and serializes the selected costume")
 		check(hero.hp == 73 and hero.fury == 61 and hero.cooldowns.marks_aim == 4.5 and hero.kit.counters.aim == 3 and hero.kit.aim_time == 8 and hero.build == before_build and hero.position == before_position and hero.kit == before_kit, id + " preserves HP, Focus, Aim, cooldowns, talents, position and live class state")
-		check(hero.visual.get_child_count() == 1 and hero.skeleton.get_bone_count() == 18, id + " replaces its model without duplicating skeletons")
+		check(hero.visual.get_child_count() == 1 and HeroCatalog3D.has_deformation_rig(hero.skeleton), id + " replaces its model with one complete deformation rig")
 		check(hero.animation_tree.active and hero.animation_player.has_animation("run") and hero.animation_player.has_animation("strafe_left") and hero.animation_player.has_animation("death"), id + " retains the movement and death graph")
 		check(hero.animation_player.has_animation("marks_aim") and hero.animation_player.has_animation("prepare_marks_aim") and hero.animation_player.has_animation("marks_deadeye"), id + " supports Precision and its cast preparation")
 		check(is_equal_approx(hero.get_child(0).shape.height, 1.75) and is_equal_approx(hero.nameplate.position.y, 2.10), id + " preserves Lulu's collision and health-bar height")

@@ -18,8 +18,9 @@ implementation; the corrected runtime builder does not use them.
 The neck now transitions smoothly between Spine2 and Head. Collars and capes
 follow the torso; headwear follows the head. Face and chest remain in one mesh,
 with welded UV-seam weights. Bow, held arrow and quiver remain separate and
-rigidly bound to LeftHand, RightHand and Spine2. The 18-bone rig and 21 native
-clips support Precision and Pack, including both ultimate choices.
+rigidly bound to LeftHand, RightHand and Spine2. The source rig has 18 bones;
+the [v2 runtime post-process](../RigV2/README.md) upgrades it to 31 controls.
+The 21 native clips support Precision and Pack, including both ultimate choices.
 Runtime models contain approximately 108,000–111,000 triangles, with LODs,
 mipmaps and explicit VRAM texture compression.
 

@@ -115,7 +115,7 @@ func _ready() -> void:
 		check(SkinCatalog3D.available("Aurora", id), id + " has an imported runtime model")
 		check(hero.set_skin(id), id + " equips the runtime costume")
 		check(hero.hp == 73 and hero.fury == 61 and hero.cooldowns.aff_haunt == 4.5 and hero.kit.buffs.haunt_proc == 8 and hero.kit.counters.torment == 4 and hero.build == before_build and hero.position == before_position, id + " preserves health, Mana, cooldowns, procs, build and position")
-		check(hero.visual.get_child_count() == 1 and hero.skeleton.get_bone_count() == 18, id + " replaces the previous model without stacking rigs")
+		check(hero.visual.get_child_count() == 1 and HeroCatalog3D.has_deformation_rig(hero.skeleton), id + " replaces the previous model with one complete deformation rig")
 		var good_materials = true
 		var triangles = 0
 		for mesh in hero.visual.find_children("*", "MeshInstance3D", true, false):

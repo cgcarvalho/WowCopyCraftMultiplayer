@@ -357,6 +357,13 @@ piso, paredes distantes e sombras; restaurar o recorte recupera a imagem origina
 
 ## Verificação
 
+Os sete heróis e as quinze roupas alternativas agora usam o esqueleto v2:
+27 ossos nos perfis adulto/pesado e 31 na Aurora/Lulu, incluindo o cabelo.
+Pescoço, clavículas, torção de braços/pulsos e palmas têm controles separados.
+O Tiagolas recebeu também pesos anatômicos corrigidos no braço esquerdo e ligação
+rígida da espada. A identidade, os materiais e as fontes aprovadas são mantidos.
+Fontes de pesos, reconstrução e verificações ficam em [Source/RigV2](Source/RigV2/README.md).
+
 ```powershell
 godot --path . res://tests/roster_3d_preview.tscn --resolution 1600x900 -- --output=C:/Temp/elenco
 godot --path . res://tests/roster_3d_preview.tscn --resolution 1920x1080 -- --benchmark --output=C:/Temp/desempenho

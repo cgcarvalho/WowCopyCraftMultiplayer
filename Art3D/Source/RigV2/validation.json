@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-13",
+  "base_commit": "4ed32953533df2156e9041da981db5f4f2864904",
+  "engine": "Godot 4.7.1 / Forward+",
+  "rig_profiles": {
+    "adult_heavy_bones": 27,
+    "Aurora_Lulu_bones": 31
+  },
+  "playable_models": 22,
+  "full_regression": {
+    "suites": 68,
+    "checks": 4585,
+    "failures": 0
+  },
+  "source_comparison": {
+    "models": 22,
+    "checks": 25783,
+    "failures": 0,
+    "preserved": [
+      "geometry",
+      "UVs",
+      "normals",
+      "image buffers and URIs",
+      "clip names and durations",
+      "head, feet and unaffected weapon control transforms"
+    ]
+  },
+  "native_review": {
+    "models": 22,
+    "captures": 352,
+    "resolution": [
+      1280,
+      900
+    ],
+    "views": [
+      "front",
+      "profile",
+      "three-quarter",
+      "run",
+      "attack contact 120 ms",
+      "attack contact 300 ms",
+      "cast",
+      "neck turn"
+    ]
+  },
+  "rig_specific_checks": 199,
+  "tiagolas_rebuild": "binary identical from saved source and archived bone-heat reference",
+  "tiagolas_runtime_sha256": "790b17437ec81ba55921e926faf7619e11a61640f2838f45bc10635928d9c7c5"
+}

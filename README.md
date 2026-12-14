@@ -36,6 +36,11 @@ direção da corrida e abre a visibilidade quando o cenário encobre o personage
 **Tremor da câmera**, no canto superior direito durante a partida, permite desligar
 os pequenos tremores dos impactos fortes. A preferência é salva neste computador.
 
+Os sete personagens e todas as skins usam controles separados de pescoço,
+clavículas, torção dos braços/pulsos e palmas. Aurora e Lulu têm movimento sutil
+nas mechas do cabelo. O braço esquerdo e a ligação da espada do Tiagolas foram
+corrigidos para reduzir deformações nos golpes.
+
 ### Roupas alternativas da Aurora
 
 Na seleção da Aurora, a linha **VISUAL** permite usar as setas ou abrir a lista:
