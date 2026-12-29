@@ -24,11 +24,10 @@ func _ready() -> void:
 		var buffer=preload("res://Scripts/3D/RibbonMesh3D.gd").new()
 		ribbon.mesh = buffer.mesh
 		ribbon_buffers.append(buffer)
-		var material = StandardMaterial3D.new()
-		material.vertex_color_use_as_albedo = true
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var material = ShaderMaterial.new()
+		material.shader=preload("res://Art3D/Spells/ProjectileRibbon.gdshader")
+		material.set_shader_parameter("use_vertex_color",true)
+		material.set_shader_parameter("emission_strength",1.8)
 		ribbon.material_override = material
 		add_child(ribbon)
 		ribbons.append(ribbon)

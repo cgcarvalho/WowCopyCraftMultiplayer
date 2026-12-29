@@ -1,50 +1,55 @@
 {
+  "revision": "Stronger silhouettes and continuous trails",
+  "baseline_commit": "755518f352f01fcde1619d4941395ea4ae677fa1",
   "engine": "4.7.1 stable",
   "renderer": "Forward+ Vulkan",
   "adapter": "NVIDIA GeForce RTX 3070",
   "compositions": 42,
   "quality_variants": 126,
-  "original_textures": 9,
-  "runtime_bytes": 748896,
+  "original_textures": 13,
   "runtime_hashes_match_manifest": true,
+  "existing_asset_uids_preserved": true,
   "regression": {
-    "suites": 71,
-    "checks": 4977,
+    "suites": 13,
+    "checks": 949,
     "failures": 0
   },
   "native": {
     "low": {
-      "checks": 353,
-      "engine_errors": 0,
+      "checks": 364,
+      "diagnostics": 0,
       "scene_metrics": {
-        "draw_calls": 8,
-        "instances": 36,
+        "draw_calls": 95,
+        "instances": 335,
         "quality": "low",
-        "vertices": 132
+        "vertices": 1240
       }
     },
     "balanced": {
-      "checks": 353,
-      "engine_errors": 0,
+      "checks": 364,
+      "diagnostics": 0,
       "scene_metrics": {
-        "draw_calls": 9,
-        "instances": 62,
+        "draw_calls": 113,
+        "instances": 711,
         "quality": "balanced",
-        "vertices": 236
+        "vertices": 2728
       }
     },
     "high": {
-      "checks": 353,
-      "engine_errors": 0,
+      "checks": 364,
+      "diagnostics": 0,
       "scene_metrics": {
-        "draw_calls": 14,
-        "instances": 77,
+        "draw_calls": 119,
+        "instances": 1055,
         "quality": "high",
-        "vertices": 284
+        "vertices": 4100
       }
     }
   },
-  "cold_import_diagnostics": 0,
   "native_render_cases": 18,
+  "gpu_render_median_ms_range": [
+    0.600000023841858,
+    2.00999999046326
+  ],
   "asset_pipeline_unit_tests": 5
 }

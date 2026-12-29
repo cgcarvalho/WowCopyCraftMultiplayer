@@ -110,19 +110,19 @@
           <PVA>
             <Scale>
               <X>
-                <Center>1.8</Center>
-                <Max>2.16</Max>
-                <Min>1.44</Min>
+                <Center>2.375</Center>
+                <Max>2.85</Max>
+                <Min>1.9</Min>
               </X>
               <Y>
-                <Center>1.8</Center>
-                <Max>2.16</Max>
-                <Min>1.44</Min>
+                <Center>2.375</Center>
+                <Max>2.85</Max>
+                <Min>1.9</Min>
               </Y>
               <Z>
-                <Center>1.8</Center>
-                <Max>2.16</Max>
-                <Min>1.44</Min>
+                <Center>2.375</Center>
+                <Max>2.85</Max>
+                <Min>1.9</Min>
               </Z>
             </Scale>
             <Velocity>
@@ -147,6 +147,7 @@
         <RendererCommonValues>
           <ColorTexture>../../Spells/Effekseer/Textures/rune.png</ColorTexture>
           <AlphaBlend>2</AlphaBlend>
+          <EmissiveScaling>1.5</EmissiveScaling>
           <ZTest>True</ZTest>
           <ZWrite>False</ZWrite>
           <FadeInType>1</FadeInType>
@@ -155,7 +156,7 @@
           </FadeIn>
           <FadeOutType>1</FadeOutType>
           <FadeOut>
-            <Frame>45.0</Frame>
+            <Frame>24.0</Frame>
           </FadeOut>
         </RendererCommonValues>
         <DrawingValues>
@@ -168,7 +169,7 @@
               <R>94</R>
               <G>157</G>
               <B>241</B>
-              <A>100</A>
+              <A>182</A>
             </Fixed>
           </ColorAll>
         </DrawingValues>
@@ -178,12 +179,12 @@
         <Name>Electrical branches</Name>
         <CommonValues>
           <MaxGeneration>
-            <Value>15</Value>
+            <Value>13</Value>
           </MaxGeneration>
           <Life>
-            <Center>30</Center>
-            <Max>34</Max>
-            <Min>26</Min>
+            <Center>34</Center>
+            <Max>39</Max>
+            <Min>29</Min>
           </Life>
           <Generation>
             <GenerationTime>
@@ -281,19 +282,19 @@
           <PVA>
             <Scale>
               <X>
-                <Center>0.5</Center>
-                <Max>0.6</Max>
-                <Min>0.4</Min>
+                <Center>1.015</Center>
+                <Max>1.218</Max>
+                <Min>0.812</Min>
               </X>
               <Y>
-                <Center>0.5</Center>
-                <Max>0.6</Max>
-                <Min>0.4</Min>
+                <Center>1.015</Center>
+                <Max>1.218</Max>
+                <Min>0.812</Min>
               </Y>
               <Z>
-                <Center>0.5</Center>
-                <Max>0.6</Max>
-                <Min>0.4</Min>
+                <Center>1.015</Center>
+                <Max>1.218</Max>
+                <Min>0.812</Min>
               </Z>
             </Scale>
             <Velocity>
@@ -318,15 +319,16 @@
         <RendererCommonValues>
           <ColorTexture>../../Spells/Effekseer/Textures/bolt.png</ColorTexture>
           <AlphaBlend>2</AlphaBlend>
+          <EmissiveScaling>1.5</EmissiveScaling>
           <ZTest>True</ZTest>
           <ZWrite>False</ZWrite>
           <FadeInType>1</FadeInType>
           <FadeIn>
-            <Frame>4.5</Frame>
+            <Frame>5</Frame>
           </FadeIn>
           <FadeOutType>1</FadeOutType>
           <FadeOut>
-            <Frame>22.5</Frame>
+            <Frame>13.600000000000001</Frame>
           </FadeOut>
         </RendererCommonValues>
         <DrawingValues>
@@ -336,10 +338,10 @@
           </Sprite>
           <ColorAll>
             <Fixed>
-              <R>213</R>
-              <G>239</G>
-              <B>255</B>
-              <A>185</A>
+              <R>94</R>
+              <G>157</G>
+              <B>241</B>
+              <A>255</A>
             </Fixed>
           </ColorAll>
         </DrawingValues>
@@ -452,19 +454,19 @@
           <PVA>
             <Scale>
               <X>
-                <Center>0.6</Center>
-                <Max>0.72</Max>
-                <Min>0.48</Min>
+                <Center>1.015</Center>
+                <Max>1.218</Max>
+                <Min>0.812</Min>
               </X>
               <Y>
-                <Center>0.6</Center>
-                <Max>0.72</Max>
-                <Min>0.48</Min>
+                <Center>1.015</Center>
+                <Max>1.218</Max>
+                <Min>0.812</Min>
               </Y>
               <Z>
-                <Center>0.6</Center>
-                <Max>0.72</Max>
-                <Min>0.48</Min>
+                <Center>1.015</Center>
+                <Max>1.218</Max>
+                <Min>0.812</Min>
               </Z>
             </Scale>
             <Velocity>
@@ -489,6 +491,7 @@
         <RendererCommonValues>
           <ColorTexture>../../Spells/Effekseer/Textures/smoke.png</ColorTexture>
           <AlphaBlend>1</AlphaBlend>
+          <EmissiveScaling>1.0</EmissiveScaling>
           <ZTest>True</ZTest>
           <ZWrite>False</ZWrite>
           <FadeInType>1</FadeInType>
@@ -497,7 +500,7 @@
           </FadeIn>
           <FadeOutType>1</FadeOutType>
           <FadeOut>
-            <Frame>31.5</Frame>
+            <Frame>16.8</Frame>
           </FadeOut>
         </RendererCommonValues>
         <DrawingValues>
@@ -510,7 +513,7 @@
               <R>94</R>
               <G>157</G>
               <B>241</B>
-              <A>32</A>
+              <A>84</A>
             </Fixed>
           </ColorAll>
         </DrawingValues>

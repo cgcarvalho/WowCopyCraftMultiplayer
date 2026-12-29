@@ -1,8 +1,8 @@
 {
-  "draw_calls": 40,
+  "draw_calls": 49,
   "emitters": 15,
-  "instances": 319,
+  "instances": 264,
   "page": 1,
   "quality": "high",
-  "vertices": 1216
+  "vertices": 996
 }

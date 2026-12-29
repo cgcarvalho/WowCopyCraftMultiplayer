@@ -10,9 +10,9 @@
             <Value>1</Value>
           </MaxGeneration>
           <Life>
-            <Center>10</Center>
-            <Max>12</Max>
-            <Min>8</Min>
+            <Center>12</Center>
+            <Max>14</Max>
+            <Min>10</Min>
           </Life>
           <Generation>
             <GenerationTime>
@@ -110,19 +110,19 @@
           <PVA>
             <Scale>
               <X>
-                <Center>0.56</Center>
-                <Max>0.672</Max>
-                <Min>0.448</Min>
+                <Center>1.3685</Center>
+                <Max>1.6422</Max>
+                <Min>1.0948</Min>
               </X>
               <Y>
-                <Center>0.56</Center>
-                <Max>0.672</Max>
-                <Min>0.448</Min>
+                <Center>1.3685</Center>
+                <Max>1.6422</Max>
+                <Min>1.0948</Min>
               </Y>
               <Z>
-                <Center>0.56</Center>
-                <Max>0.672</Max>
-                <Min>0.448</Min>
+                <Center>1.3685</Center>
+                <Max>1.6422</Max>
+                <Min>1.0948</Min>
               </Z>
             </Scale>
             <Velocity>
@@ -147,15 +147,16 @@
         <RendererCommonValues>
           <ColorTexture>../../Spells/Effekseer/Textures/flare.png</ColorTexture>
           <AlphaBlend>2</AlphaBlend>
+          <EmissiveScaling>2.0</EmissiveScaling>
           <ZTest>True</ZTest>
           <ZWrite>False</ZWrite>
           <FadeInType>1</FadeInType>
           <FadeIn>
-            <Frame>1.5</Frame>
+            <Frame>1.7999999999999998</Frame>
           </FadeIn>
           <FadeOutType>1</FadeOutType>
           <FadeOut>
-            <Frame>7.5</Frame>
+            <Frame>4.800000000000001</Frame>
           </FadeOut>
         </RendererCommonValues>
         <DrawingValues>
@@ -165,10 +166,10 @@
           </Sprite>
           <ColorAll>
             <Fixed>
-              <R>217</R>
-              <G>248</G>
-              <B>255</B>
-              <A>180</A>
+              <R>96</R>
+              <G>190</G>
+              <B>220</B>
+              <A>255</A>
             </Fixed>
           </ColorAll>
         </DrawingValues>
@@ -178,18 +179,18 @@
         <Name>Primary gesture</Name>
         <CommonValues>
           <MaxGeneration>
-            <Value>13</Value>
+            <Value>8</Value>
           </MaxGeneration>
           <Life>
-            <Center>30</Center>
-            <Max>34</Max>
-            <Min>26</Min>
+            <Center>32</Center>
+            <Max>37</Max>
+            <Min>27</Min>
           </Life>
           <Generation>
             <GenerationTime>
-              <Center>0.08</Center>
-              <Max>0.08</Max>
-              <Min>0.08</Min>
+              <Center>0.12</Center>
+              <Max>0.12</Max>
+              <Min>0.12</Min>
             </GenerationTime>
             <GenerationTimeOffset>
               <Center>0</Center>
@@ -204,35 +205,35 @@
             <Location>
               <X>
                 <Center>0</Center>
-                <Max>0.04</Max>
-                <Min>-0.04</Min>
+                <Max>0.06</Max>
+                <Min>-0.06</Min>
               </X>
               <Y>
                 <Center>0</Center>
-                <Max>0.01</Max>
-                <Min>-0.01</Min>
+                <Max>0.015</Max>
+                <Min>-0.015</Min>
               </Y>
               <Z>
                 <Center>0</Center>
-                <Max>0.04</Max>
-                <Min>-0.04</Min>
+                <Max>0.06</Max>
+                <Min>-0.06</Min>
               </Z>
             </Location>
             <Velocity>
               <X>
                 <Center>0</Center>
-                <Max>0.0182</Max>
-                <Min>-0.0182</Min>
+                <Max>0.0231</Max>
+                <Min>-0.0231</Min>
               </X>
               <Y>
-                <Center>0.008</Center>
-                <Max>0.01528</Max>
-                <Min>0.00072</Min>
+                <Center>0.012</Center>
+                <Max>0.02124</Max>
+                <Min>0.00276</Min>
               </Y>
               <Z>
                 <Center>0</Center>
-                <Max>0.0182</Max>
-                <Min>-0.0182</Min>
+                <Max>0.0231</Max>
+                <Min>-0.0231</Min>
               </Z>
             </Velocity>
           </PVA>
@@ -281,52 +282,53 @@
           <PVA>
             <Scale>
               <X>
-                <Center>0.1</Center>
-                <Max>0.12</Max>
-                <Min>0.08</Min>
+                <Center>0.425</Center>
+                <Max>0.51</Max>
+                <Min>0.34</Min>
               </X>
               <Y>
-                <Center>0.1</Center>
-                <Max>0.12</Max>
-                <Min>0.08</Min>
+                <Center>0.425</Center>
+                <Max>0.51</Max>
+                <Min>0.34</Min>
               </Y>
               <Z>
-                <Center>0.1</Center>
-                <Max>0.12</Max>
-                <Min>0.08</Min>
+                <Center>0.425</Center>
+                <Max>0.51</Max>
+                <Min>0.34</Min>
               </Z>
             </Scale>
             <Velocity>
               <X>
-                <Center>0.001</Center>
-                <Max>0.001</Max>
-                <Min>0.001</Min>
+                <Center>0.0034</Center>
+                <Max>0.0034</Max>
+                <Min>0.0034</Min>
               </X>
               <Y>
-                <Center>0.001</Center>
-                <Max>0.001</Max>
-                <Min>0.001</Min>
+                <Center>0.0034</Center>
+                <Max>0.0034</Max>
+                <Min>0.0034</Min>
               </Y>
               <Z>
-                <Center>0.001</Center>
-                <Max>0.001</Max>
-                <Min>0.001</Min>
+                <Center>0.0034</Center>
+                <Max>0.0034</Max>
+                <Min>0.0034</Min>
               </Z>
             </Velocity>
           </PVA>
         </ScalingValues>
         <RendererCommonValues>
           <ColorTexture>../../Spells/Effekseer/Textures/shard.png</ColorTexture>
-          <AlphaBlend>2</AlphaBlend>
+          <AlphaBlend>1</AlphaBlend>
+          <EmissiveScaling>1.0</EmissiveScaling>
           <ZTest>True</ZTest>
           <ZWrite>False</ZWrite>
           <FadeInType>1</FadeInType>
           <FadeIn>
-            <Frame>4.5</Frame>
+            <Frame>4.8</Frame>
           </FadeIn>
           <FadeOutType>1</FadeOutType>
           <FadeOut>
-            <Frame>22.5</Frame>
+            <Frame>12.8</Frame>
           </FadeOut>
         </RendererCommonValues>
         <DrawingValues>
@@ -336,25 +338,25 @@
           </Sprite>
           <ColorAll>
             <Fixed>
-              <R>217</R>
-              <G>248</G>
-              <B>255</B>
-              <A>225</A>
+              <R>96</R>
+              <G>190</G>
+              <B>220</B>
+              <A>255</A>
             </Fixed>
           </ColorAll>
         </DrawingValues>
         <Children />
       </Node>
       <Node>
-        <Name>Expanding sigil</Name>
+        <Name>Expanding shockwave</Name>
         <CommonValues>
           <MaxGeneration>
             <Value>1</Value>
           </MaxGeneration>
           <Life>
-            <Center>26</Center>
-            <Max>30</Max>
-            <Min>22</Min>
+            <Center>30</Center>
+            <Max>34</Max>
+            <Min>26</Min>
           </Life>
           <Generation>
             <GenerationTime>
@@ -452,52 +454,53 @@
           <PVA>
             <Scale>
               <X>
-                <Center>0.2</Center>
-                <Max>0.24</Max>
-                <Min>0.16</Min>
+                <Center>0.408</Center>
+                <Max>0.4896</Max>
+                <Min>0.3264</Min>
               </X>
               <Y>
-                <Center>0.2</Center>
-                <Max>0.24</Max>
-                <Min>0.16</Min>
+                <Center>0.408</Center>
+                <Max>0.4896</Max>
+                <Min>0.3264</Min>
               </Y>
               <Z>
-                <Center>0.2</Center>
-                <Max>0.24</Max>
-                <Min>0.16</Min>
+                <Center>0.408</Center>
+                <Max>0.4896</Max>
+                <Min>0.3264</Min>
               </Z>
             </Scale>
             <Velocity>
               <X>
-                <Center>0.0315</Center>
-                <Max>0.0315</Max>
-                <Min>0.0315</Min>
+                <Center>0.0714</Center>
+                <Max>0.0714</Max>
+                <Min>0.0714</Min>
               </X>
               <Y>
-                <Center>0.0315</Center>
-                <Max>0.0315</Max>
-                <Min>0.0315</Min>
+                <Center>0.0714</Center>
+                <Max>0.0714</Max>
+                <Min>0.0714</Min>
               </Y>
               <Z>
-                <Center>0.0315</Center>
-                <Max>0.0315</Max>
-                <Min>0.0315</Min>
+                <Center>0.0714</Center>
+                <Max>0.0714</Max>
+                <Min>0.0714</Min>
               </Z>
             </Velocity>
           </PVA>
         </ScalingValues>
         <RendererCommonValues>
-          <ColorTexture>../../Spells/Effekseer/Textures/rune.png</ColorTexture>
+          <ColorTexture>../../Spells/Effekseer/Textures/wave.png</ColorTexture>
           <AlphaBlend>2</AlphaBlend>
+          <EmissiveScaling>1.9</EmissiveScaling>
           <ZTest>True</ZTest>
           <ZWrite>False</ZWrite>
           <FadeInType>1</FadeInType>
           <FadeIn>
-            <Frame>3.9</Frame>
+            <Frame>4.5</Frame>
           </FadeIn>
           <FadeOutType>1</FadeOutType>
           <FadeOut>
-            <Frame>19.5</Frame>
+            <Frame>12.0</Frame>
           </FadeOut>
         </RendererCommonValues>
         <DrawingValues>
@@ -510,7 +513,7 @@
               <R>96</R>
               <G>190</G>
               <B>220</B>
-              <A>155</A>
+              <A>255</A>
             </Fixed>
           </ColorAll>
         </DrawingValues>
@@ -520,12 +523,12 @@
         <Name>Delayed secondary fracture</Name>
         <CommonValues>
           <MaxGeneration>
-            <Value>6</Value>
+            <Value>4</Value>
           </MaxGeneration>
           <Life>
-            <Center>22</Center>
-            <Max>25</Max>
-            <Min>19</Min>
+            <Center>24</Center>
+            <Max>28</Max>
+            <Min>20</Min>
           </Life>
           <Generation>
             <GenerationTime>
@@ -563,18 +566,18 @@
             <Velocity>
               <X>
                 <Center>0</Center>
-                <Max>0.026</Max>
-                <Min>-0.026</Min>
+                <Max>0.03</Max>
+                <Min>-0.03</Min>
               </X>
               <Y>
-                <Center>0.012</Center>
-                <Max>0.0224</Max>
-                <Min>0.0016</Min>
+                <Center>0.016</Center>
+                <Max>0.028</Max>
+                <Min>0.004</Min>
               </Y>
               <Z>
                 <Center>0</Center>
-                <Max>0.026</Max>
-                <Min>-0.026</Min>
+                <Max>0.03</Max>
+                <Min>-0.03</Min>
               </Z>
             </Velocity>
           </PVA>
@@ -623,19 +626,19 @@
           <PVA>
             <Scale>
               <X>
-                <Center>0.16</Center>
-                <Max>0.192</Max>
-                <Min>0.128</Min>
+                <Center>0.425</Center>
+                <Max>0.51</Max>
+                <Min>0.34</Min>
               </X>
               <Y>
-                <Center>0.16</Center>
-                <Max>0.192</Max>
-                <Min>0.128</Min>
+                <Center>0.425</Center>
+                <Max>0.51</Max>
+                <Min>0.34</Min>
               </Y>
               <Z>
-                <Center>0.16</Center>
-                <Max>0.192</Max>
-                <Min>0.128</Min>
+                <Center>0.425</Center>
+                <Max>0.51</Max>
+                <Min>0.34</Min>
               </Z>
             </Scale>
             <Velocity>
@@ -660,15 +663,16 @@
         <RendererCommonValues>
           <ColorTexture>../../Spells/Effekseer/Textures/shard.png</ColorTexture>
           <AlphaBlend>2</AlphaBlend>
+          <EmissiveScaling>1.5</EmissiveScaling>
           <ZTest>True</ZTest>
           <ZWrite>False</ZWrite>
           <FadeInType>1</FadeInType>
           <FadeIn>
-            <Frame>3.3</Frame>
+            <Frame>3.5999999999999996</Frame>
           </FadeIn>
           <FadeOutType>1</FadeOutType>
           <FadeOut>
-            <Frame>16.5</Frame>
+            <Frame>9.600000000000001</Frame>
           </FadeOut>
         </RendererCommonValues>
         <DrawingValues>
@@ -681,7 +685,7 @@
               <R>96</R>
               <G>190</G>
               <B>220</B>
-              <A>220</A>
+              <A>255</A>
             </Fixed>
           </ColorAll>
         </DrawingValues>

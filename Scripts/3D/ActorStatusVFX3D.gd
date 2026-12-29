@@ -23,7 +23,7 @@ func _process(delta: float) -> void:
 		clear_marks()
 		return
 	var pulse=1.12+.08*sin(Time.get_ticks_msec()*.008)
-	for id in marks:marks[id].scale=Vector3.ONE*.65*(pulse if empowered.has(id) else 1.0)
+	for id in marks:marks[id].scale=Vector3.ONE*.9*(pulse if empowered.has(id) else 1.0)
 	refresh_time-=delta
 	if refresh_time>0:return
 	refresh_time=.15
@@ -40,7 +40,7 @@ func _process(delta: float) -> void:
 		if not wanted.has(id):marks[id].queue_free();marks.erase(id)
 	for id in wanted:
 		if not marks.has(id):
-			var effect=EffekseerVFX3D.attach(self,id,true,.65)
+			var effect=EffekseerVFX3D.attach(self,id,true,.9)
 			if effect!=null:
 				effect.position.y=actor.effect_height()*.55
 				marks[id]=effect

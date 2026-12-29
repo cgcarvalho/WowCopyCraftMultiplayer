@@ -2,7 +2,7 @@ extends Node3D
 var visual_scale = 1.0
 
 const IMPACT_TIME = .36
-const TRAIL_LENGTH = 1.4
+const TRAIL_LENGTH = 2.2
 var arena: Node3D
 var token = 0
 var age = 0.0
@@ -23,10 +23,11 @@ func _ready() -> void:
 	set_process(false)
 	face_material = ShaderMaterial.new()
 	face_material.shader = preload("res://Art3D/Spells/ShadowBolt.gdshader")
+	face_material.render_priority = 8
 	face_material.set_shader_parameter("march_steps",preload("res://Scripts/3D/RenderQuality3D.gd").settings().shadow_steps)
 	face = MeshInstance3D.new()
 	var quad = QuadMesh.new()
-	quad.size = Vector2(1.12,1.28)
+	quad.size = Vector2(1.62,1.86)
 	face.mesh = quad
 	face.material_override = face_material
 	face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -42,9 +43,9 @@ func _ready() -> void:
 	ribbon.global_transform = Transform3D.IDENTITY
 	light = OmniLight3D.new()
 	light.light_color = Color("6322ad")
-	light.light_energy = .28
+	light.light_energy = .9
 	light.light_specular = 0
-	light.omni_range = 1.8
+	light.omni_range = 2.6
 	light.shadow_enabled = false
 	add_child(light)
 	shockwave = Tiagolas3D.torus(.3,Color("6c2baa"))
@@ -74,7 +75,7 @@ func advance(delta: float, progress: float, camera: Camera3D) -> void:
 			history.resize(index+1)
 			break
 	update_ribbon(camera)
-	light.light_energy = .23+sin(age*37)*.04
+	light.light_energy = .8+sin(age*37)*.12
 
 func update_ribbon(camera: Camera3D) -> void:
 	ribbon_mesh.clear_surfaces()
@@ -87,7 +88,7 @@ func update_ribbon(camera: Camera3D) -> void:
 		var tangent = history[maxi(0,index-1)]-history[mini(history.size()-1,index+1)]
 		var side = tangent.cross(camera.global_position-history[index]).normalized()
 		if side.length_squared()<.001:side=camera.global_basis.x
-		var width = (.20+sin(t*PI)*.10)*(1-t*.75)
+		var width = (.29+sin(t*PI)*.16)*(1-t*.75)
 		for edge in 2:
 			ribbon_mesh.surface_set_uv(Vector2(edge,t))
 			ribbon_mesh.surface_add_vertex(history[index]+side*width*(-1 if edge==0 else 1))

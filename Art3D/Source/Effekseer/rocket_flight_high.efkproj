@@ -10,9 +10,9 @@
             <Value>22</Value>
           </MaxGeneration>
           <Life>
-            <Center>22</Center>
-            <Max>25</Max>
-            <Min>19</Min>
+            <Center>26</Center>
+            <Max>30</Max>
+            <Min>22</Min>
           </Life>
           <Generation>
             <GenerationTime>
@@ -34,18 +34,18 @@
             <Location>
               <X>
                 <Center>0</Center>
-                <Max>0.04</Max>
-                <Min>-0.04</Min>
+                <Max>0.06</Max>
+                <Min>-0.06</Min>
               </X>
               <Y>
                 <Center>0</Center>
-                <Max>0.01</Max>
-                <Min>-0.01</Min>
+                <Max>0.015</Max>
+                <Min>-0.015</Min>
               </Y>
               <Z>
                 <Center>0</Center>
-                <Max>0.04</Max>
-                <Min>-0.04</Min>
+                <Max>0.06</Max>
+                <Min>-0.06</Min>
               </Z>
             </Location>
             <Velocity>
@@ -111,36 +111,36 @@
           <PVA>
             <Scale>
               <X>
-                <Center>0.32</Center>
-                <Max>0.384</Max>
-                <Min>0.256</Min>
+                <Center>0.684</Center>
+                <Max>0.8208</Max>
+                <Min>0.5472</Min>
               </X>
               <Y>
-                <Center>0.32</Center>
-                <Max>0.384</Max>
-                <Min>0.256</Min>
+                <Center>0.684</Center>
+                <Max>0.8208</Max>
+                <Min>0.5472</Min>
               </Y>
               <Z>
-                <Center>0.32</Center>
-                <Max>0.384</Max>
-                <Min>0.256</Min>
+                <Center>0.684</Center>
+                <Max>0.8208</Max>
+                <Min>0.5472</Min>
               </Z>
             </Scale>
             <Velocity>
               <X>
-                <Center>0.007</Center>
-                <Max>0.007</Max>
-                <Min>0.007</Min>
+                <Center>0.0144</Center>
+                <Max>0.0144</Max>
+                <Min>0.0144</Min>
               </X>
               <Y>
-                <Center>0.007</Center>
-                <Max>0.007</Max>
-                <Min>0.007</Min>
+                <Center>0.0144</Center>
+                <Max>0.0144</Max>
+                <Min>0.0144</Min>
               </Y>
               <Z>
-                <Center>0.007</Center>
-                <Max>0.007</Max>
-                <Min>0.007</Min>
+                <Center>0.0144</Center>
+                <Max>0.0144</Max>
+                <Min>0.0144</Min>
               </Z>
             </Velocity>
           </PVA>
@@ -148,15 +148,16 @@
         <RendererCommonValues>
           <ColorTexture>../../Spells/Effekseer/Textures/smoke.png</ColorTexture>
           <AlphaBlend>1</AlphaBlend>
+          <EmissiveScaling>1.0</EmissiveScaling>
           <ZTest>True</ZTest>
           <ZWrite>False</ZWrite>
           <FadeInType>1</FadeInType>
           <FadeIn>
-            <Frame>3.3</Frame>
+            <Frame>3.9</Frame>
           </FadeIn>
           <FadeOutType>1</FadeOutType>
           <FadeOut>
-            <Frame>16.5</Frame>
+            <Frame>10.4</Frame>
           </FadeOut>
         </RendererCommonValues>
         <DrawingValues>
@@ -169,7 +170,7 @@
               <R>73</R>
               <G>67</G>
               <B>75</B>
-              <A>105</A>
+              <A>162</A>
             </Fixed>
           </ColorAll>
         </DrawingValues>
@@ -283,19 +284,19 @@
           <PVA>
             <Scale>
               <X>
-                <Center>0.08</Center>
-                <Max>0.096</Max>
-                <Min>0.064</Min>
+                <Center>0.144</Center>
+                <Max>0.1728</Max>
+                <Min>0.1152</Min>
               </X>
               <Y>
-                <Center>0.08</Center>
-                <Max>0.096</Max>
-                <Min>0.064</Min>
+                <Center>0.144</Center>
+                <Max>0.1728</Max>
+                <Min>0.1152</Min>
               </Y>
               <Z>
-                <Center>0.08</Center>
-                <Max>0.096</Max>
-                <Min>0.064</Min>
+                <Center>0.144</Center>
+                <Max>0.1728</Max>
+                <Min>0.1152</Min>
               </Z>
             </Scale>
             <Velocity>
@@ -320,6 +321,7 @@
         <RendererCommonValues>
           <ColorTexture>../../Spells/Effekseer/Textures/spark.png</ColorTexture>
           <AlphaBlend>2</AlphaBlend>
+          <EmissiveScaling>1.5</EmissiveScaling>
           <ZTest>True</ZTest>
           <ZWrite>False</ZWrite>
           <FadeInType>1</FadeInType>
@@ -328,7 +330,7 @@
           </FadeIn>
           <FadeOutType>1</FadeOutType>
           <FadeOut>
-            <Frame>11.25</Frame>
+            <Frame>6.0</Frame>
           </FadeOut>
         </RendererCommonValues>
         <DrawingValues>
@@ -341,7 +343,7 @@
               <R>255</R>
               <G>226</G>
               <B>161</B>
-              <A>200</A>
+              <A>255</A>
             </Fixed>
           </ColorAll>
         </DrawingValues>
@@ -351,18 +353,18 @@
         <Name>Flame wisps</Name>
         <CommonValues>
           <MaxGeneration>
-            <Value>18</Value>
+            <Value>12</Value>
           </MaxGeneration>
           <Life>
-            <Center>15</Center>
-            <Max>17</Max>
-            <Min>13</Min>
+            <Center>22</Center>
+            <Max>25</Max>
+            <Min>19</Min>
           </Life>
           <Generation>
             <GenerationTime>
-              <Center>1.5</Center>
-              <Max>1.5</Max>
-              <Min>1.5</Min>
+              <Center>2</Center>
+              <Max>2</Max>
+              <Min>2</Min>
             </GenerationTime>
             <GenerationTimeOffset>
               <Center>0</Center>
@@ -377,18 +379,18 @@
             <Location>
               <X>
                 <Center>0</Center>
-                <Max>0.07</Max>
-                <Min>-0.07</Min>
+                <Max>0.1</Max>
+                <Min>-0.1</Min>
               </X>
               <Y>
                 <Center>0</Center>
-                <Max>0.0175</Max>
-                <Min>-0.0175</Min>
+                <Max>0.025</Max>
+                <Min>-0.025</Min>
               </Y>
               <Z>
                 <Center>0</Center>
-                <Max>0.07</Max>
-                <Min>-0.07</Min>
+                <Max>0.1</Max>
+                <Min>-0.1</Min>
               </Z>
             </Location>
             <Velocity>
@@ -454,52 +456,53 @@
           <PVA>
             <Scale>
               <X>
-                <Center>0.23</Center>
-                <Max>0.276</Max>
-                <Min>0.184</Min>
+                <Center>0.576</Center>
+                <Max>0.6912</Max>
+                <Min>0.4608</Min>
               </X>
               <Y>
-                <Center>0.23</Center>
-                <Max>0.276</Max>
-                <Min>0.184</Min>
+                <Center>0.576</Center>
+                <Max>0.6912</Max>
+                <Min>0.4608</Min>
               </Y>
               <Z>
-                <Center>0.23</Center>
-                <Max>0.276</Max>
-                <Min>0.184</Min>
+                <Center>0.576</Center>
+                <Max>0.6912</Max>
+                <Min>0.4608</Min>
               </Z>
             </Scale>
             <Velocity>
               <X>
-                <Center>0.002</Center>
-                <Max>0.002</Max>
-                <Min>0.002</Min>
+                <Center>0.0054</Center>
+                <Max>0.0054</Max>
+                <Min>0.0054</Min>
               </X>
               <Y>
-                <Center>0.002</Center>
-                <Max>0.002</Max>
-                <Min>0.002</Min>
+                <Center>0.0054</Center>
+                <Max>0.0054</Max>
+                <Min>0.0054</Min>
               </Y>
               <Z>
-                <Center>0.002</Center>
-                <Max>0.002</Max>
-                <Min>0.002</Min>
+                <Center>0.0054</Center>
+                <Max>0.0054</Max>
+                <Min>0.0054</Min>
               </Z>
             </Velocity>
           </PVA>
         </ScalingValues>
         <RendererCommonValues>
-          <ColorTexture>../../Spells/Effekseer/Textures/flare.png</ColorTexture>
-          <AlphaBlend>2</AlphaBlend>
+          <ColorTexture>../../Spells/Effekseer/Textures/flame.png</ColorTexture>
+          <AlphaBlend>1</AlphaBlend>
+          <EmissiveScaling>1.0</EmissiveScaling>
           <ZTest>True</ZTest>
           <ZWrite>False</ZWrite>
           <FadeInType>1</FadeInType>
           <FadeIn>
-            <Frame>2.25</Frame>
+            <Frame>3.3</Frame>
           </FadeIn>
           <FadeOutType>1</FadeOutType>
           <FadeOut>
-            <Frame>11.25</Frame>
+            <Frame>8.8</Frame>
           </FadeOut>
         </RendererCommonValues>
         <DrawingValues>
@@ -512,7 +515,179 @@
               <R>229</R>
               <G>140</G>
               <B>57</B>
-              <A>145</A>
+              <A>234</A>
+            </Fixed>
+          </ColorAll>
+        </DrawingValues>
+        <Children />
+      </Node>
+      <Node>
+        <Name>Visible projectile core</Name>
+        <CommonValues>
+          <MaxGeneration>
+            <Value>3</Value>
+          </MaxGeneration>
+          <Life>
+            <Center>28</Center>
+            <Max>32</Max>
+            <Min>24</Min>
+          </Life>
+          <Generation>
+            <GenerationTime>
+              <Center>12</Center>
+              <Max>12</Max>
+              <Min>12</Min>
+            </GenerationTime>
+            <GenerationTimeOffset>
+              <Center>0</Center>
+              <Max>0</Max>
+              <Min>0</Min>
+            </GenerationTimeOffset>
+          </Generation>
+        </CommonValues>
+        <LocationValues>
+          <Type>1</Type>
+          <PVA>
+            <Location>
+              <X>
+                <Center>0</Center>
+                <Max>0.01</Max>
+                <Min>-0.01</Min>
+              </X>
+              <Y>
+                <Center>0</Center>
+                <Max>0.0025</Max>
+                <Min>-0.0025</Min>
+              </Y>
+              <Z>
+                <Center>0</Center>
+                <Max>0.01</Max>
+                <Min>-0.01</Min>
+              </Z>
+            </Location>
+            <Velocity>
+              <X>
+                <Center>0</Center>
+                <Max>0</Max>
+                <Min>0</Min>
+              </X>
+              <Y>
+                <Center>0</Center>
+                <Max>0</Max>
+                <Min>0</Min>
+              </Y>
+              <Z>
+                <Center>0</Center>
+                <Max>0</Max>
+                <Min>0</Min>
+              </Z>
+            </Velocity>
+          </PVA>
+        </LocationValues>
+        <RotationValues>
+          <Type>1</Type>
+          <PVA>
+            <Rotation>
+              <X>
+                <Center>0</Center>
+                <Max>0</Max>
+                <Min>0</Min>
+              </X>
+              <Y>
+                <Center>0</Center>
+                <Max>0</Max>
+                <Min>0</Min>
+              </Y>
+              <Z>
+                <Center>0</Center>
+                <Max>180</Max>
+                <Min>-180</Min>
+              </Z>
+            </Rotation>
+            <Velocity>
+              <X>
+                <Center>0</Center>
+                <Max>0</Max>
+                <Min>0</Min>
+              </X>
+              <Y>
+                <Center>0</Center>
+                <Max>0</Max>
+                <Min>0</Min>
+              </Y>
+              <Z>
+                <Center>0.35</Center>
+                <Max>0.35</Max>
+                <Min>0.35</Min>
+              </Z>
+            </Velocity>
+          </PVA>
+        </RotationValues>
+        <ScalingValues>
+          <Type>1</Type>
+          <PVA>
+            <Scale>
+              <X>
+                <Center>0.756</Center>
+                <Max>0.9072</Max>
+                <Min>0.6048</Min>
+              </X>
+              <Y>
+                <Center>0.756</Center>
+                <Max>0.9072</Max>
+                <Min>0.6048</Min>
+              </Y>
+              <Z>
+                <Center>0.756</Center>
+                <Max>0.9072</Max>
+                <Min>0.6048</Min>
+              </Z>
+            </Scale>
+            <Velocity>
+              <X>
+                <Center>0</Center>
+                <Max>0</Max>
+                <Min>0</Min>
+              </X>
+              <Y>
+                <Center>0</Center>
+                <Max>0</Max>
+                <Min>0</Min>
+              </Y>
+              <Z>
+                <Center>0</Center>
+                <Max>0</Max>
+                <Min>0</Min>
+              </Z>
+            </Velocity>
+          </PVA>
+        </ScalingValues>
+        <RendererCommonValues>
+          <ColorTexture>../../Spells/Effekseer/Textures/flare.png</ColorTexture>
+          <AlphaBlend>2</AlphaBlend>
+          <EmissiveScaling>2.1</EmissiveScaling>
+          <ZTest>True</ZTest>
+          <ZWrite>False</ZWrite>
+          <FadeInType>1</FadeInType>
+          <FadeIn>
+            <Frame>4.2</Frame>
+          </FadeIn>
+          <FadeOutType>1</FadeOutType>
+          <FadeOut>
+            <Frame>11.200000000000001</Frame>
+          </FadeOut>
+        </RendererCommonValues>
+        <DrawingValues>
+          <Type>2</Type>
+          <Sprite>
+            <Billboard>3</Billboard>
+          </Sprite>
+          <ColorAll>
+            <Fixed>
+              <R>229</R>
+              <G>140</G>
+              <B>57</B>
+              <A>214</A>
             </Fixed>
           </ColorAll>
         </DrawingValues>

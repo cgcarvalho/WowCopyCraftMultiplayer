@@ -21,9 +21,23 @@ quadriláteros e draw calls. A instalação mantém os padrões oficiais.
 ## Efeitos do jogo
 
 A apresentação do combate 3D usa **42 composições originais**, com variantes
-Leve, Equilibrado e Alto: **126 arquivos `.efkefc`**. As nove texturas de partículas
+Leve, Equilibrado e Alto: **126 arquivos `.efkefc`**. As treze texturas de partículas
 são procedurais, em 256 × 256, com transparência e mipmaps. Não foram usados
 efeitos de demonstração de terceiros.
+
+Os efeitos foram reforçados para a câmera elevada: partículas com silhuetas
+maiores, cores mais presentes e brilho HDR controlado. Chamas, cristais facetados,
+folhas, feixes de luz e ondas de choque têm formas próprias. Os impactos comuns
+usam 85% da escala base, e cura/absorção usam 95%; a primeira versão usava 45% e
+60%. O Shadow Bolt tem caveira maior e um rastro de fogo mais espesso e longo,
+mantendo o roxo escuro.
+
+Flechas, projéteis de gelo, Assombrar e rebites usam rastros contínuos com um único
+buffer de geometria por projétil, que desaparecem suavemente após o contato.
+Os golpes corpo a corpo também usam material emissivo nos rastros das armas.
+Explosões, críticos e impactos fortes iluminam brevemente o cenário com luzes
+sem sombras, limitadas a **6 / 10 / 14** nos três níveis gráficos. A geometria
+das áreas de perigo continua acompanhando o alcance real da habilidade.
 
 | Kit | Apresentação |
 | --- | --- |

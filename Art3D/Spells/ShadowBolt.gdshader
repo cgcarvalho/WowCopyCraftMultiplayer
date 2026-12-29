@@ -130,6 +130,6 @@ void fragment() {
 	float dissolve = smoothstep(burst * 1.15 - 0.08, burst * 1.15 + 0.12, flow);
 	alpha *= mix(1.0, dissolve, step(0.001, burst)) * (1.0 - burst);
 	ALBEDO = result;
-	EMISSION = result * (0.08 + fringe * 0.20);
+	EMISSION = result * (0.18 + fringe * 0.50);
 	ALPHA = clamp(alpha, 0.0, 1.0);
 }

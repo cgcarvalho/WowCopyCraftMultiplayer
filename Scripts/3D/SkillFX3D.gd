@@ -1,17 +1,22 @@
 extends Node3D
 
 const Geometry=preload("res://Scripts/3D/FXGeometry3D.gd")
+const FLASH_LIMITS={"low":6,"balanced":10,"high":14}
+static var active_flash_lights:=0
 
 var lifetime = 0.65
 var age = 0.0
 var pool_key = ""
 var parts: Array[Dictionary] = []
 var native_vfx: Node3D
+var flash_light: OmniLight3D
+var flash_claimed:=false
 
 func reset() -> void:
 	age=0
 	transform=Transform3D.IDENTITY
 	show()
+	release_flash()
 	if native_vfx != null:native_vfx.restart.call_deferred()
 	for item in parts:
 		item.node.transform=item.rest
@@ -40,6 +45,14 @@ func sparks(color: Color, count: int = 10, y: float = 0.6) -> void:
 
 func stop_presentation() -> void:
 	if native_vfx != null:native_vfx.stop()
+	release_flash()
+
+func _exit_tree() -> void:
+	release_flash()
+
+func release_flash() -> void:
+	if is_instance_valid(flash_light):flash_light.light_energy=0
+	if flash_claimed:active_flash_lights=maxi(0,active_flash_lights-1);flash_claimed=false
 
 func build(kind: String, color: Color = Color("ffe5b3"), profile: String = "") -> void:
 	if kind in ["chaos_impact","shadow_trance"]:
@@ -150,12 +163,29 @@ func build(kind: String, color: Color = Color("ffe5b3"), profile: String = "") -
 		sparks(color, 5, 0)
 	var asset = profile if not profile.is_empty() else EffekseerVFX3D.event_asset(kind)
 	native_vfx = EffekseerVFX3D.attach(self,asset,lifetime>1.5,1.0,true)
-	if native_vfx!=null:lifetime=maxf(lifetime,.7)
+	if native_vfx!=null:
+		var minimum=1.6 if asset=="overheat" else 1.0 if asset in ["explosion","chaos_hit","shadow_hit","nature_hit","boss_rupture","boss_channel","epidemic"] else .7
+		lifetime=maxf(lifetime,minimum)
 	if native_vfx != null and kind != "jefferson_lance":
 		for item in parts:item.node.hide()
+	if native_vfx!=null and asset in ["explosion","chaos_hit","frost_critical","storm_hit","holy_burst","boss_rupture","boss_channel"]:
+		flash_light=OmniLight3D.new()
+		flash_light.light_color=Color("9b54d5") if asset.begins_with("shadow") or asset in ["chaos_hit","boss_rupture","boss_channel"] else Color("7acfff") if asset in ["frost_critical","storm_hit"] else Color("ffcd76")
+		flash_light.omni_range=2.8
+		flash_light.light_energy=0
+		flash_light.light_specular=.3
+		flash_light.shadow_enabled=false
+		flash_light.position.y=.35
+		add_child(flash_light)
 
 func advance(delta: float) -> void:
 	age += delta
+	if flash_light!=null:
+		if age<.22:
+			if not flash_claimed and active_flash_lights<int(FLASH_LIMITS[preload("res://Scripts/3D/RenderQuality3D.gd").current]):
+				flash_claimed=true;active_flash_lights+=1
+			if flash_claimed:flash_light.light_energy=2.1*pow(1-age/.22,2)
+		else:release_flash()
 	var progress = clampf(age / lifetime, 0, 1)
 	var fade = 1 - progress
 	for item in parts:

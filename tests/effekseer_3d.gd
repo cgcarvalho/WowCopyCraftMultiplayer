@@ -71,6 +71,25 @@ func _ready() -> void:
 		await get_tree().create_timer(.2).timeout
 		check(status.marks.is_empty(),"Removing the DoT also removes its native effect")
 		check(boss.hp==hp_before,"Native flight, fields and status effects never apply damage")
+		for kind in ["arrow","frost_lance","haunt"]:
+			var projectile=preload("res://Scripts/3D/ProjectileFX3D.gd").new()
+			projectile.arena=arena;projectile.source_id=1;projectile.target_id=-1
+			projectile.kind=kind;projectile.duration=1.0;projectile.token=arena.round_id
+			projectile.position=arena.actors[1].weapon_position()
+			arena.add_child(projectile);projectile.set_process(false)
+			for step in 6:projectile._process(.05)
+			var trail=projectile.ribbon_trail
+			check(trail!=null and trail.visible and trail.mesh.get_surface_count()==1,"Continuous visible trail follows "+kind)
+			var mesh_id=trail.mesh.get_rid()
+			projectile._process(.05)
+			check(trail.mesh.get_rid()==mesh_id,"Projectile trail reuses one GPU surface: "+kind)
+			if not output.is_empty():
+				DirAccess.make_dir_recursive_absolute(output)
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(output.path_join("trail-%s-%s.png" % [kind,preload("res://Scripts/3D/RenderQuality3D.gd").current]))
+			projectile._process(1.0)
+			check(trail.fading and trail.get_parent()==arena,"Impact detaches the fading trail: "+kind)
+		await get_tree().create_timer(.25).timeout
 		for spec in TalentTree3D.TREES:
 			var tree=TalentTree3D.TREES[spec]
 			var build={"spec":spec,"choices":[0,0,0]}
@@ -85,6 +104,10 @@ func _ready() -> void:
 			check(caster.alive(),"Native cast, skill and field presentation: "+spec)
 			arena.clear_effects();arena.remove_actor(40)
 			await frames(2)
+		for index in 25:arena.effect("ice_critical",1,-1)
+		await frames(3)
+		var flash_fx=preload("res://Scripts/3D/SkillFX3D.gd")
+		check(flash_fx.active_flash_lights<=flash_fx.FLASH_LIMITS[preload("res://Scripts/3D/RenderQuality3D.gd").current],"Impact lights respect their independent quality budget")
 		var holder=Node3D.new();add_child(holder)
 		for index in 90:EffekseerVFX3D.attach(holder,"frost_cast",true,.5,index%2==0)
 		await frames(4)
@@ -105,5 +128,6 @@ func _ready() -> void:
 	arena.queue_free()
 	await frames(4)
 	check(EffekseerVFX3D.active_emitters==0,"Leaving the arena releases every native emitter reservation")
+	check(preload("res://Scripts/3D/SkillFX3D.gd").active_flash_lights==0,"Leaving the arena releases every impact light reservation")
 	print("Effekseer 3D failures: ",failures)
 	get_tree().quit(1 if failures else 0)

@@ -18,6 +18,7 @@ var shadow_visual: Node3D
 var lightning: Array[MeshInstance3D] = []
 var native_trail: Node3D
 var lightning_branches: Array[MeshInstance3D] = []
+var ribbon_trail: MeshInstance3D
 
 func _ready() -> void:
 	add_to_group("combat_projectiles_3d")
@@ -30,13 +31,13 @@ func _ready() -> void:
 	if kind=="lightning":
 		for index in 18:
 			var segment=CylinderMesh.new();segment.radial_segments=5
-			segment.top_radius=0.009 if index%2 else 0.025;segment.bottom_radius=segment.top_radius;segment.height=1
+			segment.top_radius=0.014 if index%2 else 0.04;segment.bottom_radius=segment.top_radius;segment.height=1
 			var electric=StandardMaterial3D.new();electric.albedo_color=Color("e9fcff") if index%2 else Color("69cfff")
 			electric.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;electric.emission_enabled=true;electric.emission=electric.albedo_color;electric.emission_energy_multiplier=2.0
 			var node=mesh_part(segment,electric,self);node.set_as_top_level(true);lightning.append(node)
 		if EffekseerVFX3D.available():
 			for index in (2 if preload("res://Scripts/3D/RenderQuality3D.gd").current=="low" else 5):
-				var branch_mesh=CylinderMesh.new();branch_mesh.top_radius=.008;branch_mesh.bottom_radius=.003;branch_mesh.height=1;branch_mesh.radial_segments=4
+				var branch_mesh=CylinderMesh.new();branch_mesh.top_radius=.012;branch_mesh.bottom_radius=.004;branch_mesh.height=1;branch_mesh.radial_segments=4
 				var branch_mat=StandardMaterial3D.new();branch_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;branch_mat.albedo_color=Color("91c9ff")
 				var branch=mesh_part(branch_mesh,branch_mat,self);branch.set_as_top_level(true);lightning_branches.append(branch)
 		return
@@ -68,8 +69,8 @@ func _ready() -> void:
 	elif kind in ["ice_bolt", "frost_lance"]:
 		var crystal = CylinderMesh.new()
 		crystal.top_radius = 0
-		crystal.bottom_radius = 0.075 if kind == "frost_lance" else 0.045
-		crystal.height = 0.65 if kind == "frost_lance" else 0.30
+		crystal.bottom_radius = 0.10 if kind == "frost_lance" else 0.055
+		crystal.height = 0.90 if kind == "frost_lance" else 0.42
 		crystal.radial_segments = 5
 		var tip = mesh_part(crystal, mat, body)
 		tip.rotation.x = -PI * 0.5
@@ -129,6 +130,12 @@ func _ready() -> void:
 		node.set_as_top_level(true)
 		node.visible = false
 		trail.append(node)
+	if EffekseerVFX3D.available():
+		ribbon_trail=preload("res://Scripts/3D/ProjectileTrail3D.gd").new()
+		ribbon_trail.arena=arena;ribbon_trail.token=token
+		ribbon_trail.tint=Color("79d7ff") if kind in ["frost_lance","ice_bolt"] else Color("af60e5") if kind in ["haunt","shadow_bolt"] else Color("91dd9c") if kind in ["arrow","aimed_shot","poison_arrow","multishot"] else Color("ffd88a")
+		ribbon_trail.width=.16 if kind in ["frost_lance","ice_bolt","haunt"] else .06 if kind in ["arrow","rivet_shot"] else .11
+		add_child(ribbon_trail)
 
 func mesh_part(mesh: Mesh, mat: Material, parent: Node3D) -> MeshInstance3D:
 	var node = MeshInstance3D.new()
@@ -172,7 +179,7 @@ func _process(delta: float) -> void:
 			previous_point=next
 		for index in lightning_branches.size():
 			var start=origin.lerp(destination,float(index+1)/(lightning_branches.size()+1))
-			var branch_axis=(side*(.16 if index%2 else -.16)+Vector3.UP*.19)*(1+sin(age*95+index)*.2)
+			var branch_axis=(side*(.28 if index%2 else -.28)+Vector3.UP*.30)*(1+sin(age*95+index)*.2)
 			lightning_branches[index].global_transform=Transform3D(Basis(Quaternion(Vector3.UP,branch_axis.normalized())),start+branch_axis*.5)
 			lightning_branches[index].scale=Vector3(1,branch_axis.length(),1)
 		if native_trail!=null:native_trail.global_position=destination
@@ -197,11 +204,13 @@ func _process(delta: float) -> void:
 			queue_free()
 		return
 	history.push_front(global_position)
+	if ribbon_trail!=null:ribbon_trail.advance(delta,global_position,arena.camera)
 	if history.size() > 12:
 		history.pop_back()
 	for index in trail.size():
 		var at = mini(history.size() - 1, index * 2)
-		trail[index].visible = at > 0
+		trail[index].visible = at > 0 and ribbon_trail==null
 		trail[index].global_position = history[at]
 	if progress >= 1:
+		if ribbon_trail!=null:ribbon_trail.finish()
 		queue_free()

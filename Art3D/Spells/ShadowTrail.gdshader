@@ -25,9 +25,9 @@ void fragment() {
 	vec2 embers = vec2(UV.x * 13.0, UV.y * 27.0 + effect_time * 11.0);
 	float spark = step(0.965, hash(floor(embers))) * (1.0 - smoothstep(0.1, 0.3, abs(fract(embers.x) - 0.5)));
 	color += vec3(0.20, 0.025, 0.35) * spark * fade;
-	float alpha = clamp(flame * fade * opacity * 0.62, 0.0, 1.0);
+	float alpha = clamp(flame * fade * opacity * 0.86, 0.0, 1.0);
 	if (alpha < 0.003) { discard; }
 	ALBEDO = color;
-	EMISSION = color * 0.3 * alpha;
+	EMISSION = color * 1.4 * alpha;
 	ALPHA = alpha;
 }

@@ -110,36 +110,36 @@
           <PVA>
             <Scale>
               <X>
-                <Center>0.35</Center>
-                <Max>0.42</Max>
-                <Min>0.28</Min>
+                <Center>0.49</Center>
+                <Max>0.588</Max>
+                <Min>0.392</Min>
               </X>
               <Y>
-                <Center>0.35</Center>
-                <Max>0.42</Max>
-                <Min>0.28</Min>
+                <Center>0.49</Center>
+                <Max>0.588</Max>
+                <Min>0.392</Min>
               </Y>
               <Z>
-                <Center>0.35</Center>
-                <Max>0.42</Max>
-                <Min>0.28</Min>
+                <Center>0.49</Center>
+                <Max>0.588</Max>
+                <Min>0.392</Min>
               </Z>
             </Scale>
             <Velocity>
               <X>
-                <Center>0.009</Center>
-                <Max>0.009</Max>
-                <Min>0.009</Min>
+                <Center>0.0126</Center>
+                <Max>0.0126</Max>
+                <Min>0.0126</Min>
               </X>
               <Y>
-                <Center>0.009</Center>
-                <Max>0.009</Max>
-                <Min>0.009</Min>
+                <Center>0.0126</Center>
+                <Max>0.0126</Max>
+                <Min>0.0126</Min>
               </Y>
               <Z>
-                <Center>0.009</Center>
-                <Max>0.009</Max>
-                <Min>0.009</Min>
+                <Center>0.0126</Center>
+                <Max>0.0126</Max>
+                <Min>0.0126</Min>
               </Z>
             </Velocity>
           </PVA>
@@ -147,6 +147,7 @@
         <RendererCommonValues>
           <ColorTexture>../../Spells/Effekseer/Textures/smoke.png</ColorTexture>
           <AlphaBlend>1</AlphaBlend>
+          <EmissiveScaling>1.0</EmissiveScaling>
           <ZTest>True</ZTest>
           <ZWrite>False</ZWrite>
           <FadeInType>1</FadeInType>
@@ -155,7 +156,7 @@
           </FadeIn>
           <FadeOutType>1</FadeOutType>
           <FadeOut>
-            <Frame>33.75</Frame>
+            <Frame>18.0</Frame>
           </FadeOut>
         </RendererCommonValues>
         <DrawingValues>
@@ -168,7 +169,7 @@
               <R>73</R>
               <G>67</G>
               <B>75</B>
-              <A>80</A>
+              <A>104</A>
             </Fixed>
           </ColorAll>
         </DrawingValues>
@@ -281,19 +282,19 @@
           <PVA>
             <Scale>
               <X>
-                <Center>0.055</Center>
-                <Max>0.066</Max>
-                <Min>0.044</Min>
+                <Center>0.077</Center>
+                <Max>0.0924</Max>
+                <Min>0.0616</Min>
               </X>
               <Y>
-                <Center>0.055</Center>
-                <Max>0.066</Max>
-                <Min>0.044</Min>
+                <Center>0.077</Center>
+                <Max>0.0924</Max>
+                <Min>0.0616</Min>
               </Y>
               <Z>
-                <Center>0.055</Center>
-                <Max>0.066</Max>
-                <Min>0.044</Min>
+                <Center>0.077</Center>
+                <Max>0.0924</Max>
+                <Min>0.0616</Min>
               </Z>
             </Scale>
             <Velocity>
@@ -318,6 +319,7 @@
         <RendererCommonValues>
           <ColorTexture>../../Spells/Effekseer/Textures/spark.png</ColorTexture>
           <AlphaBlend>2</AlphaBlend>
+          <EmissiveScaling>1.5</EmissiveScaling>
           <ZTest>True</ZTest>
           <ZWrite>False</ZWrite>
           <FadeInType>1</FadeInType>
@@ -326,7 +328,7 @@
           </FadeIn>
           <FadeOutType>1</FadeOutType>
           <FadeOut>
-            <Frame>16.5</Frame>
+            <Frame>8.8</Frame>
           </FadeOut>
         </RendererCommonValues>
         <DrawingValues>
@@ -339,7 +341,7 @@
               <R>255</R>
               <G>226</G>
               <B>161</B>
-              <A>220</A>
+              <A>255</A>
             </Fixed>
           </ColorAll>
         </DrawingValues>
