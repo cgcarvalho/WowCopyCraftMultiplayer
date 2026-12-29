@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cev3q8l1hp4lg"
+path="res://.godot/imported/prey_mark_low.efkefc-91705a2fc6ed02ddcff0b90d9348abf6.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/prey_mark_low.efkefc"
+dest_files=["res://.godot/imported/prey_mark_low.efkefc-91705a2fc6ed02ddcff0b90d9348abf6.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

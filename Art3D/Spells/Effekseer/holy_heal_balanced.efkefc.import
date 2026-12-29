@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dkyt5mb1aqifp"
+path="res://.godot/imported/holy_heal_balanced.efkefc-f2a0347d1e859b790dda7f6c1673e6de.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/holy_heal_balanced.efkefc"
+dest_files=["res://.godot/imported/holy_heal_balanced.efkefc-f2a0347d1e859b790dda7f6c1673e6de.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

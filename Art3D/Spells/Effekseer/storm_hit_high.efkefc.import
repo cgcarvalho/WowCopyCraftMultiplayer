@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cv5h5xdmun6wt"
+path="res://.godot/imported/storm_hit_high.efkefc-0ecdee2fd94cb85fcb14903a28dc2780.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/storm_hit_high.efkefc"
+dest_files=["res://.godot/imported/storm_hit_high.efkefc-0ecdee2fd94cb85fcb14903a28dc2780.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

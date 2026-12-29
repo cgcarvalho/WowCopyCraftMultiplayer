@@ -1,0 +1,888 @@
+{
+  "tool": "1.80.5",
+  "origin": "Original procedural textures and authored particle compositions; no sample assets.",
+  "effects": {
+    "shadow_cast_low.efkefc": {
+      "family": "shadow",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/shadow_cast_low.efkproj",
+      "sha256": "7f152d08ceff5805482209b45fb1f521fd976e578f708442e32a2b436d2cdeb6"
+    },
+    "shadow_cast_balanced.efkefc": {
+      "family": "shadow",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/shadow_cast_balanced.efkproj",
+      "sha256": "f5640519972fa8fec4b69ac81bd71e8ad992e5becc228f38b45549b6072c85fd"
+    },
+    "shadow_cast_high.efkefc": {
+      "family": "shadow",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/shadow_cast_high.efkproj",
+      "sha256": "418421bf97ff95cab0391007ed21e12b99bcdcfdf5f5f476ad2de7532a2c4653"
+    },
+    "shadow_flight_low.efkefc": {
+      "family": "shadow",
+      "composition": "flight",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/shadow_flight_low.efkproj",
+      "sha256": "943b169d8d7f20867bffecba78496d039397f387ec9d30122e130c2ed6c7552d"
+    },
+    "shadow_flight_balanced.efkefc": {
+      "family": "shadow",
+      "composition": "flight",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/shadow_flight_balanced.efkproj",
+      "sha256": "1465d709c935c94a036ab6bce2e11817c0f9fc13fcab6a509043a8e8463b4cdd"
+    },
+    "shadow_flight_high.efkefc": {
+      "family": "shadow",
+      "composition": "flight",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/shadow_flight_high.efkproj",
+      "sha256": "d312c800e60e8ca61a3b5ecc30e0532df4443010ee8a5e978a7db58f4353577d"
+    },
+    "shadow_hit_low.efkefc": {
+      "family": "shadow",
+      "composition": "burst",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/shadow_hit_low.efkproj",
+      "sha256": "c9fa9f03ede79865ed1556d4b73e6effa0196618fb416162adc50516642e9112"
+    },
+    "shadow_hit_balanced.efkefc": {
+      "family": "shadow",
+      "composition": "burst",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/shadow_hit_balanced.efkproj",
+      "sha256": "634be3351d66bfb754a324baa6459049558ae3875a49901324f5acea54872c86"
+    },
+    "shadow_hit_high.efkefc": {
+      "family": "shadow",
+      "composition": "burst",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/shadow_hit_high.efkproj",
+      "sha256": "20a6d3e6bc9c5e87688efcbe2d1e033564019cd215c7ff2bb520e912294f77a1"
+    },
+    "haunt_low.efkefc": {
+      "family": "shadow",
+      "composition": "ghost",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/haunt_low.efkproj",
+      "sha256": "07649bdc25fc2a6017130c9494650c621b51fde9becd9d6244789609649a75b0"
+    },
+    "haunt_balanced.efkefc": {
+      "family": "shadow",
+      "composition": "ghost",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/haunt_balanced.efkproj",
+      "sha256": "f96443fe28895fe54a3322b0993a5b52bbe769577449cb424bae79a7f08177ed"
+    },
+    "haunt_high.efkefc": {
+      "family": "shadow",
+      "composition": "ghost",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/haunt_high.efkproj",
+      "sha256": "5815e26a6515e96970bdd19898fe256a4105c9380329862ddc9da6a9201a26fd"
+    },
+    "corruption_low.efkefc": {
+      "family": "shadow",
+      "composition": "curse",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/corruption_low.efkproj",
+      "sha256": "ba4733fad2c65857764294992c260eddcbc6f3434c51d65c9dafef849bb723c7"
+    },
+    "corruption_balanced.efkefc": {
+      "family": "shadow",
+      "composition": "curse",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/corruption_balanced.efkproj",
+      "sha256": "80cee9574f575e7f7490f4fa7b681548b61b5046f0174d7c15f88bdb4843f6fc"
+    },
+    "corruption_high.efkefc": {
+      "family": "shadow",
+      "composition": "curse",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/corruption_high.efkproj",
+      "sha256": "cd702dcfd9c8e945c03c5a449d49b1a1bdc280a7566bd6c80dc2221579ca1965"
+    },
+    "agony_low.efkefc": {
+      "family": "blood",
+      "composition": "curse",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/agony_low.efkproj",
+      "sha256": "b7e1ea55c617fd4c6cc877ef5178c2daab36ceabea09f9be7d9512564a991059"
+    },
+    "agony_balanced.efkefc": {
+      "family": "blood",
+      "composition": "curse",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/agony_balanced.efkproj",
+      "sha256": "4635d901776cc8a64d694b1e4db890710d759892268d03bf3e2e0754bc3ad3b5"
+    },
+    "agony_high.efkefc": {
+      "family": "blood",
+      "composition": "curse",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/agony_high.efkproj",
+      "sha256": "86cb4980497e2e8a8b0f2adecd68a9f8f26958309e7a9fe8d693bf0b3df2c20b"
+    },
+    "epidemic_low.efkefc": {
+      "family": "shadow",
+      "composition": "nova",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/epidemic_low.efkproj",
+      "sha256": "57e9a4cd62937aad5ad9a524e06e7240d746ac3cc9e375c1f682fe1b166a45b3"
+    },
+    "epidemic_balanced.efkefc": {
+      "family": "shadow",
+      "composition": "nova",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/epidemic_balanced.efkproj",
+      "sha256": "037997b98d98e5395b12569bc6f529519613509c14e87910d43b32d22ac4e541"
+    },
+    "epidemic_high.efkefc": {
+      "family": "shadow",
+      "composition": "nova",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/epidemic_high.efkproj",
+      "sha256": "27441689e1a04d9d91bdb85ed0e6f70a9247c85984e2ca26c94c96c6e674e370"
+    },
+    "chaos_hit_low.efkefc": {
+      "family": "shadow",
+      "composition": "explosion",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/chaos_hit_low.efkproj",
+      "sha256": "57e9a4cd62937aad5ad9a524e06e7240d746ac3cc9e375c1f682fe1b166a45b3"
+    },
+    "chaos_hit_balanced.efkefc": {
+      "family": "shadow",
+      "composition": "explosion",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/chaos_hit_balanced.efkproj",
+      "sha256": "037997b98d98e5395b12569bc6f529519613509c14e87910d43b32d22ac4e541"
+    },
+    "chaos_hit_high.efkefc": {
+      "family": "shadow",
+      "composition": "explosion",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/chaos_hit_high.efkproj",
+      "sha256": "27441689e1a04d9d91bdb85ed0e6f70a9247c85984e2ca26c94c96c6e674e370"
+    },
+    "frost_cast_low.efkefc": {
+      "family": "frost",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/frost_cast_low.efkproj",
+      "sha256": "19e5b1581a41ae3c0afbc125b7bca5528ed2b9925d4abf010080613273c50827"
+    },
+    "frost_cast_balanced.efkefc": {
+      "family": "frost",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/frost_cast_balanced.efkproj",
+      "sha256": "e00a6ea3cd7f0c3a5de09adc67e38a73b341c3d8408458b3c28d44da47244994"
+    },
+    "frost_cast_high.efkefc": {
+      "family": "frost",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/frost_cast_high.efkproj",
+      "sha256": "1e209e67801bb7e9e9a64a854917aa6e00b3a98afc4dfc9a14976a88d1778ca2"
+    },
+    "frost_flight_low.efkefc": {
+      "family": "frost",
+      "composition": "flight",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/frost_flight_low.efkproj",
+      "sha256": "6e4ffec6295630682421577314a8e3de1da08eb31bb9183b3e791fcd06e79cb8"
+    },
+    "frost_flight_balanced.efkefc": {
+      "family": "frost",
+      "composition": "flight",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/frost_flight_balanced.efkproj",
+      "sha256": "0bc9bf40b6208863aa73953ea756793c4c44296156b7b779af6dfcea497e7444"
+    },
+    "frost_flight_high.efkefc": {
+      "family": "frost",
+      "composition": "flight",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/frost_flight_high.efkproj",
+      "sha256": "ba0bbdec5a88bf4703e679a793306305da40b81e3d595a69c7cd5eb8fcf7f7f2"
+    },
+    "frost_hit_low.efkefc": {
+      "family": "frost",
+      "composition": "shatter",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/frost_hit_low.efkproj",
+      "sha256": "16d674ba2e73214931f076e6c2a72e1aecd499c79bc2bd3c8e971a1a60e58ede"
+    },
+    "frost_hit_balanced.efkefc": {
+      "family": "frost",
+      "composition": "shatter",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/frost_hit_balanced.efkproj",
+      "sha256": "4ae73920b0edb308c9c059c583690065cd7411ee0ff8cf982ed981cdde26794d"
+    },
+    "frost_hit_high.efkefc": {
+      "family": "frost",
+      "composition": "shatter",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/frost_hit_high.efkproj",
+      "sha256": "92b3f69696932f9a3e2993ff045cabc736fe3f050b23e5c00232b0cc227a2b39"
+    },
+    "frost_critical_low.efkefc": {
+      "family": "frost",
+      "composition": "critical",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/frost_critical_low.efkproj",
+      "sha256": "42014f2c9cc79bee5df9db16d5dbfb0358641ac181f0cec671a9e9580a14ce0d"
+    },
+    "frost_critical_balanced.efkefc": {
+      "family": "frost",
+      "composition": "critical",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/frost_critical_balanced.efkproj",
+      "sha256": "d0031761145ae1b1b4b0d8dd71f505996d6d7cbf5944f193dec016bed6d0f8a4"
+    },
+    "frost_critical_high.efkefc": {
+      "family": "frost",
+      "composition": "critical",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/frost_critical_high.efkproj",
+      "sha256": "d5944e7620dfed647402f4cd7cfae53b42a8cb929cc550b92b85393afb337ca0"
+    },
+    "frost_armor_low.efkefc": {
+      "family": "frost",
+      "composition": "aura",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/frost_armor_low.efkproj",
+      "sha256": "c5bea53e53317fef36a4bd648c69faead0db3cc87e3e19b21bc3cc8ebbf33d01"
+    },
+    "frost_armor_balanced.efkefc": {
+      "family": "frost",
+      "composition": "aura",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/frost_armor_balanced.efkproj",
+      "sha256": "e1854928b53c38b93270872dd7822d2423c51bc67a4cd8cf0d2223bb23f4f244"
+    },
+    "frost_armor_high.efkefc": {
+      "family": "frost",
+      "composition": "aura",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/frost_armor_high.efkproj",
+      "sha256": "11dadff7daf9a044cd6bae0c98a2f0953321d703b8de7caf406fa3f746f48e95"
+    },
+    "frost_field_low.efkefc": {
+      "family": "frost",
+      "composition": "snow",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/frost_field_low.efkproj",
+      "sha256": "8394d28dcd0a40b6f51713a90fc19e1853d30efc896c5eddae367e60ad249d3a"
+    },
+    "frost_field_balanced.efkefc": {
+      "family": "frost",
+      "composition": "snow",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/frost_field_balanced.efkproj",
+      "sha256": "2648c091665aff0ee3ac2d93265bca408a1b7d874b891dd20bdd5c78b7586763"
+    },
+    "frost_field_high.efkefc": {
+      "family": "frost",
+      "composition": "snow",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/frost_field_high.efkproj",
+      "sha256": "901029e5038e736d47b4053a7dc8b382469820812bae6e09178abc2261d70da6"
+    },
+    "storm_cast_low.efkefc": {
+      "family": "storm",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/storm_cast_low.efkproj",
+      "sha256": "545b31838d98a6aeca29dfdadc88ef1549474b38f55da3c2191973aa1860acb3"
+    },
+    "storm_cast_balanced.efkefc": {
+      "family": "storm",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/storm_cast_balanced.efkproj",
+      "sha256": "f778a711f33cbe6a5776e41a60196223ad354ecb5710b8cfdcd162735ee76a38"
+    },
+    "storm_cast_high.efkefc": {
+      "family": "storm",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/storm_cast_high.efkproj",
+      "sha256": "c40cf6566fd3f9aa498aada676733da2f4478f0624b38b60dd4b5be8682661f5"
+    },
+    "storm_hit_low.efkefc": {
+      "family": "storm",
+      "composition": "electric",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/storm_hit_low.efkproj",
+      "sha256": "d10c396999ab211a431b3d552c1479b41f14243111ccbcde1f4d5a9284e3c0ab"
+    },
+    "storm_hit_balanced.efkefc": {
+      "family": "storm",
+      "composition": "electric",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/storm_hit_balanced.efkproj",
+      "sha256": "00d3fff1e7255e41044a8d8ccb51f904391388180485c116ea85dcc48f254b5d"
+    },
+    "storm_hit_high.efkefc": {
+      "family": "storm",
+      "composition": "electric",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/storm_hit_high.efkproj",
+      "sha256": "0bbbf23bec8dad8c5e196125ae8a1de34b24f5de0b78d0b599ec08391853eb9a"
+    },
+    "storm_field_low.efkefc": {
+      "family": "storm",
+      "composition": "storm",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/storm_field_low.efkproj",
+      "sha256": "9be442d556deaf9d655cde6290e941e703387d3ce418e33ebb1577a56fed59dc"
+    },
+    "storm_field_balanced.efkefc": {
+      "family": "storm",
+      "composition": "storm",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/storm_field_balanced.efkproj",
+      "sha256": "c4061204191d7a4470c7c8a86acce1a71d1b4898f9f9c3cc1ded27cff5c37ddb"
+    },
+    "storm_field_high.efkefc": {
+      "family": "storm",
+      "composition": "storm",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/storm_field_high.efkproj",
+      "sha256": "492ef51740cf6f3a87cddc2626f8a8f2efd9971923b36cdd96aec4ec7e8f35f7"
+    },
+    "holy_cast_low.efkefc": {
+      "family": "holy",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/holy_cast_low.efkproj",
+      "sha256": "7455f33ca0aed8aba498f61f3204254ff0b3de5a74cf1c7f08c9fd4caa0cca96"
+    },
+    "holy_cast_balanced.efkefc": {
+      "family": "holy",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/holy_cast_balanced.efkproj",
+      "sha256": "11cd34ad026b66bcf593faef4906d8a48d8802252322726e447aec1f6de883d8"
+    },
+    "holy_cast_high.efkefc": {
+      "family": "holy",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/holy_cast_high.efkproj",
+      "sha256": "cc745ae2a82c837ed659c99db22267a7523fe8866c38dfe69ff91460ff451f02"
+    },
+    "holy_heal_low.efkefc": {
+      "family": "holy",
+      "composition": "heal",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/holy_heal_low.efkproj",
+      "sha256": "64e9f804f62e53b06236e17c52ff4dd2ba0a059fef6c67432604346354ed83ad"
+    },
+    "holy_heal_balanced.efkefc": {
+      "family": "holy",
+      "composition": "heal",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/holy_heal_balanced.efkproj",
+      "sha256": "d8669673661ea2fa8263e59e913ee50ebb3107de23b523e188c7a8632c864de4"
+    },
+    "holy_heal_high.efkefc": {
+      "family": "holy",
+      "composition": "heal",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/holy_heal_high.efkproj",
+      "sha256": "ba9c6bcdf0d79243e617e207b15dba48718027c43ab686759429a2040cb299ae"
+    },
+    "holy_guard_low.efkefc": {
+      "family": "holy",
+      "composition": "aura",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/holy_guard_low.efkproj",
+      "sha256": "833e1d4442d40840671598979a57137e6b3a2bf623e47d84c6f0f40e6c163e58"
+    },
+    "holy_guard_balanced.efkefc": {
+      "family": "holy",
+      "composition": "aura",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/holy_guard_balanced.efkproj",
+      "sha256": "43c3bcacb218d38ea5f8e3e99aff0e586f8e094c29cdd718297f6ac1b37236e4"
+    },
+    "holy_guard_high.efkefc": {
+      "family": "holy",
+      "composition": "aura",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/holy_guard_high.efkproj",
+      "sha256": "7d516c59fd0afed235e015312be58edf289172511a18cb373e7ed9c415b912f0"
+    },
+    "holy_ground_low.efkefc": {
+      "family": "holy",
+      "composition": "ground",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/holy_ground_low.efkproj",
+      "sha256": "e193e9d6e8af119f323f1069d115223f86828273ea431c31bfbe2e24733e4bdf"
+    },
+    "holy_ground_balanced.efkefc": {
+      "family": "holy",
+      "composition": "ground",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/holy_ground_balanced.efkproj",
+      "sha256": "08bf73e029ffb14f0f948912338d1482b766257a9258e3dc3dfc9d937e24e07e"
+    },
+    "holy_ground_high.efkefc": {
+      "family": "holy",
+      "composition": "ground",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/holy_ground_high.efkproj",
+      "sha256": "180eac419eb31836e24729c29cc7028676dea4ce4ab4615cd4882aaecca6d0c4"
+    },
+    "holy_burst_low.efkefc": {
+      "family": "holy",
+      "composition": "nova",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/holy_burst_low.efkproj",
+      "sha256": "d934bd06a4fd127ba2104270e092b713ed705ebccf7c052702a4e223c309d137"
+    },
+    "holy_burst_balanced.efkefc": {
+      "family": "holy",
+      "composition": "nova",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/holy_burst_balanced.efkproj",
+      "sha256": "9c39a0710b299c41129ff62008e072817e0cd59882bb1e2adfb21af09cfd3ffd"
+    },
+    "holy_burst_high.efkefc": {
+      "family": "holy",
+      "composition": "nova",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/holy_burst_high.efkproj",
+      "sha256": "22154b0c4f9b5f5034677d4216dcd94194dbb30fc19507de1074ae85c228b246"
+    },
+    "steel_hit_low.efkefc": {
+      "family": "steel",
+      "composition": "slash",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/steel_hit_low.efkproj",
+      "sha256": "ed594ccc78172ccc776fc942062ce0e8dcb7977eaa0260f3d313d1b491754ec9"
+    },
+    "steel_hit_balanced.efkefc": {
+      "family": "steel",
+      "composition": "slash",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/steel_hit_balanced.efkproj",
+      "sha256": "fe303633975db594e0b14c3fca94a5b4098bec313731689e02ea8ee549d060e3"
+    },
+    "steel_hit_high.efkefc": {
+      "family": "steel",
+      "composition": "slash",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/steel_hit_high.efkproj",
+      "sha256": "c20e5bfe0fe3305b5e95f4338da3d9be976039e03620f43a6acad12b5d3b3761"
+    },
+    "steel_charge_low.efkefc": {
+      "family": "steel",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/steel_charge_low.efkproj",
+      "sha256": "24bc90dc6f4ee5f4caa24dfd39d3ebc5eda3c89f124751a107b6561304f6e472"
+    },
+    "steel_charge_balanced.efkefc": {
+      "family": "steel",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/steel_charge_balanced.efkproj",
+      "sha256": "9b8c9dcbe45763b879f6cbde6bb0fa9496713590d684730cb7d282dd6ec4672b"
+    },
+    "steel_charge_high.efkefc": {
+      "family": "steel",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/steel_charge_high.efkproj",
+      "sha256": "ed2124072aadc3d8558cf1dff6fb2f7ed98914e9f41879d6674260c4e1a96bc2"
+    },
+    "blood_hit_low.efkefc": {
+      "family": "blood",
+      "composition": "slash",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/blood_hit_low.efkproj",
+      "sha256": "4c46baa32e55d2a78829bdaabf02dee9674445f47fbf1c53d4665e2f64de8068"
+    },
+    "blood_hit_balanced.efkefc": {
+      "family": "blood",
+      "composition": "slash",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/blood_hit_balanced.efkproj",
+      "sha256": "1f236a676016d9e7bbc26b1044e634fa1b5ac5c269e98b1bb353e45c9823a26d"
+    },
+    "blood_hit_high.efkefc": {
+      "family": "blood",
+      "composition": "slash",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/blood_hit_high.efkproj",
+      "sha256": "b4f3a434c73ebd2e3cabfe6a6279f8651216c11a71f083dce151e695fa7ece23"
+    },
+    "blood_dot_low.efkefc": {
+      "family": "blood",
+      "composition": "curse",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/blood_dot_low.efkproj",
+      "sha256": "b7e1ea55c617fd4c6cc877ef5178c2daab36ceabea09f9be7d9512564a991059"
+    },
+    "blood_dot_balanced.efkefc": {
+      "family": "blood",
+      "composition": "curse",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/blood_dot_balanced.efkproj",
+      "sha256": "4635d901776cc8a64d694b1e4db890710d759892268d03bf3e2e0754bc3ad3b5"
+    },
+    "blood_dot_high.efkefc": {
+      "family": "blood",
+      "composition": "curse",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/blood_dot_high.efkproj",
+      "sha256": "86cb4980497e2e8a8b0f2adecd68a9f8f26958309e7a9fe8d693bf0b3df2c20b"
+    },
+    "nature_cast_low.efkefc": {
+      "family": "nature",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/nature_cast_low.efkproj",
+      "sha256": "6c95767bc50e7c294e0a12ccb8635af218d2e3938e9cd69466de7d5c907558d5"
+    },
+    "nature_cast_balanced.efkefc": {
+      "family": "nature",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/nature_cast_balanced.efkproj",
+      "sha256": "d0b8fe16f70840bd2a37a8aac7476aab428d725f76cd8ed4febc771c423d2817"
+    },
+    "nature_cast_high.efkefc": {
+      "family": "nature",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/nature_cast_high.efkproj",
+      "sha256": "d0288a3e0cd1788afa68231131c48fc960e5345fa446c7912bfae9a118bd7518"
+    },
+    "nature_hit_low.efkefc": {
+      "family": "nature",
+      "composition": "burst",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/nature_hit_low.efkproj",
+      "sha256": "467372d2db687eea2ceea9c02de56dba2f19414666b137ea42ac5394c2533eec"
+    },
+    "nature_hit_balanced.efkefc": {
+      "family": "nature",
+      "composition": "burst",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/nature_hit_balanced.efkproj",
+      "sha256": "009865b4b159889089c2940cfb89fcbe3b5a6c64ffdac61d8357e24c41250b21"
+    },
+    "nature_hit_high.efkefc": {
+      "family": "nature",
+      "composition": "burst",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/nature_hit_high.efkproj",
+      "sha256": "1780ea43fcc71ee22999bf6a2a34dab2b9c5b6522d0dd9f133eee419ad1876a0"
+    },
+    "prey_mark_low.efkefc": {
+      "family": "nature",
+      "composition": "ground",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/prey_mark_low.efkproj",
+      "sha256": "18643cec7c1139ca02ba8b80f3172df387699f4741960f7917089996454a4329"
+    },
+    "prey_mark_balanced.efkefc": {
+      "family": "nature",
+      "composition": "ground",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/prey_mark_balanced.efkproj",
+      "sha256": "8a1e8301e003b1cbf7a70bf1c39c6f768da20730c5177075b78a471498fef3dc"
+    },
+    "prey_mark_high.efkefc": {
+      "family": "nature",
+      "composition": "ground",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/prey_mark_high.efkproj",
+      "sha256": "ef316e94b0213c9e03fad4aa1cdd606f9d0ed8fc4850afab5639d40dae872f66"
+    },
+    "pack_hit_low.efkefc": {
+      "family": "nature",
+      "composition": "claw",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/pack_hit_low.efkproj",
+      "sha256": "069972aa4bc6c8a607ce349cac7a347a3684873100d4d78d8ad7c89719a46b2e"
+    },
+    "pack_hit_balanced.efkefc": {
+      "family": "nature",
+      "composition": "claw",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/pack_hit_balanced.efkproj",
+      "sha256": "958b22be21cbcf73ff0d623e29663a5b999c98bc9f173e34bbfd16fc9d67767b"
+    },
+    "pack_hit_high.efkefc": {
+      "family": "nature",
+      "composition": "claw",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/pack_hit_high.efkproj",
+      "sha256": "04c6861860ce5045b66d6b1bd7787eaa39c6bab82cde391cb8655f3bd1f6ea7a"
+    },
+    "muzzle_low.efkefc": {
+      "family": "engineer",
+      "composition": "muzzle",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/muzzle_low.efkproj",
+      "sha256": "a6ca71f20c7159d61ee677a655095a5d8fca8a0b238c4815d8851605998745f9"
+    },
+    "muzzle_balanced.efkefc": {
+      "family": "engineer",
+      "composition": "muzzle",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/muzzle_balanced.efkproj",
+      "sha256": "5bff098982e46173a284ea3e42f1f4125830c0be89118939240edf72b4f51950"
+    },
+    "muzzle_high.efkefc": {
+      "family": "engineer",
+      "composition": "muzzle",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/muzzle_high.efkproj",
+      "sha256": "71c27c22b7150ec9f5653ab425457be1ac0596ec5481b2d73833a9716217cbc6"
+    },
+    "rocket_flight_low.efkefc": {
+      "family": "engineer",
+      "composition": "flight",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/rocket_flight_low.efkproj",
+      "sha256": "5fd4f2d915db79804a4e426f74fc996eb30dac08c4cb6b17c11f1dbf6c687a80"
+    },
+    "rocket_flight_balanced.efkefc": {
+      "family": "engineer",
+      "composition": "flight",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/rocket_flight_balanced.efkproj",
+      "sha256": "1d313f60971b128c9b7f02374ad6e99ef4a58f67cf34bf5feee1a84c77ba221f"
+    },
+    "rocket_flight_high.efkefc": {
+      "family": "engineer",
+      "composition": "flight",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/rocket_flight_high.efkproj",
+      "sha256": "2d671b2bc0a3ac38105a40de113a6ed37a72b063e1c3047aa2cc63a4ce66f7d2"
+    },
+    "explosion_low.efkefc": {
+      "family": "engineer",
+      "composition": "explosion",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/explosion_low.efkproj",
+      "sha256": "f4cfdc1030045e3380b41a4df3c810f44374849328c3b0982a5a7ca9b347fb3a"
+    },
+    "explosion_balanced.efkefc": {
+      "family": "engineer",
+      "composition": "explosion",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/explosion_balanced.efkproj",
+      "sha256": "b90d7fc48220b38b41bc4219844b7a516d2626d0f0162386f33b96bbf8178a1c"
+    },
+    "explosion_high.efkefc": {
+      "family": "engineer",
+      "composition": "explosion",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/explosion_high.efkproj",
+      "sha256": "c79b7b7568493759ab3f68befffc516d61810f046ffce8fdf2a66926a49e990c"
+    },
+    "overheat_low.efkefc": {
+      "family": "engineer",
+      "composition": "smoke",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/overheat_low.efkproj",
+      "sha256": "6c6270ee7686911e486da18fb03e547544760522f68d2d6b09d81b4ea883ff6e"
+    },
+    "overheat_balanced.efkefc": {
+      "family": "engineer",
+      "composition": "smoke",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/overheat_balanced.efkproj",
+      "sha256": "a3a697af66352342da7cbe54ffd05b785fd3041c4d3f9cc7268f07bf9fb5af40"
+    },
+    "overheat_high.efkefc": {
+      "family": "engineer",
+      "composition": "smoke",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/overheat_high.efkproj",
+      "sha256": "3bad1e5c4fc467f6c6288564169dea3e8053e31d6bd54b165d5d853e0c260852"
+    },
+    "device_low.efkefc": {
+      "family": "engineer",
+      "composition": "aura",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/device_low.efkproj",
+      "sha256": "870c2673eafc6e674bbc06e1cbbf03c3efd887d915fb9b0428b725336a30158e"
+    },
+    "device_balanced.efkefc": {
+      "family": "engineer",
+      "composition": "aura",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/device_balanced.efkproj",
+      "sha256": "e4b0ac990b336e1f03784331d23a4095e1398c9a0fdf27c937620a1459c29d34"
+    },
+    "device_high.efkefc": {
+      "family": "engineer",
+      "composition": "aura",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/device_high.efkproj",
+      "sha256": "a8afa3661fffd08b93bc24d27b70563a0d122dcd7c6aa74b989fe9393abbc95e"
+    },
+    "boss_cast_low.efkefc": {
+      "family": "arcane",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/boss_cast_low.efkproj",
+      "sha256": "395b3424dc9fe7a09faa9b211fcfcf825f20ec43b2ef4105ca4e64601cd9cf81"
+    },
+    "boss_cast_balanced.efkefc": {
+      "family": "arcane",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/boss_cast_balanced.efkproj",
+      "sha256": "3b9cdc0321990e72355f937ecac252f62672da3d1216eeb0127adbae083388a5"
+    },
+    "boss_cast_high.efkefc": {
+      "family": "arcane",
+      "composition": "cast",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/boss_cast_high.efkproj",
+      "sha256": "18f3951546212e66a07181765103c068fb756a9c66ba41c0be088ddf2276f918"
+    },
+    "boss_rupture_low.efkefc": {
+      "family": "arcane",
+      "composition": "nova",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/boss_rupture_low.efkproj",
+      "sha256": "876ecafc67e5bf6a173716f38281d47ee5bf2b41782d348d69a030c901a8838f"
+    },
+    "boss_rupture_balanced.efkefc": {
+      "family": "arcane",
+      "composition": "nova",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/boss_rupture_balanced.efkproj",
+      "sha256": "aa8cad64b07bc6f037e08c9ef64ca638f710d98ffd60f2003dd34a517089fdc2"
+    },
+    "boss_rupture_high.efkefc": {
+      "family": "arcane",
+      "composition": "nova",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/boss_rupture_high.efkproj",
+      "sha256": "9470f34982739877d742ca5d25e94312e023c0022171eff37c87c5fc5a5ec955"
+    },
+    "boss_channel_low.efkefc": {
+      "family": "arcane",
+      "composition": "explosion",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/boss_channel_low.efkproj",
+      "sha256": "876ecafc67e5bf6a173716f38281d47ee5bf2b41782d348d69a030c901a8838f"
+    },
+    "boss_channel_balanced.efkefc": {
+      "family": "arcane",
+      "composition": "explosion",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/boss_channel_balanced.efkproj",
+      "sha256": "aa8cad64b07bc6f037e08c9ef64ca638f710d98ffd60f2003dd34a517089fdc2"
+    },
+    "boss_channel_high.efkefc": {
+      "family": "arcane",
+      "composition": "explosion",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/boss_channel_high.efkproj",
+      "sha256": "9470f34982739877d742ca5d25e94312e023c0022171eff37c87c5fc5a5ec955"
+    },
+    "boss_lance_low.efkefc": {
+      "family": "storm",
+      "composition": "electric",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/boss_lance_low.efkproj",
+      "sha256": "d10c396999ab211a431b3d552c1479b41f14243111ccbcde1f4d5a9284e3c0ab"
+    },
+    "boss_lance_balanced.efkefc": {
+      "family": "storm",
+      "composition": "electric",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/boss_lance_balanced.efkproj",
+      "sha256": "00d3fff1e7255e41044a8d8ccb51f904391388180485c116ea85dcc48f254b5d"
+    },
+    "boss_lance_high.efkefc": {
+      "family": "storm",
+      "composition": "electric",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/boss_lance_high.efkproj",
+      "sha256": "0bbbf23bec8dad8c5e196125ae8a1de34b24f5de0b78d0b599ec08391853eb9a"
+    },
+    "interrupt_low.efkefc": {
+      "family": "arcane",
+      "composition": "shatter",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/interrupt_low.efkproj",
+      "sha256": "7804915c75c230627d11902f932033b7ee917f4c81ad206c373b90949552b533"
+    },
+    "interrupt_balanced.efkefc": {
+      "family": "arcane",
+      "composition": "shatter",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/interrupt_balanced.efkproj",
+      "sha256": "0fbdf1c41589553d2ac85f50843c8eead148885a13e6eae79240faa5fbff4449"
+    },
+    "interrupt_high.efkefc": {
+      "family": "arcane",
+      "composition": "shatter",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/interrupt_high.efkproj",
+      "sha256": "64af3b2f44191e5f66a5b5bf50b2201d58c7b3c6c8082b2c9535041d6c4bff83"
+    },
+    "steam_low.efkefc": {
+      "family": "steel",
+      "composition": "smoke",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/steam_low.efkproj",
+      "sha256": "262eeab2634acbad31448ce1932db98a910113293ab993d3aa759f2c9f5723d0"
+    },
+    "steam_balanced.efkefc": {
+      "family": "steel",
+      "composition": "smoke",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/steam_balanced.efkproj",
+      "sha256": "a5eeb28f20c7e2c1506d6637ed764bb61c3e28a28b1f0599c14435e77919f9ff"
+    },
+    "steam_high.efkefc": {
+      "family": "steel",
+      "composition": "smoke",
+      "loop": true,
+      "source": "Art3D/Source/Effekseer/steam_high.efkproj",
+      "sha256": "a89f23667f4f831dca2200bddb2af65667340e92af57ad474934863fc5792c79"
+    },
+    "thorns_low.efkefc": {
+      "family": "arcane",
+      "composition": "shatter",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/thorns_low.efkproj",
+      "sha256": "7804915c75c230627d11902f932033b7ee917f4c81ad206c373b90949552b533"
+    },
+    "thorns_balanced.efkefc": {
+      "family": "arcane",
+      "composition": "shatter",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/thorns_balanced.efkproj",
+      "sha256": "0fbdf1c41589553d2ac85f50843c8eead148885a13e6eae79240faa5fbff4449"
+    },
+    "thorns_high.efkefc": {
+      "family": "arcane",
+      "composition": "shatter",
+      "loop": false,
+      "source": "Art3D/Source/Effekseer/thorns_high.efkproj",
+      "sha256": "64af3b2f44191e5f66a5b5bf50b2201d58c7b3c6c8082b2c9535041d6c4bff83"
+    }
+  }
+}

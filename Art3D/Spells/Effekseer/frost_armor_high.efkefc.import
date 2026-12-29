@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://c32cd8tico6pp"
+path="res://.godot/imported/frost_armor_high.efkefc-c119b246797f0ce7466c4a5d903b9ba0.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/frost_armor_high.efkefc"
+dest_files=["res://.godot/imported/frost_armor_high.efkefc-c119b246797f0ce7466c4a5d903b9ba0.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

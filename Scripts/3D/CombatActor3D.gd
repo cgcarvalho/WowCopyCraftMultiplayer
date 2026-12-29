@@ -102,6 +102,7 @@ func _ready() -> void:
 		nameplate.actor = self
 		nameplate.position.y = model_height + 0.35
 		add_child(nameplate)
+		add_presentation("ActorStatusVFX3D")
 	if not enemy:
 		if hero_id != "Tiagolas" or not build.is_empty():
 			var kit_script = specialization_script() if not build.is_empty() else ("GandalfaloKit3D" if hero_id == "Gandalfalo" else "ClassKit3D")
@@ -470,6 +471,7 @@ func receive_damage(amount: int, transferred: bool = false) -> int:
 	var guard_absorbed = mini(shield, amount - support_absorbed)
 	shield -= guard_absorbed
 	var absorbed = support_absorbed + guard_absorbed
+	if absorbed>0:arena.effect("shield_absorb",actor_id,actor_id)
 	if kit!=null and kit.has_method("on_absorb"):kit.on_absorb(guard_absorbed)
 	total_absorbed += absorbed
 	var health_damage = mini(hp, amount - absorbed)

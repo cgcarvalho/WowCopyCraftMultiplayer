@@ -53,6 +53,7 @@ func heal(source: Tiagolas3D, recipient: Tiagolas3D, amount: int) -> int:
 		for enemy in arena.actors.values():
 			if enemy.enemy and enemy.alive():arena.add_threat(source,enemy,actual*0.5)
 	if actual > 0:
+		arena.effect("healing_received",source.actor_id,recipient.actor_id)
 		arena.damage_event(recipient.position, actual, false, true)
 		if arena.multiplayer.multiplayer_peer is ENetMultiplayerPeer:
 			arena.damage_event.rpc(recipient.position, actual, false, true)

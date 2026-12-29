@@ -16,6 +16,8 @@ var trail: Array[MeshInstance3D] = []
 var history: Array[Vector3] = []
 var shadow_visual: Node3D
 var lightning: Array[MeshInstance3D] = []
+var native_trail: Node3D
+var lightning_branches: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	add_to_group("combat_projectiles_3d")
@@ -23,6 +25,8 @@ func _ready() -> void:
 	body = Node3D.new()
 	add_child(body)
 	body.visible = windup <= 0
+	var native_style={"arrow":"nature_cast","aimed_shot":"nature_cast","poison_arrow":"nature_cast","multishot":"nature_cast","frost_lance":"frost_flight","ice_bolt":"frost_flight","rivet_shot":"rocket_flight","shield":"holy_cast","shield_return":"holy_cast","judgement":"holy_cast","haunt":"haunt","lightning":"storm_hit"}.get(kind,"")
+	native_trail=EffekseerVFX3D.attach(body,native_style,true,.3 if kind in ["arrow","rivet_shot"] else .7)
 	if kind=="lightning":
 		for index in 18:
 			var segment=CylinderMesh.new();segment.radial_segments=5
@@ -30,6 +34,11 @@ func _ready() -> void:
 			var electric=StandardMaterial3D.new();electric.albedo_color=Color("e9fcff") if index%2 else Color("69cfff")
 			electric.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;electric.emission_enabled=true;electric.emission=electric.albedo_color;electric.emission_energy_multiplier=2.0
 			var node=mesh_part(segment,electric,self);node.set_as_top_level(true);lightning.append(node)
+		if EffekseerVFX3D.available():
+			for index in (2 if preload("res://Scripts/3D/RenderQuality3D.gd").current=="low" else 5):
+				var branch_mesh=CylinderMesh.new();branch_mesh.top_radius=.008;branch_mesh.bottom_radius=.003;branch_mesh.height=1;branch_mesh.radial_segments=4
+				var branch_mat=StandardMaterial3D.new();branch_mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;branch_mat.albedo_color=Color("91c9ff")
+				var branch=mesh_part(branch_mesh,branch_mat,self);branch.set_as_top_level(true);lightning_branches.append(branch)
 		return
 	# Basic attacks keep their small anticipation orb; the actual spell gets the skull.
 	if kind in ["shadow_bolt","chaos_bolt"] and windup<=0:
@@ -161,6 +170,12 @@ func _process(delta: float) -> void:
 				node.global_transform=Transform3D(Basis(Quaternion(Vector3.UP,axis.normalized())),(next+previous_point)*0.5)
 				node.scale=Vector3(1,axis.length(),1)
 			previous_point=next
+		for index in lightning_branches.size():
+			var start=origin.lerp(destination,float(index+1)/(lightning_branches.size()+1))
+			var branch_axis=(side*(.16 if index%2 else -.16)+Vector3.UP*.19)*(1+sin(age*95+index)*.2)
+			lightning_branches[index].global_transform=Transform3D(Basis(Quaternion(Vector3.UP,branch_axis.normalized())),start+branch_axis*.5)
+			lightning_branches[index].scale=Vector3(1,branch_axis.length(),1)
+		if native_trail!=null:native_trail.global_position=destination
 		if progress>=1:queue_free()
 		return
 	var previous = global_position

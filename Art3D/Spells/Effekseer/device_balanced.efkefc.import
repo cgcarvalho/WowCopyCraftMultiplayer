@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cw31iqyufr7br"
+path="res://.godot/imported/device_balanced.efkefc-d809755d6ee24afb374771fe509f26a1.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/device_balanced.efkefc"
+dest_files=["res://.godot/imported/device_balanced.efkefc-d809755d6ee24afb374771fe509f26a1.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

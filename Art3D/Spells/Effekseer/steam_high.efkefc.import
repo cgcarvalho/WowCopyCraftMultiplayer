@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://d3ptm6iqdyogt"
+path="res://.godot/imported/steam_high.efkefc-3d24840b3d1e6420df199305183502f5.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/steam_high.efkefc"
+dest_files=["res://.godot/imported/steam_high.efkefc-3d24840b3d1e6420df199305183502f5.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

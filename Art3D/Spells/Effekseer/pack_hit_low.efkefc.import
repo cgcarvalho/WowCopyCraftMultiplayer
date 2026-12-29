@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bab6cd075fsn3"
+path="res://.godot/imported/pack_hit_low.efkefc-568f5bcf7ea124936cde7facff9d34a7.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/pack_hit_low.efkefc"
+dest_files=["res://.godot/imported/pack_hit_low.efkefc-568f5bcf7ea124936cde7facff9d34a7.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

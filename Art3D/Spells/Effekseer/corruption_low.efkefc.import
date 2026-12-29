@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://d2fcrckrmlpp0"
+path="res://.godot/imported/corruption_low.efkefc-7bbbfaaf074403fb8d2ab643944f81bf.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/corruption_low.efkefc"
+dest_files=["res://.godot/imported/corruption_low.efkefc-7bbbfaaf074403fb8d2ab643944f81bf.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://86rcge13iuu0"
+path="res://.godot/imported/steel_hit_high.efkefc-95695fb96b3b041f0a168940e9348ed3.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/steel_hit_high.efkefc"
+dest_files=["res://.godot/imported/steel_hit_high.efkefc-95695fb96b3b041f0a168940e9348ed3.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

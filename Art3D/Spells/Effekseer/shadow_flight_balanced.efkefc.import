@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://chrmp1rkdutde"
+path="res://.godot/imported/shadow_flight_balanced.efkefc-164ab41cd7fdaf0ed63b0b979ad610ae.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/shadow_flight_balanced.efkefc"
+dest_files=["res://.godot/imported/shadow_flight_balanced.efkefc-164ab41cd7fdaf0ed63b0b979ad610ae.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bdc1s5w7ab22f"
+path="res://.godot/imported/boss_rupture_balanced.efkefc-7412dd89909e9acb87ba6850c8d5a600.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/boss_rupture_balanced.efkefc"
+dest_files=["res://.godot/imported/boss_rupture_balanced.efkefc-7412dd89909e9acb87ba6850c8d5a600.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

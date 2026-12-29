@@ -93,6 +93,7 @@ func _process(_delta: float) -> void:
 		if field.id in ["storm_tempest","storm_trail"]:
 			for child_index in range(2,node.get_child_count()):
 				var bolt=node.get_child(child_index)
+				if bolt is EffekseerVFX3D:continue
 				var seed=float(child_index-2)
 				var angle=seed*2.399+floorf(age*4)*0.37
 				bolt.visible=fposmod(age*9+seed,4)<0.8
@@ -100,6 +101,7 @@ func _process(_delta: float) -> void:
 		elif field.id == "blizzard":
 			for child_index in range(2, node.get_child_count()):
 				var shard = node.get_child(child_index)
+				if shard is EffekseerVFX3D:continue
 				var seed = float(child_index - 2)
 				var fall = fposmod(age * 1.25 + seed * 0.137, 1)
 				var angle = seed * 2.399 + age * 1.8
@@ -109,6 +111,7 @@ func _process(_delta: float) -> void:
 		elif field.id in ["arrow_rain","marks_rain"]:
 			for child_index in range(2, node.get_child_count()):
 				var arrow = node.get_child(child_index)
+				if arrow is EffekseerVFX3D:continue
 				var seed = float(child_index - 2)
 				var fall = fposmod(age * 1.6 + seed * 0.137, 1)
 				var angle = seed * 2.399
@@ -181,4 +184,5 @@ func create_field(field: Dictionary) -> Node3D:
 		var angle = TAU * index / 8
 		mark.position = Vector3(sin(angle) * field.radius * 0.75, 0.1, cos(angle) * field.radius * 0.75)
 		root.add_child(mark)
+	EffekseerVFX3D.attach(root,EffekseerVFX3D.field_asset(field.id),true,maxf(.5,float(field.radius)/1.0))
 	return root

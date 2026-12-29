@@ -6,11 +6,13 @@ var lifetime = 0.65
 var age = 0.0
 var pool_key = ""
 var parts: Array[Dictionary] = []
+var native_vfx: Node3D
 
 func reset() -> void:
 	age=0
 	transform=Transform3D.IDENTITY
 	show()
+	if native_vfx != null:native_vfx.restart.call_deferred()
 	for item in parts:
 		item.node.transform=item.rest
 		item.node.set_instance_shader_parameter("part_alpha",item.alpha)
@@ -36,7 +38,10 @@ func sparks(color: Color, count: int = 10, y: float = 0.6) -> void:
 		var mesh = Geometry.sphere(0.025, 0.05)
 		part(mesh, Vector3(0, y, 0), color, "spark", 0.8, Vector3(cos(angle) * 1.6, 0.5 + float(index % 3) * 0.3, sin(angle) * 1.6))
 
-func build(kind: String, color: Color = Color("ffe5b3")) -> void:
+func stop_presentation() -> void:
+	if native_vfx != null:native_vfx.stop()
+
+func build(kind: String, color: Color = Color("ffe5b3"), profile: String = "") -> void:
 	if kind in ["chaos_impact","shadow_trance"]:
 		lifetime=0.65 if kind=="chaos_impact" else 0.45
 		ring(1.6 if kind=="chaos_impact" else 0.45,0.04,Color("7938bb"))
@@ -143,6 +148,11 @@ func build(kind: String, color: Color = Color("ffe5b3")) -> void:
 		var flash = ring(0.12, 0.0, color)
 		flash.rotation.x = PI * 0.5
 		sparks(color, 5, 0)
+	var asset = profile if not profile.is_empty() else EffekseerVFX3D.event_asset(kind)
+	native_vfx = EffekseerVFX3D.attach(self,asset,lifetime>1.5,1.0,true)
+	if native_vfx!=null:lifetime=maxf(lifetime,.7)
+	if native_vfx != null and kind != "jefferson_lance":
+		for item in parts:item.node.hide()
 
 func advance(delta: float) -> void:
 	age += delta

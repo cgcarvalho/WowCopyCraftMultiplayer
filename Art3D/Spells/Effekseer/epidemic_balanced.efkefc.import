@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bwg57mqy0qfyr"
+path="res://.godot/imported/epidemic_balanced.efkefc-a5a2764ec9bdfbba7de6541abb6bafdf.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/epidemic_balanced.efkefc"
+dest_files=["res://.godot/imported/epidemic_balanced.efkefc-a5a2764ec9bdfbba7de6541abb6bafdf.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

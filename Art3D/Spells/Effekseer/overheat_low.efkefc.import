@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://b5b7nj1iepaf7"
+path="res://.godot/imported/overheat_low.efkefc-bdffbd1239a015d86ce29c6f78193919.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/overheat_low.efkefc"
+dest_files=["res://.godot/imported/overheat_low.efkefc-bdffbd1239a015d86ce29c6f78193919.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

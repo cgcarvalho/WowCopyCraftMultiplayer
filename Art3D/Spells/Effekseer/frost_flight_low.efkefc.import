@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dgpsst3dvo20k"
+path="res://.godot/imported/frost_flight_low.efkefc-e2e4805eeef00777d37179d9dff3539b.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/frost_flight_low.efkefc"
+dest_files=["res://.godot/imported/frost_flight_low.efkefc-e2e4805eeef00777d37179d9dff3539b.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

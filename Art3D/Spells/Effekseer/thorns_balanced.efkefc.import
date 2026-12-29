@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://kx64glvo44g4"
+path="res://.godot/imported/thorns_balanced.efkefc-34762a6a6121b1f8a50f2db41dbe993c.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/thorns_balanced.efkefc"
+dest_files=["res://.godot/imported/thorns_balanced.efkefc-34762a6a6121b1f8a50f2db41dbe993c.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

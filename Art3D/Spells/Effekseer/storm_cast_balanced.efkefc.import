@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://qwcv0u10thhy"
+path="res://.godot/imported/storm_cast_balanced.efkefc-991139facf092e3fd2b1e64a7f08adc3.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/storm_cast_balanced.efkefc"
+dest_files=["res://.godot/imported/storm_cast_balanced.efkefc-991139facf092e3fd2b1e64a7f08adc3.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

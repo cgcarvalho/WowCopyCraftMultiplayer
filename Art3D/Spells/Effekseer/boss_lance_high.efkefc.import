@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dbs4iutmndida"
+path="res://.godot/imported/boss_lance_high.efkefc-42a44a3e1b9cfd0061c41633dd6c33c5.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/boss_lance_high.efkefc"
+dest_files=["res://.godot/imported/boss_lance_high.efkefc-42a44a3e1b9cfd0061c41633dd6c33c5.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

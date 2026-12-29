@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://uqecu4bn6gqh"
+path="res://.godot/imported/explosion_low.efkefc-222250290c0e530046a6a92fcf7f7918.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/explosion_low.efkefc"
+dest_files=["res://.godot/imported/explosion_low.efkefc-222250290c0e530046a6a92fcf7f7918.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

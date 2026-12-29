@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cxrr7dn05q7f"
+path="res://.godot/imported/rocket_flight_balanced.efkefc-4691ffacaec743a4dc691e74db859379.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/rocket_flight_balanced.efkefc"
+dest_files=["res://.godot/imported/rocket_flight_balanced.efkefc-4691ffacaec743a4dc691e74db859379.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

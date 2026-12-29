@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cwsj34j77ki87"
+path="res://.godot/imported/muzzle_high.efkefc-189a181662bb3277852531ec23e8af25.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/muzzle_high.efkefc"
+dest_files=["res://.godot/imported/muzzle_high.efkefc-189a181662bb3277852531ec23e8af25.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

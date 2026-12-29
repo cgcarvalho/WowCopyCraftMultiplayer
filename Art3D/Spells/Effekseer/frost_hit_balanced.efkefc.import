@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dik05mqumw0wh"
+path="res://.godot/imported/frost_hit_balanced.efkefc-3f1dc5c2273dbe6d62ee6421b698dedc.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/frost_hit_balanced.efkefc"
+dest_files=["res://.godot/imported/frost_hit_balanced.efkefc-3f1dc5c2273dbe6d62ee6421b698dedc.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

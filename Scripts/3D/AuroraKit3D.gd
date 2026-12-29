@@ -39,6 +39,7 @@ func hit(target,power: int,guaranteed: bool = false) -> bool:
 	return target!=null and actor.arena.hit(actor,target,power,guaranteed)
 
 func projectile_style(id: String) -> String:
+	if id=="aff_haunt":return "haunt"
 	return "chaos_bolt" if id=="dest_chaos" else "shadow_bolt"
 
 func projectile_hit(projectile: Dictionary,target) -> bool:

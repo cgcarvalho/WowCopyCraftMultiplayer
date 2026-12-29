@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://ukerf0npga72"
+path="res://.godot/imported/boss_cast_high.efkefc-ee9537b986dfc5e4508bc4f1a7552c07.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/boss_cast_high.efkefc"
+dest_files=["res://.godot/imported/boss_cast_high.efkefc-ee9537b986dfc5e4508bc4f1a7552c07.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

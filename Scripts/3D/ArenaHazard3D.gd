@@ -3,6 +3,7 @@ extends Node3D
 var data: Dictionary
 var parts: Array = []
 var volumes: Array = []
+var native_effect: Node3D
 
 func piece(mesh: Mesh, point: Vector3, color: Color, alpha: float) -> MeshInstance3D:
 	var node = MeshInstance3D.new()
@@ -68,12 +69,16 @@ func build(value: Dictionary) -> void:
 				var node = piece(bolt,Vector3(sin(index*2)*.12,.4+index*.66,0),Color("d5faff"),.95)
 				node.rotation.z = sin(index*2)*.25
 				volumes.append(node)
+	var style={"frost":"frost_field","lightning":"storm_field","steam":"steam","thorns":"thorns"}.get(data.kind,"boss_cast")
+	native_effect=EffekseerVFX3D.attach(self,style,true,.65 if data.kind=="frost" else maxf(.5,float(data.radius)*.65))
+	if native_effect!=null:native_effect.hide()
 
 func update(value: Dictionary) -> void:
 	data = value
 	position = data.point + Vector3.UP*.045
 	if data.kind == "frost":rotation.y = atan2(-data.direction.x,-data.direction.z)
 	var active = float(data.age) >= float(data.warn)
+	if native_effect!=null:native_effect.visible=active
 	var color = Color("8cdbf1") if active else Color("ff9962")
 	if active and data.kind == "thorns":color = Color("d49bec")
 	if data.redirected:color = Color("9aebbc")

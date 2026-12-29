@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dk8ilgcfvpb26"
+path="res://.godot/imported/shadow_flight_high.efkefc-610f062f38539c230af5d3e44b0b66a4.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/shadow_flight_high.efkefc"
+dest_files=["res://.godot/imported/shadow_flight_high.efkefc-610f062f38539c230af5d3e44b0b66a4.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

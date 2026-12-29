@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://elrfrcyy7rqb"
+path="res://.godot/imported/holy_guard_low.efkefc-22021820a8f58be0410886c190ad68f9.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/holy_guard_low.efkefc"
+dest_files=["res://.godot/imported/holy_guard_low.efkefc-22021820a8f58be0410886c190ad68f9.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

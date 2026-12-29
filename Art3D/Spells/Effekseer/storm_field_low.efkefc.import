@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://tmyedeyf2uak"
+path="res://.godot/imported/storm_field_low.efkefc-5c037cb682b18b9d32ed9d2f8d3d9bfb.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/storm_field_low.efkefc"
+dest_files=["res://.godot/imported/storm_field_low.efkefc-5c037cb682b18b9d32ed9d2f8d3d9bfb.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

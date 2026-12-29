@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://c7yj4ljjh6rhe"
+path="res://.godot/imported/agony_low.efkefc-e5e454129ffb7fd8a88f625a2f159d73.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/agony_low.efkefc"
+dest_files=["res://.godot/imported/agony_low.efkefc-e5e454129ffb7fd8a88f625a2f159d73.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

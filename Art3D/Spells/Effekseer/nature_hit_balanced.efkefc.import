@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://7pb844lspx12"
+path="res://.godot/imported/nature_hit_balanced.efkefc-0e6d9b330fe1d4b54e94079f4eaef0dc.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/nature_hit_balanced.efkefc"
+dest_files=["res://.godot/imported/nature_hit_balanced.efkefc-0e6d9b330fe1d4b54e94079f4eaef0dc.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

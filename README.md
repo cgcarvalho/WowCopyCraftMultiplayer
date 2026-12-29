@@ -2,8 +2,9 @@
 
 Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
-O plugin **Effekseer 1.80.5.1** está instalado e habilitado para efeitos 2D/3D.
-Veja [como importar e reproduzir efeitos](docs/effekseer.md).
+O combate 3D usa **Effekseer 1.80.5.1**, com **42 composições originais** em três
+níveis gráficos: preparação, projéteis, impactos, DoTs, escudos e áreas de perigo.
+Veja [os efeitos e como editá-los](docs/effekseer.md).
 
 ## Protótipo 3D — sete heróis e seis arenas
 

@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://c4q2hkyf67nuo"
+path="res://.godot/imported/frost_hit_low.efkefc-301974b40620d112b2a793ac048f19fc.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/frost_hit_low.efkefc"
+dest_files=["res://.godot/imported/frost_hit_low.efkefc-301974b40620d112b2a793ac048f19fc.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

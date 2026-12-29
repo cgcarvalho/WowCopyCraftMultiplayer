@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://igbhsd350q41"
+path="res://.godot/imported/nature_hit_high.efkefc-a697a1b297f3bcb1070b5021d658b0c7.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/nature_hit_high.efkefc"
+dest_files=["res://.godot/imported/nature_hit_high.efkefc-a697a1b297f3bcb1070b5021d658b0c7.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

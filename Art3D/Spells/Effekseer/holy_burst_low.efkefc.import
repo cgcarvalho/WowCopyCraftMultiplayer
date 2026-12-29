@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cq627oju74u4x"
+path="res://.godot/imported/holy_burst_low.efkefc-a4f6ca55bcce3bee5b34bf1dd924076b.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/holy_burst_low.efkefc"
+dest_files=["res://.godot/imported/holy_burst_low.efkefc-a4f6ca55bcce3bee5b34bf1dd924076b.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

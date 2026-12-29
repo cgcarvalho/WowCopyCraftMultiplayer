@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://kvwq8jmlio0p"
+path="res://.godot/imported/device_high.efkefc-f11f3a26f577c1d03420942830f2df80.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/device_high.efkefc"
+dest_files=["res://.godot/imported/device_high.efkefc-f11f3a26f577c1d03420942830f2df80.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

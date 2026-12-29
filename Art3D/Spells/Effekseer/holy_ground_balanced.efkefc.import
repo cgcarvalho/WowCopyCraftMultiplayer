@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://d3kr0dpfo6g83"
+path="res://.godot/imported/holy_ground_balanced.efkefc-fc5fd31af3f17005012c26cc63f98715.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/holy_ground_balanced.efkefc"
+dest_files=["res://.godot/imported/holy_ground_balanced.efkefc-fc5fd31af3f17005012c26cc63f98715.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

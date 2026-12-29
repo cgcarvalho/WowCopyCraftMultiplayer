@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bdjpo67r30i8b"
+path="res://.godot/imported/nature_cast_high.efkefc-907b7b0b5752b97876e67ee3192b7b8c.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/nature_cast_high.efkefc"
+dest_files=["res://.godot/imported/nature_cast_high.efkefc-907b7b0b5752b97876e67ee3192b7b8c.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

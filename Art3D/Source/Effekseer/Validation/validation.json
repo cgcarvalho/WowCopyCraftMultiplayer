@@ -1,0 +1,50 @@
+{
+  "engine": "4.7.1 stable",
+  "renderer": "Forward+ Vulkan",
+  "adapter": "NVIDIA GeForce RTX 3070",
+  "compositions": 42,
+  "quality_variants": 126,
+  "original_textures": 9,
+  "runtime_bytes": 748896,
+  "runtime_hashes_match_manifest": true,
+  "regression": {
+    "suites": 71,
+    "checks": 4977,
+    "failures": 0
+  },
+  "native": {
+    "low": {
+      "checks": 353,
+      "engine_errors": 0,
+      "scene_metrics": {
+        "draw_calls": 8,
+        "instances": 36,
+        "quality": "low",
+        "vertices": 132
+      }
+    },
+    "balanced": {
+      "checks": 353,
+      "engine_errors": 0,
+      "scene_metrics": {
+        "draw_calls": 9,
+        "instances": 62,
+        "quality": "balanced",
+        "vertices": 236
+      }
+    },
+    "high": {
+      "checks": 353,
+      "engine_errors": 0,
+      "scene_metrics": {
+        "draw_calls": 14,
+        "instances": 77,
+        "quality": "high",
+        "vertices": 284
+      }
+    }
+  },
+  "cold_import_diagnostics": 0,
+  "native_render_cases": 18,
+  "asset_pipeline_unit_tests": 5
+}

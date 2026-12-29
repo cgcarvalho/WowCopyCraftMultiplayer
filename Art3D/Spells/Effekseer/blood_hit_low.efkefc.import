@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cuwsnocn3vulv"
+path="res://.godot/imported/blood_hit_low.efkefc-35c63311296e487fd3fc8a713cfb26b6.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/blood_hit_low.efkefc"
+dest_files=["res://.godot/imported/blood_hit_low.efkefc-35c63311296e487fd3fc8a713cfb26b6.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

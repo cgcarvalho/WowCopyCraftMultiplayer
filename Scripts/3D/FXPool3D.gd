@@ -9,8 +9,8 @@ var retained=0
 func _init(owner) -> void:
 	arena=owner
 
-func acquire(kind: String,color: Color):
-	var key=kind+":"+color.to_html()
+func acquire(kind: String,color: Color,profile: String = ""):
+	var key=kind+":"+color.to_html()+":"+profile
 	var effect
 	if idle.has(key) and not idle[key].is_empty():
 		effect=idle[key].pop_back()
@@ -20,12 +20,13 @@ func acquire(kind: String,color: Color):
 	else:
 		effect=Effect.new()
 		effect.pool_key=key
-		effect.build(kind,color)
+		effect.build(kind,color,profile)
 		for item in effect.parts:item.rest=item.node.transform
 	return effect
 
 func release(effect) -> void:
 	if not is_instance_valid(effect) or effect.is_queued_for_deletion():return
+	effect.stop_presentation()
 	effect.get_parent().remove_child(effect)
 	if retained>=MAX_RETAINED:
 		effect.queue_free()

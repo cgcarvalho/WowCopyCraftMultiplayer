@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bycx7gb8rt5it"
+path="res://.godot/imported/blood_hit_high.efkefc-29294d152e48603cae0ec116e58b1239.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/blood_hit_high.efkefc"
+dest_files=["res://.godot/imported/blood_hit_high.efkefc-29294d152e48603cae0ec116e58b1239.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

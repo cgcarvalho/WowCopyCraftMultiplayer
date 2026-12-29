@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cjlpasbrx6aj7"
+path="res://.godot/imported/rocket_flight_low.efkefc-a14bb82eb902fd2bb797b8696a41d3b0.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/rocket_flight_low.efkefc"
+dest_files=["res://.godot/imported/rocket_flight_low.efkefc-a14bb82eb902fd2bb797b8696a41d3b0.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

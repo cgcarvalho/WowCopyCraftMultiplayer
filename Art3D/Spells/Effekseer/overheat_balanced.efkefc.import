@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://60821o1kqp7g"
+path="res://.godot/imported/overheat_balanced.efkefc-2b7bb76be7f337dc22e05cd3ce91165c.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/overheat_balanced.efkefc"
+dest_files=["res://.godot/imported/overheat_balanced.efkefc-2b7bb76be7f337dc22e05cd3ce91165c.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

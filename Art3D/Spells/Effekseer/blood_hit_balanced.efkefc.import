@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cjcx8hplhegnx"
+path="res://.godot/imported/blood_hit_balanced.efkefc-d8a4f19f5b4e0d41946f8c6a98899813.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/blood_hit_balanced.efkefc"
+dest_files=["res://.godot/imported/blood_hit_balanced.efkefc-d8a4f19f5b4e0d41946f8c6a98899813.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

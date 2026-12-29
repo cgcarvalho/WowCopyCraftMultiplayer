@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dxkvb4ybywadu"
+path="res://.godot/imported/shadow_hit_low.efkefc-3dcf3fda42eddc3aad2f3e98213c3e9c.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/shadow_hit_low.efkefc"
+dest_files=["res://.godot/imported/shadow_hit_low.efkefc-3dcf3fda42eddc3aad2f3e98213c3e9c.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

@@ -16,9 +16,62 @@ a correção de script para Godot 4.7. O jogo usa Godot 4.7.1 com Forward+.
    **Autofree** remove o emissor quando o efeito termina.
 
 O menu `Effekseer` nas configurações do projeto controla os limites de instâncias,
-quadriláteros e draw calls. A instalação mantém os padrões oficiais. Os efeitos
-atuais do combate continuam usando as implementações existentes; instalar o plugin
-não os converte automaticamente.
+quadriláteros e draw calls. A instalação mantém os padrões oficiais.
+
+## Efeitos do jogo
+
+A apresentação do combate 3D usa **42 composições originais**, com variantes
+Leve, Equilibrado e Alto: **126 arquivos `.efkefc`**. As nove texturas de partículas
+são procedurais, em 256 × 256, com transparência e mipmaps. Não foram usados
+efeitos de demonstração de terceiros.
+
+| Kit | Apresentação |
+| --- | --- |
+| Aurora | Preparação sombria, aparição do Assombrar, Corrupção e Agonia persistentes, renovação dos DoTs e explosões do Caos. O Shadow Bolt preserva sua esfera/caveira e recebe chamas e impacto Effekseer. |
+| Gandalfalo | Névoa e fragmentos de gelo, fratura extra nos críticos, armadura e nevasca; preparação elétrica, raios ramificados e áreas de tempestade. |
+| Charger | Preparação sagrada, cura no alvo, reação do escudo ao absorver dano, runas de consagração e faróis. |
+| Tiagolas / Sir Gura | Rastros das armas acompanhando as especializações, contatos de aço, impactos carmesins e sangramento persistente. |
+| Lulu | Rastros maiores nos tiros fortes, partículas de natureza, marca de presa e impacto da mordida na chegada real do lobo. |
+| Téo | Rastros de rebites, foguete visual no fim da conjuração, explosões, fumaça de aquecimento, dispositivos e sobrecarga da torreta. |
+| Jefferson e arenas | Acúmulo de energia, ruptura, lança e cataclismo; partículas para vapor, espinhos, gelo e descargas. Os contornos de perigo mantêm o tamanho da área real. |
+
+`EffekseerVFX3D` seleciona recursos por habilidade, personagem, especialização e
+qualidade. Os limites locais são **24 / 40 / 64 emissores simultâneos**, com espaço
+reservado para impactos importantes. As composições de qualidade inferior usam
+menos partículas. Efeitos contínuos reutilizam um emissor com clipes finitos;
+sair da árvore, interromper um estado ou devolver um efeito ao pool encerra sua
+reprodução. A troca de qualidade substitui o recurso de cada emissor ativo.
+
+Os eventos visuais usam o fluxo multiplayer existente. Dano, colisão, alcance,
+recarga e duração das habilidades continuam sob controle do servidor. DoTs,
+escudos, campos e marcas persistentes acompanham os estados replicados, inclusive
+ao entrar durante uma luta. Servidores headless e `--no-presentation-3d` não criam
+os novos emissores cosméticos.
+
+Abra `tests/effekseer_3d_preview.tscn` com F6 para a galeria. Os argumentos
+`--page=0`, `--page=1` e `--page=2` mostram os grupos de efeitos. O teste
+`tests/effekseer_3d.tscn` verifica recursos, dependências e integração; com renderização
+normal também exercita as 15 especializações, limites e limpeza na arena.
+
+## Editar e reconstruir
+
+Os projetos editáveis ficam em `Art3D/Source/Effekseer`; os recursos do jogo,
+em `Art3D/Spells/Effekseer`. O manifesto registra fontes e hashes dos binários.
+O script `tools/build_effekseer.py` gera as composições originais e as exporta pelo
+CLI oficial. Use a versão 1.80.5 do editor para reproduzir a compilação:
+
+```powershell
+python tools/build_effekseer.py --tool "C:/caminho/Effekseer/Tool/bin/Effekseer.exe"
+```
+
+Para iterar em uma composição, acrescente `--only haunt`, por exemplo. O comando
+sem `--tool` apenas escreve as fontes e texturas. Os projetos XML usam os campos
+modernos de cor e geração do Effekseer 1.80, com duração de partículas em frames
+inteiros. Após editar, aguarde a reimportação no Godot.
+
+Editor usado: [Effekseer 1.80.5 oficial](https://github.com/effekseer/Effekseer/releases/tag/1805),
+arquivo `Effekseer1.80.5Win.zip`, SHA-256
+`301204073b4982c278b0160d04abd7168b13aeff83e2a9e770858ed5e7dfd0e7`.
 
 O editor independente de efeitos não é necessário para reproduzir `.efkefc`.
 Para usar **Open in Effekseer**, instale o aplicativo separadamente e indique seu

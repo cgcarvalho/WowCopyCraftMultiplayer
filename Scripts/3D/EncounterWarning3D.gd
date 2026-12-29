@@ -53,6 +53,8 @@ func build(value: String) -> void:
 			node.position = Vector3(cos(angle) * radius * 0.82, 0.02, sin(angle) * radius * 0.82)
 			node.rotation.y = -angle + PI * 0.25
 			runes.append(node)
+	# Decorative energy stays inside the authoritative, always-visible boundary.
+	if kind!="lance":EffekseerVFX3D.attach(self,"boss_cast",true,.55)
 
 func advance(delta: float, remaining: float, duration: float) -> void:
 	age += delta

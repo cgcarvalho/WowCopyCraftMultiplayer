@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://ndwa7plip6nl"
+path="res://.godot/imported/shadow_cast_high.efkefc-30366cfad699a6beae6e05381fd90d6f.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/shadow_cast_high.efkefc"
+dest_files=["res://.godot/imported/shadow_cast_high.efkefc-30366cfad699a6beae6e05381fd90d6f.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

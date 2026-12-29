@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 PROJECT = Path(__file__).resolve().parents[1]
 LOG_DIR = None
 OFFLINE = [
+    ('effekseer_3d', 'Effekseer 3D failures: 0'),
     ('optimization_3d', 'Optimization 3D failures: 0'),
     ('rig_deformation_3d', 'Rig deformation 3D failures: 0'),
     ('motion_camera_3d', 'Motion camera 3D failures: 0'),

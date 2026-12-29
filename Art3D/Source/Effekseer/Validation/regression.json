@@ -1,0 +1,503 @@
+{
+  "godot": "Godot 4.7.1 stable Windows x64",
+  "results": [
+    {
+      "suite": "effekseer_3d",
+      "network": false,
+      "checks": 331,
+      "error": null,
+      "seconds": 2.198
+    },
+    {
+      "suite": "optimization_3d",
+      "network": false,
+      "checks": 51,
+      "error": null,
+      "seconds": 2.183
+    },
+    {
+      "suite": "rig_deformation_3d",
+      "network": false,
+      "checks": 199,
+      "error": null,
+      "seconds": 21.298
+    },
+    {
+      "suite": "motion_camera_3d",
+      "network": false,
+      "checks": 93,
+      "error": null,
+      "seconds": 1.849
+    },
+    {
+      "suite": "lulu_skins_3d",
+      "network": false,
+      "checks": 248,
+      "error": null,
+      "seconds": 2.834
+    },
+    {
+      "suite": "lulu_kits_3d",
+      "network": false,
+      "checks": 132,
+      "error": null,
+      "seconds": 1.903
+    },
+    {
+      "suite": "charger_kits_3d",
+      "network": false,
+      "checks": 192,
+      "error": null,
+      "seconds": 1.997
+    },
+    {
+      "suite": "charger_skins_3d",
+      "network": false,
+      "checks": 135,
+      "error": null,
+      "seconds": 15.79
+    },
+    {
+      "suite": "aurora_skins_3d",
+      "network": false,
+      "checks": 127,
+      "error": null,
+      "seconds": 8.299
+    },
+    {
+      "suite": "aurora_kits_3d",
+      "network": false,
+      "checks": 118,
+      "error": null,
+      "seconds": 1.907
+    },
+    {
+      "suite": "specializations_3d",
+      "network": false,
+      "checks": 431,
+      "error": null,
+      "seconds": 2.463
+    },
+    {
+      "suite": "specialization_mechanics_3d",
+      "network": false,
+      "checks": 42,
+      "error": null,
+      "seconds": 2.183
+    },
+    {
+      "suite": "talent_ui_3d",
+      "network": false,
+      "checks": 551,
+      "error": null,
+      "seconds": 27.183
+    },
+    {
+      "suite": "gandalfalo_3d",
+      "network": false,
+      "checks": 46,
+      "error": null,
+      "seconds": 1.537
+    },
+    {
+      "suite": "shadow_bolt_3d",
+      "network": false,
+      "checks": 31,
+      "error": null,
+      "seconds": 2.368
+    },
+    {
+      "suite": "cast_bar_3d",
+      "network": false,
+      "checks": 124,
+      "error": null,
+      "seconds": 4.967
+    },
+    {
+      "suite": "skill_icons_3d",
+      "network": false,
+      "checks": 120,
+      "error": null,
+      "seconds": 7.094
+    },
+    {
+      "suite": "dot_timers_3d",
+      "network": false,
+      "checks": 35,
+      "error": null,
+      "seconds": 2.794
+    },
+    {
+      "suite": "health_bars_3d",
+      "network": false,
+      "checks": 32,
+      "error": null,
+      "seconds": 1.533
+    },
+    {
+      "suite": "arenas_3d",
+      "network": false,
+      "checks": 73,
+      "error": null,
+      "seconds": 1.531
+    },
+    {
+      "suite": "locomotion_3d",
+      "network": false,
+      "checks": 125,
+      "error": null,
+      "seconds": 1.716
+    },
+    {
+      "suite": "jefferson_3d",
+      "network": false,
+      "checks": 36,
+      "error": null,
+      "seconds": 1.437
+    },
+    {
+      "suite": "combat_animations_3d",
+      "network": false,
+      "checks": 80,
+      "error": null,
+      "seconds": 1.717
+    },
+    {
+      "suite": "roster_3d",
+      "network": false,
+      "checks": 85,
+      "error": null,
+      "seconds": 1.911
+    },
+    {
+      "suite": "arena_3d",
+      "network": false,
+      "checks": 64,
+      "error": null,
+      "seconds": 1.535
+    },
+    {
+      "suite": "entry_3d",
+      "network": false,
+      "checks": 6,
+      "error": null,
+      "seconds": 2.559
+    },
+    {
+      "suite": "regression",
+      "network": false,
+      "checks": 18,
+      "error": null,
+      "seconds": 3.29
+    },
+    {
+      "suite": "boss_fight",
+      "network": false,
+      "checks": 32,
+      "error": null,
+      "seconds": 2.926
+    },
+    {
+      "suite": "jefferson_tactics",
+      "network": false,
+      "checks": 37,
+      "error": null,
+      "seconds": 2.661
+    },
+    {
+      "suite": "jefferson_animations",
+      "network": false,
+      "checks": 33,
+      "error": null,
+      "seconds": 2.55
+    },
+    {
+      "suite": "dot_presentation",
+      "network": false,
+      "checks": 13,
+      "error": null,
+      "seconds": 2.922
+    },
+    {
+      "suite": "hero_classes",
+      "network": false,
+      "checks": 63,
+      "error": null,
+      "seconds": 6.805
+    },
+    {
+      "suite": "session_loop",
+      "network": false,
+      "checks": 56,
+      "error": null,
+      "seconds": 4.602
+    },
+    {
+      "suite": "talents_report",
+      "network": false,
+      "checks": 51,
+      "error": null,
+      "seconds": 2.826
+    },
+    {
+      "suite": "skill_tooltips",
+      "network": false,
+      "checks": 119,
+      "error": null,
+      "seconds": 3.206
+    },
+    {
+      "suite": "selection_carousel",
+      "network": false,
+      "checks": 24,
+      "error": null,
+      "seconds": 3.472
+    },
+    {
+      "suite": "arena_view",
+      "network": false,
+      "checks": 18,
+      "error": null,
+      "seconds": 3.57
+    },
+    {
+      "suite": "arenas",
+      "network": false,
+      "checks": 50,
+      "error": null,
+      "seconds": 3.107
+    },
+    {
+      "suite": "autoattack_resume",
+      "network": false,
+      "checks": 64,
+      "error": null,
+      "seconds": 3.849
+    },
+    {
+      "suite": "warrior_animations",
+      "network": false,
+      "checks": 29,
+      "error": null,
+      "seconds": 2.273
+    },
+    {
+      "suite": "passive_clarity",
+      "network": false,
+      "checks": 62,
+      "error": null,
+      "seconds": 4.62
+    },
+    {
+      "suite": "fluid_combat",
+      "network": false,
+      "checks": 49,
+      "error": null,
+      "seconds": 6.27
+    },
+    {
+      "suite": "engineer",
+      "network": false,
+      "checks": 20,
+      "error": null,
+      "seconds": 6.171
+    },
+    {
+      "suite": "masteries_minions",
+      "network": false,
+      "checks": 58,
+      "error": null,
+      "seconds": 5.156
+    },
+    {
+      "suite": "dual_warrior",
+      "network": false,
+      "checks": 50,
+      "error": null,
+      "seconds": 3.205
+    },
+    {
+      "suite": "snapshot_chunks_3d_network",
+      "network": true,
+      "checks": 10,
+      "error": null,
+      "seconds": 11.284
+    },
+    {
+      "suite": "lulu_skins_3d_network",
+      "network": true,
+      "checks": 20,
+      "error": null,
+      "seconds": 4.964
+    },
+    {
+      "suite": "lulu_kits_3d_network",
+      "network": true,
+      "checks": 18,
+      "error": null,
+      "seconds": 7.747
+    },
+    {
+      "suite": "charger_kits_3d_network",
+      "network": true,
+      "checks": 17,
+      "error": null,
+      "seconds": 12.486
+    },
+    {
+      "suite": "charger_skins_3d_network",
+      "network": true,
+      "checks": 20,
+      "error": null,
+      "seconds": 27.106
+    },
+    {
+      "suite": "aurora_skins_3d_network",
+      "network": true,
+      "checks": 20,
+      "error": null,
+      "seconds": 10.506
+    },
+    {
+      "suite": "aurora_kits_3d_network",
+      "network": true,
+      "checks": 22,
+      "error": null,
+      "seconds": 15.791
+    },
+    {
+      "suite": "specializations_3d_network",
+      "network": true,
+      "checks": 54,
+      "error": null,
+      "seconds": 24.686
+    },
+    {
+      "suite": "gandalfalo_3d_network",
+      "network": true,
+      "checks": 17,
+      "error": null,
+      "seconds": 7.84
+    },
+    {
+      "suite": "cast_bar_3d_network",
+      "network": true,
+      "checks": 15,
+      "error": null,
+      "seconds": 8.484
+    },
+    {
+      "suite": "dot_timers_3d_network",
+      "network": true,
+      "checks": 12,
+      "error": null,
+      "seconds": 10.531
+    },
+    {
+      "suite": "arenas_3d_network",
+      "network": true,
+      "checks": 24,
+      "error": null,
+      "seconds": 6.095
+    },
+    {
+      "suite": "roster_3d_network",
+      "network": true,
+      "checks": 42,
+      "error": null,
+      "seconds": 17.83
+    },
+    {
+      "suite": "arena_3d_network",
+      "network": true,
+      "checks": 55,
+      "error": null,
+      "seconds": 13.488
+    },
+    {
+      "suite": "boss_network",
+      "network": true,
+      "checks": 11,
+      "error": null,
+      "seconds": 7.438
+    },
+    {
+      "suite": "class_network",
+      "network": true,
+      "checks": 14,
+      "error": null,
+      "seconds": 10.545
+    },
+    {
+      "suite": "session_network",
+      "network": true,
+      "checks": 27,
+      "error": null,
+      "seconds": 16.27
+    },
+    {
+      "suite": "warrior_animation_network",
+      "network": true,
+      "checks": 13,
+      "error": null,
+      "seconds": 12.929
+    },
+    {
+      "suite": "passive_network",
+      "network": true,
+      "checks": 13,
+      "error": null,
+      "seconds": 5.399
+    },
+    {
+      "suite": "fluid_network",
+      "network": true,
+      "checks": 13,
+      "error": null,
+      "seconds": 7.471
+    },
+    {
+      "suite": "arena_network",
+      "network": true,
+      "checks": 8,
+      "error": null,
+      "seconds": 5.791
+    },
+    {
+      "suite": "engineer_network",
+      "network": true,
+      "checks": 15,
+      "error": null,
+      "seconds": 6.502
+    },
+    {
+      "suite": "party_report_network",
+      "network": true,
+      "checks": 13,
+      "error": null,
+      "seconds": 9.495
+    },
+    {
+      "suite": "conductors_network",
+      "network": true,
+      "checks": 81,
+      "error": null,
+      "seconds": 7.384
+    },
+    {
+      "suite": "masteries_minions_network",
+      "network": true,
+      "checks": 46,
+      "error": null,
+      "seconds": 7.547
+    },
+    {
+      "suite": "dual_warrior_network",
+      "network": true,
+      "checks": 24,
+      "error": null,
+      "seconds": 11.522
+    }
+  ],
+  "checks": 4977
+}

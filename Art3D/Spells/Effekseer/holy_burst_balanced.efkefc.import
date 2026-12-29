@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://40g7gb8cpvd8"
+path="res://.godot/imported/holy_burst_balanced.efkefc-dd92f557bb16ce18ca878b71e4949f84.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/holy_burst_balanced.efkefc"
+dest_files=["res://.godot/imported/holy_burst_balanced.efkefc-dd92f557bb16ce18ca878b71e4949f84.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

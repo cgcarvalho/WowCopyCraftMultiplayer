@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://crnybel5e1iag"
+path="res://.godot/imported/shadow_cast_balanced.efkefc-0a8beaffef4df95085305f6aa77788fe.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/shadow_cast_balanced.efkefc"
+dest_files=["res://.godot/imported/shadow_cast_balanced.efkefc-0a8beaffef4df95085305f6aa77788fe.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

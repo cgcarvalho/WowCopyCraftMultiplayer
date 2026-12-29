@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://btwqyjeraag25"
+path="res://.godot/imported/storm_hit_low.efkefc-5e8d0f39c9cea35f168333dbe47b8da3.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/storm_hit_low.efkefc"
+dest_files=["res://.godot/imported/storm_hit_low.efkefc-5e8d0f39c9cea35f168333dbe47b8da3.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

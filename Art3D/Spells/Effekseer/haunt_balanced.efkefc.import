@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dqeha6u7ucrga"
+path="res://.godot/imported/haunt_balanced.efkefc-49ae4e7045224e685c0e6ae0deafa201.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/haunt_balanced.efkefc"
+dest_files=["res://.godot/imported/haunt_balanced.efkefc-49ae4e7045224e685c0e6ae0deafa201.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

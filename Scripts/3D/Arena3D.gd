@@ -740,11 +740,13 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 		color = Color("ffe6a1")
 	if original.begins_with("guard_"):color=Color("8bc4ed")
 	if original.begins_with("blood_"):color=Color("c83758")
-	var node = fx_pool.acquire(skill, color)
+	var profile = EffekseerVFX3D.event_asset(original,"Jefferson" if actor.enemy and actor.enemy_kind=="boss" else actor.hero_id,actor.build.get("spec",""))
+	var node = fx_pool.acquire(skill, color,profile)
+	if node.native_vfx!=null and original in ["impact","healing_received","shield_absorb"]:node.native_vfx.scale=Vector3.ONE*(.45 if original=="impact" else .6)
 	var recipient = actors.get(target, actor)
-	if skill in ["impact", "holy_light", "corruption", "curse_of_death", "soul_reap", "ice_shatter", "ice_critical", "lightning_impact","chaos_impact"]:
+	if skill in ["impact", "holy_light", "corruption", "curse_of_death", "soul_reap", "ice_shatter", "ice_critical", "lightning_impact","chaos_impact","shield_absorb","healing_received"]:
 		recipient.add_child(node)
-		if skill in ["impact", "ice_shatter", "ice_critical", "lightning_impact"]:
+		if skill in ["impact", "ice_shatter", "ice_critical", "lightning_impact","shield_absorb","healing_received"]:
 			node.position.y = recipient.effect_height()
 	elif skill == "jefferson_lance" and point.is_finite():
 		add_child(node)

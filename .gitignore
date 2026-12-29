@@ -8,3 +8,6 @@ reports/
 
 # Blender working backups (editable .blend sources are versioned)
 *.blend1
+
+# Temporary Windows GDExtension shadow copies created by the editor.
+addons/effekseer/bin/**/~*

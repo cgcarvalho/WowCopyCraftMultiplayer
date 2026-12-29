@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://clxqxpbwm2j4o"
+path="res://.godot/imported/frost_critical_high.efkefc-6ec01795504f25f31d040d1ccfa0f936.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/frost_critical_high.efkefc"
+dest_files=["res://.godot/imported/frost_critical_high.efkefc-6ec01795504f25f31d040d1ccfa0f936.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

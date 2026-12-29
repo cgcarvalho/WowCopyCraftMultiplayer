@@ -17,6 +17,7 @@ var light: OmniLight3D
 var shockwave: MeshInstance3D
 var shock_material: StandardMaterial3D
 var history: Array[Vector3] = []
+var native_flame: Node3D
 
 func _ready() -> void:
 	set_process(false)
@@ -53,6 +54,7 @@ func _ready() -> void:
 	shockwave.material_override = shock_material
 	shockwave.hide()
 	add_child(shockwave)
+	native_flame=EffekseerVFX3D.attach(self,"shadow_flight",true,.85)
 
 func advance(delta: float, progress: float, camera: Camera3D) -> void:
 	age += delta
@@ -92,6 +94,9 @@ func update_ribbon(camera: Camera3D) -> void:
 	ribbon_mesh.surface_end()
 
 func finish(owner_arena: Node3D) -> void:
+	if native_flame!=null:native_flame.stop()
+	var impact=EffekseerVFX3D.attach(self,"shadow_hit",false,1.1,true)
+	if impact!=null:impact.playback_rate=2.0
 	arena = owner_arena
 	token = arena.round_id
 	reparent(arena,true)

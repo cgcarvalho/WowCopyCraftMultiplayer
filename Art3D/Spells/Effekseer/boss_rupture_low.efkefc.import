@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bl18iytnu7s5j"
+path="res://.godot/imported/boss_rupture_low.efkefc-8e7721616f36e6f62fd68177a0082baa.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/boss_rupture_low.efkefc"
+dest_files=["res://.godot/imported/boss_rupture_low.efkefc-8e7721616f36e6f62fd68177a0082baa.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dp0ljhxmstuky"
+path="res://.godot/imported/frost_armor_low.efkefc-6383a92e99945246da9099221e59dc26.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/frost_armor_low.efkefc"
+dest_files=["res://.godot/imported/frost_armor_low.efkefc-6383a92e99945246da9099221e59dc26.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

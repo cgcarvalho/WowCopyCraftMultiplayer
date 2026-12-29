@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dd0mu30256xfk"
+path="res://.godot/imported/steel_hit_balanced.efkefc-afebc4626ec303dfedb1e23a1c54e5b3.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/steel_hit_balanced.efkefc"
+dest_files=["res://.godot/imported/steel_hit_balanced.efkefc-afebc4626ec303dfedb1e23a1c54e5b3.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

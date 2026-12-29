@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bjj4pnn53exab"
+path="res://.godot/imported/steel_charge_high.efkefc-d0052bc8617f6e9596d1d3d845ce9ee9.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/steel_charge_high.efkefc"
+dest_files=["res://.godot/imported/steel_charge_high.efkefc-d0052bc8617f6e9596d1d3d845ce9ee9.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

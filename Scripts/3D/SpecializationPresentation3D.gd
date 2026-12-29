@@ -18,6 +18,7 @@ var previous_pet = Vector3.ZERO
 var wolf_action_serial = -1
 var aim_marks: Array[MeshInstance3D] = []
 var prey_marks: Dictionary = {}
+var turret_heat: Node3D
 
 func _ready() -> void:
 	actor=get_parent()
@@ -82,7 +83,10 @@ func rebuild(spec: String) -> void:
 		if not players.is_empty():
 			wolf_player=players[0]
 			for clip in ["idle","run"]:wolf_player.get_animation(clip).loop_mode=Animation.LOOP_LINEAR
-	if spec=="mechanist":turret=machine(false);drone=machine(true)
+	if spec=="mechanist":
+		turret=machine(false);drone=machine(true)
+		turret_heat=EffekseerVFX3D.attach(turret,"overheat",true,.5)
+		EffekseerVFX3D.attach(drone,"device",true,.25)
 	if spec=="holy":
 		beacon_light=Node3D.new();root.add_child(beacon_light)
 		beacon_light.add_child(Tiagolas3D.torus(0.45,Color("ffe9a4")))
@@ -91,6 +95,8 @@ func rebuild(spec: String) -> void:
 			var cross=BoxMesh.new();cross.size=Vector3(0.07,0.28,0.035) if index==0 else Vector3(0.23,0.07,0.035)
 			piece(beacon_light,cross,Vector3(0,0.35,0),glow)
 		second_farol=beacon_light.duplicate();root.add_child(second_farol)
+		EffekseerVFX3D.attach(beacon_light,"holy_ground",true,.45)
+		EffekseerVFX3D.attach(second_farol,"holy_ground",true,.45)
 	if spec=="vengeance":
 		var glow=material("eead51");glow.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED;glow.emission_enabled=true;glow.emission=Color("da8a31")
 		for index in 6:
@@ -136,7 +142,9 @@ func _process(delta: float) -> void:
 		for id in actor.kit.marks:
 			var prey=actor.arena.actors.get(id)
 			if prey==null or not prey.alive():continue
-			if not prey_marks.has(id):prey_marks[id]=Tiagolas3D.torus(.45,Color("a5dbae"));root.add_child(prey_marks[id])
+			if not prey_marks.has(id):
+				prey_marks[id]=Tiagolas3D.torus(.45,Color("a5dbae"));root.add_child(prey_marks[id])
+				EffekseerVFX3D.attach(prey_marks[id],"prey_mark",true,.7)
 			prey_marks[id].global_position=prey.position+Vector3.UP*.06
 		var destination: Vector3=actor.kit.pet_position
 		wolf.global_position=destination if wolf.global_position.distance_to(destination)>4 else wolf.global_position.lerp(destination,minf(1,delta*16))
@@ -155,6 +163,7 @@ func _process(delta: float) -> void:
 		aim_marks[index].visible=index<actor.kit.count("aim")
 		aim_marks[index].global_position=actor.weapon_position()+Vector3((index-1)*.07,.16,0)
 	if turret!=null:
+		if is_instance_valid(turret_heat):turret_heat.visible=actor.kit.buffs.has("overdrive")
 		turret.visible=actor.kit.device_time>0;turret.global_position=actor.kit.device
 		var targets=actor.kit.enemies(actor.kit.device,6)
 		if not targets.is_empty():

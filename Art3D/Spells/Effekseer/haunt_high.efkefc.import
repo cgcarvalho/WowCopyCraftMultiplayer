@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://dwymbxito25ht"
+path="res://.godot/imported/haunt_high.efkefc-a15bb3b9851446afa9bb9da2762e4ece.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/haunt_high.efkefc"
+dest_files=["res://.godot/imported/haunt_high.efkefc-a15bb3b9851446afa9bb9da2762e4ece.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

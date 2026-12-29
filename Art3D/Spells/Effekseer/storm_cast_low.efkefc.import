@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bfqsd2g01uar5"
+path="res://.godot/imported/storm_cast_low.efkefc-ec2028f0cae50576043d337f8630e5e7.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/storm_cast_low.efkefc"
+dest_files=["res://.godot/imported/storm_cast_low.efkefc-ec2028f0cae50576043d337f8630e5e7.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

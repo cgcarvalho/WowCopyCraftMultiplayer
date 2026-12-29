@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cna2nsc7ujjg7"
+path="res://.godot/imported/frost_cast_balanced.efkefc-8c4fffd90f66a5d8da42c3603cfa94eb.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/frost_cast_balanced.efkefc"
+dest_files=["res://.godot/imported/frost_cast_balanced.efkefc-8c4fffd90f66a5d8da42c3603cfa94eb.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

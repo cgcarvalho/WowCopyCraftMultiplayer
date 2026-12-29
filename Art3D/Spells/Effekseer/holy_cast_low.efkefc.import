@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://ds3euxp01jaj4"
+path="res://.godot/imported/holy_cast_low.efkefc-e81a6fff6384bb1717c78c96665124c8.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/holy_cast_low.efkefc"
+dest_files=["res://.godot/imported/holy_cast_low.efkefc-e81a6fff6384bb1717c78c96665124c8.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

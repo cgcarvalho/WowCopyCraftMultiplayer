@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bp0snvn4nhk5e"
+path="res://.godot/imported/interrupt_low.efkefc-0393092f171cbc0e7b1368c46deda351.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/interrupt_low.efkefc"
+dest_files=["res://.godot/imported/interrupt_low.efkefc-0393092f171cbc0e7b1368c46deda351.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

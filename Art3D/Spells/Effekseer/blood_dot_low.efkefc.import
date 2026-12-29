@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://djxf157vsdplk"
+path="res://.godot/imported/blood_dot_low.efkefc-71f789f9856e1d1f94e8da013df2c299.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/blood_dot_low.efkefc"
+dest_files=["res://.godot/imported/blood_dot_low.efkefc-71f789f9856e1d1f94e8da013df2c299.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

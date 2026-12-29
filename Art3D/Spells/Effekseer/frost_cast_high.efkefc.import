@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cdkrnoiqdg4wo"
+path="res://.godot/imported/frost_cast_high.efkefc-c8d85624cf1383f73b1fc66df8b59116.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/frost_cast_high.efkefc"
+dest_files=["res://.godot/imported/frost_cast_high.efkefc-c8d85624cf1383f73b1fc66df8b59116.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

@@ -14,6 +14,8 @@ func _ready() -> void:
 	global_transform = Transform3D.IDENTITY
 	palm = focus(0.15)
 	staff = focus(0.095)
+	EffekseerVFX3D.attach(palm,"boss_cast",true,.8)
+	EffekseerVFX3D.attach(staff,"boss_cast",true,.35)
 
 func focus(radius: float) -> Node3D:
 	var node = Node3D.new()

@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://cpcbkhoc1ewjk"
+path="res://.godot/imported/holy_heal_low.efkefc-f20763c38731d7e41a7065b3cc3249da.res"
+
+[deps]
+
+source_file="res://Art3D/Spells/Effekseer/holy_heal_low.efkefc"
+dest_files=["res://.godot/imported/holy_heal_low.efkefc-f20763c38731d7e41a7065b3cc3249da.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true
