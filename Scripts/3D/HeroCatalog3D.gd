@@ -42,6 +42,8 @@ static func model_path(id: String) -> String:
 	return "res://Art3D/%s/%s.glb" % [id, id]
 
 static func model_height(id: String) -> float:
+	for definition in BossCatalog3D.DEFINITIONS.values():
+		if definition.model==id and not MODEL_HEIGHTS.has(id): return float(definition.height)
 	return MODEL_HEIGHTS.get(id, 1.8)
 
 static func has_deformation_rig(skeleton: Skeleton3D) -> bool:
@@ -76,6 +78,7 @@ static func instantiate_model(id: String, skin_id: String = "original", render_m
 			if not sampling_materials.has(key):
 				var material = source.duplicate() as BaseMaterial3D
 				material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+				preload("res://Scripts/3D/CharacterFinish3D.gd").finish(material)
 				sampling_materials[key] = material
 			mesh.set_surface_override_material(surface, sampling_materials[key])
 	return model

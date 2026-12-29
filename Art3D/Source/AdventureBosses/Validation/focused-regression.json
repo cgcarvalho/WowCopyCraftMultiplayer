@@ -1,0 +1,34 @@
+{
+  "godot": "Godot 4.7.1 stable",
+  "results": [
+    {
+      "suite": "adventure_3d",
+      "network": false,
+      "checks": 78,
+      "error": null,
+      "seconds": 1.595
+    },
+    {
+      "suite": "arenas_3d",
+      "network": false,
+      "checks": 73,
+      "error": null,
+      "seconds": 1.499
+    },
+    {
+      "suite": "arena_3d",
+      "network": false,
+      "checks": 64,
+      "error": null,
+      "seconds": 1.315
+    },
+    {
+      "suite": "adventure_3d_network",
+      "network": true,
+      "checks": 66,
+      "error": null,
+      "seconds": 14.001
+    }
+  ],
+  "checks": 281
+}

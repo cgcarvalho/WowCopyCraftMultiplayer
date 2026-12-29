@@ -22,11 +22,15 @@ var rules: Node
 var actor_bars: CanvasLayer
 var dot_status = preload("res://Scripts/3D/DotStatus3D.gd").new()
 var pending_hero: Dictionary = {}
+var spawn_slots: Dictionary = {1:0}
 var aiming_skill = ""
 var ground_marker: MeshInstance3D
 var selection_preview: Node3D
 const PORT = 8083
-const MAX_PLAYERS = 2
+const MAX_PLAYERS = 4
+var director = preload("res://Scripts/3D/RunDirector3D.gd").new(self)
+var command_queue = preload("res://Scripts/3D/CombatQueue3D.gd").new()
+var build_library = preload("res://Scripts/3D/BuildLibrary3D.gd").new()
 var actors: Dictionary = {}
 var phase = "menu"
 var round_id = 0
@@ -56,12 +60,15 @@ var status_time = 0.0
 var training = false
 var previous_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 var previous_graphics: Dictionary = {}
+var previous_server_relay = true
 
 var arena_controller = preload("res://Scripts/3D/ArenaCombat3D.gd").new(self)
 
 func _ready() -> void:
 	name = "Arena3D"
+	if multiplayer is SceneMultiplayer: previous_server_relay = multiplayer.server_relay
 	selected_skins = SkinCatalog3D.load_choices(skin_profile_path)
+	build_library.load_library()
 	camera_rig.load_preferences()
 	previous_scale_mode = get_window().content_scale_mode
 	previous_graphics = RenderQuality.apply(get_viewport())
@@ -80,6 +87,8 @@ func _ready() -> void:
 	camera.current = true
 	update_camera(1)
 	if presentation_enabled:
+		var ping_view = preload("res://Scripts/3D/CoopPingView3D.gd").new()
+		ping_view.arena = self; add_child(ping_view)
 		actor_bars = preload("res://Scripts/3D/ActorBars3D.gd").new()
 		actor_bars.arena = self
 		add_child(actor_bars)
@@ -264,6 +273,8 @@ func host_game() -> Error:
 	if error != OK:
 		message("Não foi possível abrir a porta UDP %d." % PORT)
 		return error
+	# All game messages pass through the host; direct peer relaying is unnecessary.
+	if multiplayer is SceneMultiplayer: multiplayer.server_relay = false
 	multiplayer.multiplayer_peer = peer
 	training = false
 	initialize_world()
@@ -296,7 +307,7 @@ func initialize_world() -> void:
 	local_target = -1
 
 func spawn_point(index: int) -> Vector3:
-	return Vector3(-1.1 if index == 0 else 1.1, 0, 2.5)
+	return [Vector3(-1.1,0,2.5),Vector3(1.1,0,2.5),Vector3(-3.0,0,4),Vector3(3.0,0,4)][clampi(index,0,3)]
 
 func spawn_actor(id: int,is_enemy: bool,point: Vector3,hero: String = "Tiagolas",kind: String = "boss",build: Dictionary = {},skin_id: String = "original") -> Tiagolas3D:
 	var actor = Actor.new()
@@ -323,7 +334,12 @@ func remove_actor(id: int) -> void:
 func peer_joined(id: int) -> void:
 	if not multiplayer.is_server() or phase == "menu":
 		return
-	spawn_actor(id, false, spawn_point(1))
+	var occupied = actors.values().filter(func(actor): return not actor.enemy).size()
+	if occupied >= MAX_PLAYERS: return
+	var slot = 0
+	while slot in spawn_slots.values(): slot += 1
+	spawn_slots[id] = slot
+	spawn_actor(id, false, spawn_point(slot))
 	pending_hero[id] = true
 	# A late arrival joins the current fight without resetting the boss or existing players.
 	broadcast_roster()
@@ -337,6 +353,9 @@ func peer_left(id: int) -> void:
 	pending_hero.erase(id)
 	input_seen.erase(id)
 	command_seen.erase(id)
+	spawn_slots.erase(id)
+	command_queue.clear(id)
+	director.support.rescues.erase(id)
 	broadcast_roster()
 	message("O aliado saiu da sala.")
 
@@ -344,7 +363,17 @@ func broadcast_roster() -> void:
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
 		roster_revision += 1
 		snapshot_serial += 1
-		receive_roster.rpc(pack_actors(), phase, round_id, snapshot_serial, encounter.pack(), selected_arena, arena_revision, rules.pack(), roster_revision)
+		var states = pack_actors()
+		for id in connected_peers():
+			receive_roster.rpc_id(id,states, phase, round_id, snapshot_serial, encounter.pack(), selected_arena, arena_revision, rules.pack(), roster_revision)
+
+func connected_peers() -> Array:
+	var result: Array = []
+	if not multiplayer.multiplayer_peer is ENetMultiplayerPeer: return result
+	for id in multiplayer.get_peers():
+		var remote = multiplayer.multiplayer_peer.get_peer(id)
+		if remote != null and remote.get_state()==ENetPacketPeer.STATE_CONNECTED and remote.get_channels()>0: result.append(id)
+	return result
 
 func pack_actors() -> Array:
 	var result: Array = []
@@ -422,6 +451,8 @@ func receive_frame_chunk(serial: int, part: int, count: int, bytes: PackedByteAr
 func start_round() -> void:
 	if not multiplayer.is_server() or phase not in ["menu", "lobby", "victory", "defeat"]:
 		return
+	if not director.prepare_round(): return
+	command_queue.clear()
 	round_id += 1
 	threat.clear();taunts.clear()
 	phase = "active"
@@ -433,7 +464,7 @@ func start_round() -> void:
 	var slot = 0
 	for actor in actors.values():
 		if actor.enemy:
-			actor.max_hp = 600 if actors.size() <= 2 else 1000
+			actor.max_hp = director.boss_health()
 			actor.position = Vector3(0, 0, -2)
 		else:
 			actor.position = spawn_point(slot)
@@ -442,13 +473,16 @@ func start_round() -> void:
 	encounter.reset()
 	clear_effects()
 	rules.start_round()
+	director.begin_round()
 	broadcast_roster()
-	message("Derrote Jefferson. Clique no alvo e use o botão direito para atacar.")
 
 func finish_round(result: String) -> void:
 	if phase != "active" or not multiplayer.is_server():
 		return
 	phase = result
+	director.finish(result)
+	command_queue.clear()
+	director.support.rescues.clear()
 	threat.clear();taunts.clear()
 	aiming_skill = ""
 	for actor in actors.values():
@@ -488,9 +522,11 @@ func _physics_process(delta: float) -> void:
 					actor.move_input = Vector2.ZERO
 					actor.auto_attack = false
 				actor.server_tick(delta)
-			encounter.server_tick(delta)
-			rules.tick(delta)
-			if not actors[-1].alive() and rules.stage != "waves":
+			command_queue.tick(self,delta)
+			director.tick(delta)
+			if director.mode != "practice" and not director.is_event(): encounter.server_tick(delta)
+			if director.mode != "practice": rules.tick(delta)
+			if not actors[-1].alive() and rules.stage != "waves" and not director.is_event():
 				finish_round("victory")
 			elif living_players().is_empty():
 				finish_round("defeat")
@@ -552,9 +588,13 @@ func accept_command(sender: int, skill: String, target: int, token: int, point: 
 	if now - int(command_seen.get(sender, -1000)) < 100:
 		return ""
 	command_seen[sender] = now
+	director.support.rescues.erase(sender)
 	if skill == "interrupt":
 		return encounter.interrupt(actors[sender])
-	return actors[sender].cast(skill, target, point)
+	if command_queue.offer(actors[sender],skill,target,point,token): return "Próxima habilidade preparada"
+	var result: String = actors[sender].cast(skill, target, point)
+	if result.is_empty(): director.metrics.cast(actors[sender],skill)
+	return result
 
 @rpc("authority", "call_remote", "reliable")
 func command_result(result: String) -> void:
@@ -645,7 +685,7 @@ func living_players() -> Array:
 func request_interaction() -> void:
 	if phase != "active":return
 	if multiplayer.is_server():
-		message(rules.interact(1))
+		message(interact_or_rescue(1))
 	else:
 		server_interaction.rpc_id(1, round_id)
 
@@ -653,7 +693,29 @@ func request_interaction() -> void:
 func server_interaction(token: int) -> void:
 	if not multiplayer.is_server() or token != round_id:return
 	var sender = multiplayer.get_remote_sender_id()
-	command_result.rpc_id(sender, rules.interact(sender))
+	command_result.rpc_id(sender, interact_or_rescue(sender))
+
+func interact_or_rescue(sender: int) -> String:
+	if director.support.begin_rescue(sender): return "Resgatando aliado • permaneça parado por 3 s"
+	return rules.interact(sender)
+
+func request_ping(point: Vector3) -> void:
+	if multiplayer.is_server(): director.support.ping(1,point,round_id)
+	else: server_ping.rpc_id(1,point,round_id)
+
+@rpc("any_peer","call_remote","reliable")
+func server_ping(point: Vector3, token: int) -> void:
+	if multiplayer.is_server(): director.support.ping(multiplayer.get_remote_sender_id(),point,token)
+
+@rpc("any_peer","call_local","reliable")
+func choose_blessing(id: String, token: int) -> void:
+	if multiplayer.is_server():
+		var sender = multiplayer.get_remote_sender_id()
+		director.choose_blessing(sender if sender != 0 else 1,id,token)
+
+func request_blessing(id: String) -> void:
+	if multiplayer.is_server(): director.choose_blessing(1,id,round_id)
+	else: choose_blessing.rpc_id(1,id,round_id)
 
 func steer(origin: Vector3, destination: Vector3) -> Vector3:
 	var from = Vector2(origin.x,origin.z)
@@ -732,6 +794,10 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 			skill="consecration"
 			if actor.ability(original).mode=="SELF":point=actor.position
 		if original in ["pack_recall","pack_hunt"]:skill="blade_guard";target=id
+	var boss_aliases = {"jefferson_hammer":"valve_burst","jefferson_furnace":"jefferson_lance","jefferson_overheat":"valve_burst","jefferson_broadside":"jefferson_lance","jefferson_tide":"storm_tempest","jefferson_storm_mark":"storm_tempest","jefferson_rift":"jefferson_rupture","jefferson_arcane_storm":"storm_tempest"}
+	if boss_aliases.has(skill):
+		skill = boss_aliases[skill]
+		color = Color(BossCatalog3D.definition(actor.enemy_kind).color)
 	if skill.begins_with("jefferson_"):
 		color = Color("7ddcff") if skill == "jefferson_lance" else Color("bc73ff")
 	elif skill == "second_wind":
@@ -801,6 +867,14 @@ func update_camera(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not presentation_enabled:return
+	if event.is_action_pressed("ui_cancel") and aiming_skill.is_empty():
+		hud.adventure.toggle_settings()
+		get_viewport().set_input_as_handled()
+		return
+	if hud.adventure.settings.visible: return
+	if event.is_action_pressed("party_ping") and not event.is_echo() and not hud.has_text_focus():
+		request_ping(ground_point(get_viewport().get_mouse_position()))
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E and not hud.has_text_focus():
 		request_interaction()
 		return
@@ -866,6 +940,10 @@ func message(value: String) -> void:
 		status_time = 5.0
 
 func disconnect_game(reason: String = "") -> void:
+	command_queue.clear()
+	spawn_slots = {1:0}
+	director.started = false; director.completed = false; director.step = 0
+	director.blessings.clear(); director.choices.clear(); director.support.reset(); director.metrics.report.clear()
 	replication.reset()
 	roster_revision = 0
 	camera_rig.reset(zoom)
@@ -899,3 +977,4 @@ func _exit_tree() -> void:
 	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	if multiplayer is SceneMultiplayer: multiplayer.server_relay = previous_server_relay

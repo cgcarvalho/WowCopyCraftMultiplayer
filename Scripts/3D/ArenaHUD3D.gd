@@ -42,6 +42,8 @@ var camera_shake: CheckButton
 var static_signature: Array = []
 var static_refresh_count = 0
 var quality_picker: OptionButton
+var adventure: Control
+var tips: Label
 
 func _ready() -> void:
 	root = Control.new()
@@ -146,7 +148,7 @@ func _ready() -> void:
 	arena_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	arena_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom.add_child(arena_status)
-	var tips = label("WASD mover • Clique/Tab alvo • Dir. ataque • 1/2/3/R habilidades • F interromper • E interagir • Roda zoom", 13)
+	tips = label("WASD mover • Clique/Tab alvo • Dir. ataque • 1/2/3/R habilidades • F interromper • E interagir • Roda zoom", 13)
 	tips.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tips.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bottom.add_child(tips)
@@ -195,6 +197,9 @@ func _ready() -> void:
 	talent_panel=preload("res://Scripts/3D/TalentPanel3D.gd").new()
 	talent_panel.arena=arena;root.add_child(talent_panel)
 	root.resized.connect(resize_layout)
+	adventure = preload("res://Scripts/3D/AdventureHUD3D.gd").new()
+	adventure.hud = self
+	root.add_child(adventure)
 	resize_layout()
 
 func build_menu() -> void:
@@ -241,7 +246,7 @@ func build_menu() -> void:
 	solo.name = "SoloButton"
 	solo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	play_row.add_child(solo)
-	var host = button("Criar sala para dois",func():arena.prepare_build();arena.host_game())
+	var host = button("Criar sala para quatro",func():arena.prepare_build();arena.host_game())
 	host.name = "HostButton"
 	host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	play_row.add_child(host)
@@ -338,7 +343,7 @@ func resize_layout() -> void:
 		lobby_skin_picker.offset_right = minf(540, root.size.x - 24)
 
 func has_text_focus() -> bool:
-	return root.get_viewport().gui_get_focus_owner() is LineEdit or (talent_panel!=null and talent_panel.visible)
+	return root.get_viewport().gui_get_focus_owner() is LineEdit or (talent_panel!=null and talent_panel.visible) or (adventure!=null and adventure.has_modal())
 
 func refresh_static() -> void:
 	var selected_build: Dictionary = arena.selected_builds.get(arena.selected_hero,{})
@@ -404,7 +409,7 @@ func _process(delta: float) -> void:
 	player_vitals.visible = player!=null
 	var player_count = arena.actors.values().filter(func(actor): return not actor.enemy).size()
 	if arena.phase == "lobby":
-		result.text = "SALA COOPERATIVA\n%d / 2 jogadores\n%s" % [player_count, "Inicie quando estiver pronto" if arena.multiplayer.is_server() else "Aguardando o anfitrião"]
+		result.text = "SALA COOPERATIVA\n%d / 4 jogadores\n%s" % [player_count, "Inicie quando estiver pronto" if arena.multiplayer.is_server() else "Aguardando o anfitrião"]
 	elif arena.phase in ["victory", "defeat"]:
 		result.text = ("VITÓRIA!" if arena.phase == "victory" else "O GRUPO CAIU") + ("\nDano causado: %d • Absorvido: %d" % [player.total_damage, player.total_absorbed] if player != null else "")
 	if player == null:
@@ -413,17 +418,19 @@ func _process(delta: float) -> void:
 	var hero: Dictionary = HeroCatalog3D.HEROES[player.hero_id]
 	player_vitals.set_actor(player,hero.name.to_upper(),false,arena.dot_status.for_target(player.actor_id))
 	player_vitals.advance(delta)
-	player_status.text = "%s %d/%d\n%s" % [hero.resource, player.fury, hero.cap, player.passive_status()]
-	room_status.text = "SOLO" if arena.training else ("ANFITRIÃO • %d / 2" % [player_count] if arena.multiplayer.is_server() else "CONECTADO • COOPERATIVO")
+	player_status.text = "%s %d/%d" % [hero.resource, player.fury, hero.cap]
+	player_status.tooltip_text = player.passive_status()
+	room_status.text = "SOLO" if arena.training else ("ANFITRIÃO • %d / 4" % [player_count] if arena.multiplayer.is_server() else "CONECTADO • COOPERATIVO")
 	var boss = arena.actors.get(-1)
 	boss_vitals.visible = boss!=null and not boss.dormant
 	boss_status.text = ""
 	if boss != null:
 		if boss.dormant:
-			boss_status.text = "COLISEU • ONDAS"
+			boss_status.text = "JARDIM • PURIFIQUE AS FLORES" if arena.director.is_event() else "COLISEU • ONDAS"
 		else:
-			boss_vitals.set_actor(boss,"JEFFERSON, O ARCANISTA",false,arena.dot_status.for_target(boss.actor_id))
+			boss_vitals.set_actor(boss,arena.encounter.boss_name().to_upper(),false,arena.dot_status.for_target(boss.actor_id))
 			boss_vitals.advance(delta)
+			if arena.encounter.boss_phase>1: boss_status.text = "FASE %d" % arena.encounter.boss_phase
 	var selected_target = arena.actors.get(arena.local_target)
 	if selected_target != null and not selected_target.enemy:
 		boss_status.text += ("\n" if not boss_status.text.is_empty() else "")+"Alvo: %s • %d/%d" % [HeroCatalog3D.HEROES[selected_target.hero_id].name, selected_target.hp, selected_target.max_hp]
@@ -464,8 +471,8 @@ func _process(delta: float) -> void:
 	attack_button.tooltip_text="Botão direito: ligar ou desligar os ataques básicos."
 	var interrupt_cd=float(arena.encounter.interrupts.get(player.actor_id,0))
 	interrupt_button.bind("interrupt","Interromper","F",Icons.icon("interrupt"),Color("e7bc91"))
-	interrupt_button.state(player.alive() and interrupt_cd<=0,interrupt_cd,16,"Pronto" if interrupt_cd<=0 else "Recarregando",false,arena.encounter.kind=="channel" and interrupt_cd<=0)
-	interrupt_button.tooltip_text="F: interrompe Cataclismo. Alcance: 2 m para guerreiros e 6,5 m para as demais classes. Recarga: 16 s."
+	interrupt_button.state(player.alive() and interrupt_cd<=0,interrupt_cd,16,"Pronto" if interrupt_cd<=0 else "Recarregando",false,arena.encounter.kind in ["channel","overheat"] and interrupt_cd<=0)
+	interrupt_button.tooltip_text="F: interrompe Cataclismo e Superaquecimento. Alcance: 2 m para guerreiros e 6,5 m para as demais classes. Recarga: 16 s."
 
 func label(text: String, font_size: int, color: Color = Color("e7e7e4")) -> Label:
 	var control = Label.new()

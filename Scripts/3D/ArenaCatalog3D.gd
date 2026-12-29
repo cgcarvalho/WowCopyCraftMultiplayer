@@ -5,7 +5,7 @@ const IDS = ["ruins", "forge", "garden", "glacier", "coliseum", "dock"]
 const MAPS = {
 	"ruins": {"name":"Ruínas Arcanas", "description":"Desative os condutores quando Jefferson erguer a proteção rúnica.", "sun":"e8def8", "sky":"172035", "ground":"151e31", "energy":1.08, "obstacle_height":1.4,
 		"objects":[{"name":"Condutor oeste", "point":Vector3(-6.8,0,-2)}, {"name":"Condutor leste", "point":Vector3(6.8,0,-2)}]},
-	"forge": {"name":"Forja de Cobre", "description":"Desvie das grelhas de vapor. As válvulas suspendem o vapor do seu lado por 8 s.", "sun":"ffe0b6", "sky":"30242b", "ground":"221c23", "energy":1.12, "obstacle_height":1.3,
+	"forge": {"name":"Forja de Cobre", "description":"Abra válvulas para conter o vapor por 8 s e expor o núcleo do Ferreiro: +35% de dano recebido.", "sun":"ffe0b6", "sky":"30242b", "ground":"221c23", "energy":1.12, "obstacle_height":1.3,
 		"objects":[{"name":"Válvula oeste", "point":Vector3(-6.4,0,4.8)}, {"name":"Válvula leste", "point":Vector3(6.4,0,4.8)}]},
 	"garden": {"name":"Jardim da Lua", "description":"Espinhos ocupam setores. As flores purificam a maldição e restauram 8 PV.", "sun":"d7e4ff", "sky":"253d44", "ground":"31483e", "energy":.92, "obstacle_height":.9,
 		"objects":[{"name":"Flor da Lua oeste", "point":Vector3(-7.2,0,3.7)}, {"name":"Flor da Lua leste", "point":Vector3(7.2,0,3.7)}]},

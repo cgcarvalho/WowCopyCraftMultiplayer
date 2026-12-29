@@ -11,6 +11,10 @@ func install_build_animations() -> void:
 	# must not permanently add that tree's aliases to this actor.
 	var library=actor.base_animation_library.duplicate() as AnimationLibrary
 	actor.animation_player.remove_animation_library("");actor.animation_player.add_animation_library("",library)
+	if actor.enemy and actor.enemy_kind == "boss":
+		for alias in ["rift","arcane_storm"]:
+			if not library.has_animation(alias): library.add_animation(alias,library.get_animation("rupture" if alias=="rift" else "channel").duplicate())
+			if not library.has_animation("prepare_"+alias): library.add_animation("prepare_"+alias,library.get_animation("prepare_rupture" if alias=="rift" else "prepare_channel").duplicate())
 	if actor.build.is_empty():return
 	for id in TalentTree3D.skills(actor.build):
 		var source=HeroCatalog3D.ability(id).get("animation",id)
@@ -92,7 +96,7 @@ func travel_pose(value: String) -> void:
 		# Only allocate transitions that are actually used. Keep the same direct
 		# crossfade rather than routing attacks through an intermediate idle.
 		var transition = AnimationNodeStateMachineTransition.new()
-		transition.xfade_time = 0.18 if value == "idle" else (0.12 if value == "run" else 0.06)
+		transition.xfade_time = 0.18 if value == "idle" else (0.12 if value == "run" else 0.08)
 		transition.xfade_curve = actor.animation_easing
 		machine.add_transition(from, value, transition)
 	actor.playback.travel(value, true)

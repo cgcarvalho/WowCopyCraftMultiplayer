@@ -106,7 +106,7 @@ func _ready() -> void:
 	check(arena.rules.wave_index==1 and arena.actors.size()==3,"solo Coliseum opens with one gladiator")
 	arena.training=false
 	arena.hud._process(0)
-	check(arena.hud.room_status.text=="ANFITRIÃO • 1 / 2","wave enemies do not inflate the multiplayer participant count")
+	check(arena.hud.room_status.text=="ANFITRIÃO • 1 / 4","wave enemies do not inflate the four-player participant count")
 	arena.training=true
 	var gladiator=arena.actors[-110]
 	check(gladiator.enemy_kind=="gladiator" and gladiator.animation_player.has_animation("attack"),"wave enemy uses its own animated bronze construct model")

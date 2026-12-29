@@ -51,6 +51,8 @@ func _ready() -> void:
 	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(fill)
 	var model = load(ArenaCatalog3D.model_path(map_id)).instantiate()
+	var backdrop = preload("res://Scripts/3D/ArenaAtmosphere3D.gd").new()
+	backdrop.name = "DistantLandscape"; backdrop.map_id = map_id; add_child(backdrop)
 	model.name = "ArenaModel"
 	add_child(model)
 	for mesh in model.find_children("*","MeshInstance3D",true,false):

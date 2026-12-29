@@ -6,7 +6,8 @@ func _init(owner) -> void:
 	arena = owner
 
 func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = false,redirected: bool = false) -> bool:
-	if not arena.multiplayer.is_server() or arena.phase != "active" or not source.alive() or not target.alive() or source.enemy == target.enemy:
+	var environment_source = source.actor_id == -1 and arena.director.is_event()
+	if not arena.multiplayer.is_server() or arena.phase != "active" or (not source.alive() and not environment_source) or not target.alive() or source.enemy == target.enemy:
 		return false
 	var multiplier = source.kit.damage_multiplier() if source.kit else 1.0
 	if critical:
@@ -31,7 +32,13 @@ func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = fals
 				var shared=floori(power*0.25)
 				if shared>0:arena.hit(source,guardian,shared,false,true);power-=shared
 				break
+	var before_hp: int = target.hp
+	var before_shield: int = target.shield+target.aux_shield
 	var actual = target.receive_damage(power,redirected)
+	var health_damage = before_hp-target.hp
+	var absorbed = before_shield-target.shield-target.aux_shield
+	arena.director.metrics.damage(source,target,health_damage,absorbed,before_hp>0 and target.hp<=0)
+	arena.director.after_hit(source,target,health_damage,absorbed)
 	if actual>0 and not source.enemy:arena.add_threat(source,target,actual)
 	source.total_damage += actual
 	if actual > 0:
@@ -48,6 +55,7 @@ func heal(source: Tiagolas3D, recipient: Tiagolas3D, amount: int) -> int:
 	if not arena.multiplayer.is_server() or arena.phase != "active" or not source.alive() or not recipient.alive() or source.enemy != recipient.enemy:
 		return 0
 	var actual = recipient.receive_heal(roundi(amount * (1.15 if arena.has_aura(recipient) else 1.0)))
+	arena.director.metrics.healing(source,actual,roundi(amount*(1.15 if arena.has_aura(recipient) else 1.0)))
 	source.total_healing += actual
 	if actual>0:
 		for enemy in arena.actors.values():

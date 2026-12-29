@@ -61,6 +61,7 @@ func tick(delta: float) -> void:
 			circuit = 0
 	if not cast_id.is_empty():
 		if actor.move_input.length_squared() > 0.01 and not can_move_cast():
+			actor.arena.command_queue.clear(actor.actor_id)
 			cast_id = ""
 			cast_remaining = 0
 			actor.pose_time = 0
@@ -70,7 +71,9 @@ func tick(delta: float) -> void:
 				var id = cast_id
 				cast_id = ""
 				if validate(id, cast_target, cast_point).is_empty():
+					actor.arena.director.metrics.skill_context[actor.actor_id] = id
 					commit(id, cast_target, cast_point)
+					actor.arena.director.metrics.skill_context.erase(actor.actor_id)
 	for index in range(projectiles.size() - 1, -1, -1):
 		projectiles[index].time -= delta
 		if projectiles[index].time > 0:
@@ -80,7 +83,9 @@ func tick(delta: float) -> void:
 		var target = actor.arena.actors.get(projectile.target)
 		if target == null or not target.alive():
 			continue
+		actor.arena.director.metrics.skill_context[actor.actor_id] = projectile.id
 		var hit = projectile_hit(projectile, target)
+		actor.arena.director.metrics.skill_context.erase(actor.actor_id)
 		if not hit:
 			continue
 		match projectile.id:
@@ -102,8 +107,10 @@ func tick(delta: float) -> void:
 		dot.time = maxf(0, dot.time - delta)
 		dot.tick -= elapsed
 		while dot.tick <= 0.00001:
+			actor.arena.director.metrics.skill_context[actor.actor_id] = dot.id
 			if dot_hit(dot,target) and actor.hero_id == "Aurora" and actor.build.is_empty() and randf() < proc_chance:
 				shadow_ready = true
+			actor.arena.director.metrics.skill_context.erase(actor.actor_id)
 			dot.tick += dot_interval(dot)
 		if dot.time <= 0:
 			dots.remove_at(index)
@@ -119,7 +126,9 @@ func tick(delta: float) -> void:
 				if not target.alive() or target.position.distance_to(field.point) > field.radius:
 					continue
 				if target.enemy:
+					actor.arena.director.metrics.skill_context[actor.actor_id] = field.id
 					field_hit(field, target)
+					actor.arena.director.metrics.skill_context.erase(actor.actor_id)
 				elif field.id == "consecration":
 					actor.arena.heal(actor, target, 3)
 				else:
@@ -230,7 +239,9 @@ func cast(id: String, target_id: int, aim: Vector3) -> String:
 		cast_remaining = duration
 		actor.play_action("prepare_" + id, duration)
 	else:
+		actor.arena.director.metrics.skill_context[actor.actor_id] = id
 		commit(id, target_id, aim)
+		actor.arena.director.metrics.skill_context.erase(actor.actor_id)
 	return ""
 
 func commit(id: String, target_id: int, aim: Vector3) -> void:

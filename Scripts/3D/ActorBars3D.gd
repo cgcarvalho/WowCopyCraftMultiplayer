@@ -25,16 +25,18 @@ func refresh(delta: float = 0, force: bool = true) -> void:
 		if not is_instance_valid(actor.nameplate):continue
 		var plate = actor.nameplate
 		var card = plate.card
-		var width = 204 if actor.enemy and actor.enemy_kind=="boss" else (142 if actor.enemy else 152)
+		var width = 204 if actor.is_boss() else (142 if actor.enemy else 152)
 		card.size.x=width
 		var point: Vector3 = plate.global_position
 		var visible = arena.phase!="menu" and actor.is_visible_in_tree() and plate.is_visible_in_tree() and not actor.dormant and not camera.is_position_behind(point)
+		if actor.is_boss() and arena.hud!=null and arena.hud.visible and arena.hud.boss_vitals.is_visible_in_tree(): visible = false
 		var anchor = camera.unproject_position(point) if visible else Vector2(-10000,-10000)
 		visible = visible and viewport.has_point(anchor)
 		card.visible = visible
 		if not visible:
-			# Membership must still clear on cleanse/death while offscreen.
-			card.set_effects(arena.dot_status.for_target(actor.actor_id))
+			# Keep hidden vitals current too: a reset must clear old shields and height.
+			card.set_actor(actor,plate.display_name,false,arena.dot_status.for_target(actor.actor_id))
+			card.connector.visible = false
 			continue
 		card.set_actor(actor,plate.display_name,false,arena.dot_status.for_target(actor.actor_id))
 		card.advance(delta)

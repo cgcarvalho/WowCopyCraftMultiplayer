@@ -71,7 +71,10 @@ func _ready() -> void:
 	check(card.connector.visible or ally.nameplate.card.connector.visible,"displaced nameplate keeps a visual link to its character")
 	arena.local_target=-1
 	refresh()
-	check(boss.nameplate.card.highlighted and boss.nameplate.card.color==card.ENEMY_COLOR,"selected enemy is marked with its own health frame")
+	check(arena.hud.boss_vitals.highlighted and arena.hud.boss_vitals.color==card.ENEMY_COLOR and not boss.nameplate.card.visible,"selected boss uses one highlighted header health frame")
+	arena.hud.hide(); arena.actor_bars.refresh()
+	check(boss.nameplate.card.visible and boss.nameplate.card.highlighted,"hiding the HUD restores the boss's world health frame")
+	arena.hud.show()
 	boss.set_dormant(true)
 	refresh()
 	check(not boss.nameplate.card.visible and not arena.hud.boss_vitals.visible,"dormant Coliseum boss has no floating or HUD health bar")

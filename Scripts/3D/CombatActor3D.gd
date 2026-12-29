@@ -74,7 +74,7 @@ func _ready() -> void:
 	var shape = CollisionShape3D.new()
 	var capsule = CapsuleShape3D.new()
 	var model_height = HeroCatalog3D.model_height(model_key())
-	capsule.radius = .5 if enemy and enemy_kind == "boss" else .3
+	capsule.radius = .5 if is_boss() else .3
 	capsule.height = model_height
 	shape.shape = capsule
 	shape.position.y = model_height * 0.5
@@ -83,6 +83,7 @@ func _ready() -> void:
 	add_child(visual)
 	replace_model()
 	if arena.presentation_enabled:
+		if DisplayServer.get_name()!="headless": preload("res://Scripts/3D/CharacterFinish3D.gd").shadow(self)
 		ring = torus(0.48 if not enemy else 0.7, Color("eecc83"))
 		ring.position.y = 0.035
 		add_child(ring)
@@ -195,10 +196,14 @@ func install_build_animations() -> void:
 	actor_controller.install_build_animations()
 
 func model_key() -> String:
-	return ("BronzeGladiator" if enemy_kind == "gladiator" else "Jefferson") if enemy else hero_id
+	if not enemy: return hero_id
+	return "BronzeGladiator" if enemy_kind == "gladiator" else BossCatalog3D.definition(enemy_kind).model
+
+func is_boss() -> bool:
+	return enemy and actor_id == -1
 
 func reference_move_speed() -> float:
-	return 1.35 if enemy and enemy_kind == "boss" else SPEED
+	return 1.35 if is_boss() else SPEED
 
 func set_dormant(value: bool) -> void:
 	dormant = value

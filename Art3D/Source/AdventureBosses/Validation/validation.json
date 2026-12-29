@@ -1,0 +1,54 @@
+{
+  "baseline_commit": "a9f1c8c",
+  "engine": "Godot 4.7.1 stable",
+  "renderer": "Forward+",
+  "gpu": "NVIDIA GeForce RTX 3070",
+  "features": [
+    "cast queue and transitions",
+    "specialization HUD",
+    "three bosses",
+    "four-player co-op",
+    "3D expeditions",
+    "arena backgrounds",
+    "shared character finish and contact shadows",
+    "practice, persistent builds and combat reports"
+  ],
+  "regression": {
+    "checks": 5123,
+    "suites": 73,
+    "network_suites": 27,
+    "failures": 0
+  },
+  "native": [
+    {
+      "quality": "high",
+      "checks": 17,
+      "failures": 0,
+      "captures": 14
+    },
+    {
+      "quality": "balanced",
+      "checks": 17,
+      "failures": 0,
+      "captures": 14
+    },
+    {
+      "quality": "low",
+      "checks": 17,
+      "failures": 0,
+      "captures": 14
+    }
+  ],
+  "python_asset_tests": 5,
+  "profile_manifest_check": "passed",
+  "manual": {
+    "baseline_controls": "played through native controls",
+    "final_interface_control": "stopped by physical Escape; no further computer-use actions performed"
+  },
+  "limits": [
+    "ENet tests used four local processes, not separate internet connections.",
+    "Native renderer checks ran on an RTX 3070; no low-end hardware FPS claim.",
+    "Four-person balance and the final manual training/save UI route were not completed."
+  ],
+  "executable_generated": false
+}

@@ -53,14 +53,14 @@ func decode(arena, packet: PackedByteArray) -> bool:
 func send(arena) -> void:
 	var packet: PackedByteArray = arena.snapshot_packet()
 	if packet.size()<=1200:
-		arena.receive_frame.rpc(packet)
+		for peer in arena.connected_peers(): arena.receive_frame.rpc_id(peer,packet)
 		return
 	var count = ceili(float(packet.size())/CHUNK_BYTES)
 	if count>MAX_CHUNKS:return
 	# Large transient frames remain disposable: never enqueue old snapshots on
 	# the reliable stream that delivers builds, roster and round changes.
 	for index in count:
-		arena.receive_frame_chunk.rpc(arena.snapshot_serial,index,count,packet.slice(index*CHUNK_BYTES,mini(packet.size(),(index+1)*CHUNK_BYTES)))
+		for peer in arena.connected_peers(): arena.receive_frame_chunk.rpc_id(peer,arena.snapshot_serial,index,count,packet.slice(index*CHUNK_BYTES,mini(packet.size(),(index+1)*CHUNK_BYTES)))
 
 func receive_chunk(arena, serial: int, part: int, count: int, bytes: PackedByteArray) -> bool:
 	if serial<=arena.last_serial or count<1 or count>MAX_CHUNKS or part<0 or part>=count or bytes.is_empty() or bytes.size()>CHUNK_BYTES:return false

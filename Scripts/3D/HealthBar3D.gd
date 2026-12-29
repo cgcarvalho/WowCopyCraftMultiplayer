@@ -92,7 +92,7 @@ func set_actor(actor: Node3D, title: String = "", reset: bool = false, effects =
 	var living = actor.alive()
 	var caption = title
 	if caption.is_empty():
-		caption = ("Gladiador de Bronze" if actor.enemy_kind=="gladiator" else "Jefferson, o Arcanista") if actor.enemy else HeroCatalog3D.HEROES[actor.hero_id].name + (" • Você" if local else " • Aliado")
+		caption = ("Gladiador de Bronze" if actor.enemy_kind=="gladiator" else BossCatalog3D.definition(actor.enemy_kind).name) if actor.enemy else HeroCatalog3D.HEROES[actor.hero_id].name + (" • Você" if local else " • Aliado")
 	if not living:caption += " • Caído"
 	var next_color = ENEMY_COLOR if actor.enemy else (SELF_COLOR if local else ALLY_COLOR)
 	if not living:next_color = Color("75818c")

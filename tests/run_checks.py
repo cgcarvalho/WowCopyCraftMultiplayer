@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 PROJECT = Path(__file__).resolve().parents[1]
 LOG_DIR = None
 OFFLINE = [
+    ('adventure_3d', 'Adventure 3D failures: 0'),
     ('effekseer_3d', 'Effekseer 3D failures: 0'),
     ('optimization_3d', 'Optimization 3D failures: 0'),
     ('rig_deformation_3d', 'Rig deformation 3D failures: 0'),
@@ -167,6 +168,7 @@ def main():
     if args.network or args.network_only:
         jobs.extend((scene, prefix, {}) for scene, prefix in NETWORK)
         jobs.extend([
+            ('adventure_3d_network', 'ADVENTURE3D_NETWORK', {'clients':3,'late_client_marker':'ADVENTURE3D_NETWORK_LATE_READY'}),
             ('party_report_network', 'PARTY_REPORT', {'clients':3}),
             ('conductors_network', 'RUNES_NETWORK', {'clients':3,'late_client_marker':'RUNES_NETWORK_LATE_READY'}),
             ('masteries_minions_network', 'MINIONS_NETWORK', {'clients':3,'late_client_marker':'MINIONS_NETWORK_LATE_READY'}),

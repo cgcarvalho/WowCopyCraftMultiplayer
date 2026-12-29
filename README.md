@@ -8,6 +8,19 @@ Os efeitos têm silhuetas maiores, rastros contínuos, cristais facetados e luze
 breves nos impactos fortes, com limites por nível gráfico.
 Veja [os efeitos e como editá-los](docs/effekseer.md).
 
+## Novos modos 3D e grupo de quatro
+
+Escolha **Encontro avulso**, **Expedição cooperativa** ou **Campo de treinamento**
+na seleção 3D. A sala aceita até quatro jogadores por IP, com painel do grupo,
+marcações no chão e resgate de aliados. O percurso da expedição passa por Ruínas,
+Forja, um evento no Jardim e o Almirante no Porto, com bênçãos entre os trechos.
+
+O combate oferece fila curta de conjuração, indicador da especialização e procs
+em destaque. Esc reúne as opções da partida. Builds nomeadas podem ser salvas
+por personagem, e o relatório mostra a contribuição de cada integrante.
+As arenas recebem paisagens ao fundo; personagens têm acabamento e sombras
+de contato consistentes. Veja [controles, bosses e regras](docs/gameplay-evolution-3d.md).
+
 ## Protótipo 3D — sete heróis e seis arenas
 
 Os sete heróis têm materiais PBR, ataques próprios e **15 especializações**, com
@@ -24,9 +37,9 @@ grisalha, roupas azul-petróleo e cajado de cristal. Suas fontes ficam em
 
 Na branch `feat/godot-3d`, execute o projeto e escolha **Jogar protótipo 3D • 7 heróis**
 no menu inicial. Também é possível abrir `Scenes/3D/Arena3D.tscn` e executar com F6.
-Escolha **Jogar solo**, **Criar sala para dois** ou **Entrar na sala**. Para testar
+Escolha **Jogar solo**, **Criar sala para quatro** ou **Entrar na sala**. Para testar
 duas instâncias na mesma máquina, use `127.0.0.1`; em LAN, use o IP do anfitrião.
-O protótipo 3D usa **ENet/UDP 8083**, com até **dois jogadores**, incluindo o anfitrião.
+O protótipo 3D usa **ENet/UDP 8083**, com até **quatro jogadores**, incluindo o anfitrião.
 O botão **Começar combate** pertence ao anfitrião. Entrada durante a luta e reconexão
 recebem o estado atual, sem reiniciar a vida do boss.
 
@@ -319,7 +332,7 @@ violeta. Ele tem 2,65 m, 20 ossos e 15 clipes esqueléticos, incluindo preparaç
 e lançamentos próprios de Ruptura, Lança e Cataclismo, interrupção e morte.
 O círculo da Ruptura marca 1,15 m e a faixa da Lança tem 7 × 0,64 m. O Cataclismo
 atinge todo o grupo; sua runa sob o boss indica a conjuração e **F** a interrompe.
-O boss mantém 600 PV no solo e 1.000 PV com dois jogadores.
+Os bosses têm 600/1.000/1.400/1.800 PV com 1/2/3/4 jogadores no encontro avulso.
 
 ![Jefferson 3D no Godot](Art3D/Source/Jefferson/arena-preview.png)
 
@@ -327,8 +340,9 @@ Cada herói tem de 19 a 22 clipes esqueléticos com fontes editáveis no Blender
 Os oito personagens, incluindo Jefferson, têm corrida, passos laterais e recuo com apoio dos pés;
 a cadência acompanha a velocidade e as investidas. O tronco mantém o ataque
 voltado ao alvo enquanto as pernas seguem a direção real do movimento.
-Os demais bosses, maestrias e expedições permanecem na versão 2D
-enquanto a migração avança.
+A versão 3D também tem Ferreiro Colossal, Almirante da Tempestade e uma expedição
+com três combates e um evento no Jardim. Maestrias e encontros legados da versão
+2D permanecem disponíveis nela.
 Os arquivos originais da pasta de modelos são preservados. O projeto Blender editável
 e o pipeline de reexportação estão em [Art3D](Art3D/README.md).
 

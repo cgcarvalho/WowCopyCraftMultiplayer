@@ -44,7 +44,7 @@ func start_round() -> void:
 	wave_index = 0
 	wave_delay = -1
 	interrupts = 0
-	stage = "waves" if arena.selected_arena == "coliseum" else "boss"
+	stage = "waves" if arena.selected_arena == "coliseum" and arena.director.mode!="practice" else "boss"
 	if stage == "waves":
 		arena.actors[-1].set_dormant(true)
 		spawn_wave()
@@ -64,6 +64,8 @@ func ward_active() -> bool:
 	return arena.selected_arena == "ruins" and ward_triggered and not (conduits[0] and conduits[1]) and arena.phase == "active"
 
 func filter_damage(target: Tiagolas3D, amount: int) -> int:
+	if arena.director.mode=="practice": return amount
+	if target.actor_id == -1 and target.enemy_kind == "colossus" and valves.any(func(until): return float(until)>clock): return roundi(amount*1.35)
 	if arena.selected_arena != "ruins" or target.actor_id != -1:
 		return amount
 	if ward_active():
@@ -81,10 +83,11 @@ func tick(delta: float) -> void:
 	clock += delta
 	if arena.selected_arena == "coliseum":
 		tick_waves(delta)
-	elif not arena.actors.has(-1) or not arena.actors[-1].alive():
+	elif (not arena.actors.has(-1) or not arena.actors[-1].alive()) and not arena.director.is_event():
 		hazards.clear()
 		marks.clear()
 		return
+	if arena.selected_arena != "coliseum" and arena.actors.values().any(func(actor): return actor.actor_id<=-100): tick_waves(delta)
 	if clock >= next_hazard:
 		spawn_hazard()
 		next_hazard = clock + (5.5 if arena.selected_arena == "glacier" else 8.0)
@@ -145,7 +148,7 @@ static func contains(hazard: Dictionary, point: Vector3) -> bool:
 	return offset.length() <= float(hazard.radius)
 
 func apply_hazard(hazard: Dictionary) -> void:
-	if not arena.actors.has(-1) or not arena.actors[-1].alive():
+	if not arena.actors.has(-1) or (not arena.actors[-1].alive() and not arena.director.is_event()):
 		return
 	if hazard.redirected:
 		# A successful rod interaction grounds this discharge for the whole group.
@@ -202,17 +205,18 @@ func interact(sender: int) -> String:
 					hazard.redirected = true
 					redirect = -1
 					break
+	arena.director.interact(sender,index)
 	return ArenaCatalog3D.definition(arena.selected_arena).objects[index].name + " ativado"
 
 func spawn_wave() -> void:
 	wave_index += 1
 	wave_delay = -1
-	var count = wave_index + (1 if arena.living_players().size() > 1 else 0)
-	var points = [Vector3(-6,0,-4),Vector3(6,0,-4),Vector3(0,0,-6)]
+	var count = wave_index + maxi(0,arena.living_players().size()-1)
+	var points = [Vector3(-6,0,-4),Vector3(6,0,-4),Vector3(0,0,-6),Vector3(-6,0,4),Vector3(6,0,4)]
 	for index in count:
 		var id = -100 - wave_index * 10 - index
 		var enemy = arena.spawn_actor(id, true, points[index], "SirGura", "gladiator")
-		enemy.max_hp = 64 if arena.living_players().size() > 1 else 48
+		enemy.max_hp = 48+maxi(0,arena.living_players().size()-1)*16
 		enemy.reset_combat()
 		minion_attacks[id] = .8 + index * .25
 	arena.select_valid_target()
@@ -272,6 +276,8 @@ func tick_waves(delta: float) -> void:
 func status_text() -> String:
 	var text: String = ArenaCatalog3D.definition(arena.selected_arena).name
 	if ward_active():text += " • Égide Rúnica: condutores %d/2" % int(conduits.count(true))
+	if arena.selected_arena=="forge" and valves.any(func(until): return float(until)>clock): text += " • NÚCLEO EXPOSTO • +35% de dano"
+	if stage=="event": text += " • Flores purificadas %d/2" % arena.director.event_flowers.size()
 	if arena.selected_arena == "coliseum":text += " • Onda %d/2" % wave_index if stage == "waves" else " • Duelo • Interrupção %d/1" % mini(1,interrupts)
 	if not hazards.is_empty():
 		var hazard = hazards[0]
