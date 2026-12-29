@@ -35,12 +35,12 @@ func _process(_delta: float) -> void:
 		arena.encounter.melee_cooldown=999
 		arena.rules.next_hazard=999
 
-func wait_for(predicate: Callable) -> void:
+func wait_for(predicate: Callable, description: String = "arena network condition") -> void:
 	var deadline=Time.get_ticks_msec()+10000
 	while not predicate.call() and Time.get_ticks_msec()<deadline:
 		await get_tree().create_timer(.02).timeout
 	if not predicate.call():
-		push_error("Arena network condition timed out")
+		push_error("%s timed out (round=%d, serial=%d, status=%s)" % [description, arena.round_id, arena.last_serial, arena.status_message])
 		get_tree().quit(1)
 
 func request_stage(number: int) -> void:
@@ -54,8 +54,9 @@ func client_flow() -> void:
 	check(arena.selected_arena=="forge" and arena.arena_revision==1,"late join receives the host's selected arena")
 	check(not arena.select_arena("garden") and arena.selected_arena=="forge","client cannot change the host's arena")
 	await request_stage(1)
+	var valve_serial = arena.last_serial
 	arena.request_interaction()
-	await get_tree().create_timer(.25).timeout
+	await wait_for(func():return arena.last_serial>valve_serial and arena.rules.valves[0]>arena.rules.clock+6, "valve snapshot")
 	check(arena.rules.valves[0]>arena.rules.clock+6,"client E activates a valve on the server and receives its cooldown")
 	await request_stage(2)
 	arena.server_interaction.rpc_id(1,arena.round_id-1)
@@ -63,8 +64,11 @@ func client_flow() -> void:
 	check(arena.rules.valves[1]==0,"stale-round interaction cannot activate the other valve")
 	await request_stage(3)
 	check(arena.selected_arena=="garden" and arena.rules.marks.has(id),"arena swap carries the new scene and live curse state")
+	var flower_serial = arena.last_serial
 	arena.request_interaction()
-	await get_tree().create_timer(.25).timeout
+	# Command replies and disposable state snapshots arrive independently.
+	# Wait for the post-interaction snapshot, not a fixed wall-clock delay.
+	await wait_for(func():return arena.last_serial>flower_serial and not arena.rules.marks.has(id) and arena.actors[id].hp==58 and arena.rules.flowers[0]>arena.rules.clock+10, "flower snapshot")
 	check(not arena.rules.marks.has(id) and arena.actors[id].hp==58,"client flower interaction purifies and heals authoritatively")
 	check(arena.rules.flowers[0]>arena.rules.clock+10,"flower reuse timer is replicated")
 	var serial=arena.last_serial
