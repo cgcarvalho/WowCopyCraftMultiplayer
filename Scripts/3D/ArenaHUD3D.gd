@@ -43,6 +43,7 @@ var static_signature: Array = []
 var static_refresh_count = 0
 var quality_picker: OptionButton
 var adventure: Control
+var home: Control
 var tips: Label
 
 func _ready() -> void:
@@ -203,64 +204,9 @@ func _ready() -> void:
 	resize_layout()
 
 func build_menu() -> void:
-	menu = PanelContainer.new()
-	menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	menu.offset_left = -280
-	menu.offset_right = 280
-	menu.offset_top = -265
-	menu.offset_bottom = 265
-	root.add_child(menu)
-	menu.theme = root.theme.duplicate()
-	for state in ["normal","hover","pressed","disabled"]:
-		var compact = root.theme.get_stylebox(state,"Button").duplicate()
-		compact.content_margin_top = 8
-		compact.content_margin_bottom = 8
-		menu.theme.set_stylebox(state,"Button",compact)
-	menu_box = VBoxContainer.new()
-	menu_box.add_theme_constant_override("separation", 6)
-	menu.add_child(menu_box)
-	menu_box.add_child(label("WORLD OF COPYCRAFT / 3D", 14, Color("e8c593")))
-	hero_selector = HBoxContainer.new()
-	menu_box.add_child(hero_selector)
-	hero_selector.add_child(button("‹", func(): cycle_hero(-1)))
-	hero_title = label("", 26)
-	hero_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hero_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hero_selector.add_child(hero_title)
-	hero_selector.add_child(button("›", func(): cycle_hero(1)))
-	skin_picker = preload("res://Scripts/3D/SkinPicker3D.gd").new()
-	skin_picker.name = "SkinPicker"
-	menu_box.add_child(skin_picker)
-	skin_picker.skin_selected.connect(func(id: String): arena.select_skin(id))
-	hero_details = label("", 14)
-	hero_details.custom_minimum_size = Vector2(0, 92)
-	hero_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	menu_box.add_child(hero_details)
-	talent_button=button("Especialização e talentos",func():talent_panel.open())
-	talent_button.name="TalentButton";menu_box.add_child(talent_button)
-	arena_menu = build_arena_picker(menu_box)
-	arena_menu.name = "ArenaMenu"
-	var play_row = HBoxContainer.new()
-	menu_box.add_child(play_row)
-	var solo = button("Jogar solo",func():arena.prepare_build();arena.start_solo())
-	solo.name = "SoloButton"
-	solo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	play_row.add_child(solo)
-	var host = button("Criar sala para quatro",func():arena.prepare_build();arena.host_game())
-	host.name = "HostButton"
-	host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	play_row.add_child(host)
-	address = LineEdit.new()
-	address.text = "127.0.0.1"
-	address.placeholder_text = "IP do anfitrião"
-	address.max_length = 253
-	address.tooltip_text = "Na mesma máquina: 127.0.0.1. Na rede local: IP do anfitrião. UDP 8083."
-	menu_box.add_child(address)
-	menu_box.add_child(button("Entrar na sala",func():arena.prepare_build();arena.join_game(address.text)))
-	var return_button = button("Voltar ao jogo 2D", func(): arena.return_to_2d())
-	return_button.name = "Return2D"
-	menu_box.add_child(return_button)
-	menu_box.add_child(label("%d heróis • %d arenas • WASD + 1/2/3/R • UDP 8083" % [HeroCatalog3D.ORDER.size(), ArenaCatalog3D.IDS.size()], 12, Color("a5b3c0")))
+	home = preload("res://Scripts/3D/HomeScreen3D.gd").new()
+	home.hud = self
+	root.add_child(home)
 	var lobby_choices = HBoxContainer.new()
 	lobby_choices.name = "LobbyChoices"
 	lobby_choices.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -354,6 +300,7 @@ func refresh_static() -> void:
 	if arena.phase=="active" and talent_panel.visible:talent_panel.hide()
 	lobby_talent_button.disabled=arena.phase=="active"
 	menu.visible = arena.phase == "menu"
+	bottom.visible = not menu.visible
 	header.visible = not menu.visible
 	skill_bar.visible = arena.phase == "active"
 	start_button.visible = arena.phase in ["lobby", "victory", "defeat"] and arena.multiplayer.is_server()
@@ -378,23 +325,7 @@ func refresh_static() -> void:
 		picker.disabled = not arena.multiplayer.is_server() or arena.phase == "active"
 	arena_description.text = ArenaCatalog3D.definition(arena.selected_arena).description if arena.multiplayer.is_server() else "Arena definida pelo anfitrião"
 	arena_status.visible = arena.phase != "menu"
-	var selected: Dictionary = HeroCatalog3D.HEROES[arena.selected_hero]
-	if not arena.selected_builds.has(arena.selected_hero):selected_build=TalentTree3D.default_build(arena.selected_hero)
-	talent_button.text="Talentos • "+TalentTree3D.title(selected_build)
-	hero_title.text = selected.name + "  %d/%d" % [HeroCatalog3D.ORDER.find(arena.selected_hero) + 1, HeroCatalog3D.ORDER.size()]
-	var descriptions: Array[String] = []
-	for id in (selected.skills if selected_build.is_empty() else TalentTree3D.skills(selected_build)):
-		descriptions.append(HeroCatalog3D.ability(id).name)
-	hero_details.text = selected.role + "\n" + HeroCatalog3D.passive(arena.selected_hero).summary + "\n\n1 • " + descriptions[0] + "    2 • " + descriptions[1] + "\n3 • " + descriptions[2] + "    R • " + descriptions[3]
-	if not selected_build.is_empty():
-		var tree=TalentTree3D.TREES[selected_build.spec]
-		hero_details.text=tree.name+" • "+tree.role+"\n\n1 • "+descriptions[0]+"    2 • "+descriptions[1]+"\n3 • "+descriptions[2]+"    R • "+descriptions[3]
-		hero_details.tooltip_text=tree.mechanic
-		hero_details.mouse_filter=Control.MOUSE_FILTER_PASS
-	menu.size = Vector2(minf(560, maxf(420, root.size.x * .54)), maxf(530, menu.get_combined_minimum_size().y))
-	menu.position = (root.size - menu.size) * 0.5
-	if root.size.x >= 760:
-		menu.position.x = 24
+	home.refresh()
 
 func _process(delta: float) -> void:
 	arena.dot_status.refresh(arena)

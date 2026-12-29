@@ -1,0 +1,35 @@
+{
+	"captures": [
+		"home-1280x720.png",
+		"home-1920x1080.png",
+		"home-960x540.png",
+		"home-800x600.png",
+		"aurora.png",
+		"join-ip.png",
+		"options.png",
+		"builds.png",
+		"talents.png",
+		"practice.png",
+		"returned-home.png"
+	],
+	"device": "NVIDIA GeForce RTX 3070",
+	"renderer": "forward_plus",
+	"resolutions": [
+		[
+			1280,
+			720
+		],
+		[
+			1920,
+			1080
+		],
+		[
+			960,
+			540
+		],
+		[
+			800,
+			600
+		]
+	]
+}

@@ -16,6 +16,7 @@ func _ready() -> void:
 	arena.hud.talent_button.pressed.emit()
 	var panel=arena.hud.talent_panel
 	check(panel.visible and panel.node_buttons.size()==6,"normal menu button opens a real six-node talent tree")
+	await frames() # Let the modal establish keyboard focus before simulating a pointer hover.
 	panel.node_buttons[0].mouse_entered.emit()
 	await get_tree().create_timer(.18).timeout
 	check(panel.tip.visible and panel.tip_body.text==panel.node_buttons[0].description,"hover reveals the talent's description in its tooltip")

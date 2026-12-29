@@ -20,6 +20,7 @@ var tip_detail: Label
 var tip_state: Label
 var tip_tile: Button
 var tip_timer: Timer
+var previous_focus: Control
 
 func _ready() -> void:
 	name="TalentPanel"
@@ -35,7 +36,10 @@ func _ready() -> void:
 	tip_timer=Timer.new();tip_timer.one_shot=true;tip_timer.wait_time=0.14;add_child(tip_timer)
 	tip_timer.timeout.connect(func():if is_instance_valid(tip_tile):show_tip(tip_tile))
 	resized.connect(arrange)
-	visibility_changed.connect(func():if not visible:hide_tip())
+	visibility_changed.connect(func():
+		if not visible:
+			hide_tip()
+			if arena.hud!=null: arena.hud.home.restore_focus.call_deferred(previous_focus))
 	hide()
 
 func box(background: Color,border: Color,width: int,padding: int = 0) -> StyleBoxFlat:
@@ -52,11 +56,13 @@ func arrange() -> void:
 
 func open() -> void:
 	if arena.phase=="active":return
+	previous_focus=get_viewport().gui_get_focus_owner()
 	hero=arena.selected_hero
 	var build=arena.selected_builds.get(hero,{})
 	chosen_spec=build.get("spec",TalentTree3D.branches(hero)[0])
 	choices=build.get("choices",TalentTree3D.default_choices(chosen_spec)).duplicate()
 	show();arrange()
+	content.find_child("Branch_"+chosen_spec,true,false).grab_focus.call_deferred()
 
 func text(value: String,font: int = 13,color: Color = Color("c2ced9")) -> Label:
 	var label=Label.new();label.text=value;label.autowrap_mode=TextServer.AUTOWRAP_OFF

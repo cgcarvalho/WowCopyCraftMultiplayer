@@ -1,0 +1,27 @@
+{
+  "godot": "C:/Users/Fabio/Downloads/Godot_v4.7.1-stable_win64.exe/Godot_v4.7.1-stable_win64_console.exe",
+  "results": [
+    {
+      "suite": "home_screen_3d",
+      "network": false,
+      "checks": 100,
+      "error": null,
+      "seconds": 4.101
+    },
+    {
+      "suite": "adventure_3d",
+      "network": false,
+      "checks": 78,
+      "error": null,
+      "seconds": 1.321
+    },
+    {
+      "suite": "entry_3d",
+      "network": false,
+      "checks": 10,
+      "error": null,
+      "seconds": 1.041
+    }
+  ],
+  "checks": 188
+}

@@ -43,8 +43,8 @@ func update(arena: Node3D, delta: float) -> void:
 	var camera: Camera3D = arena.camera
 	if arena.phase == "menu":
 		reset(arena.zoom)
-		camera.position = Vector3(0, 5.5, 9)
-		camera.look_at(Vector3(0, 1, 1))
+		camera.position = Vector3(0, 3.2, 7)
+		camera.look_at(Vector3(0, 1.2, 0))
 		return
 	var actor = arena.actors.get(arena.multiplayer.get_unique_id())
 	var instance = actor.get_instance_id() if actor != null else 0

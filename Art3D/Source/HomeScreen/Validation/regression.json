@@ -1,0 +1,307 @@
+{
+  "godot": "C:/Users/Fabio/Downloads/Godot_v4.7.1-stable_win64.exe/Godot_v4.7.1-stable_win64_console.exe",
+  "results": [
+    {
+      "suite": "home_screen_3d",
+      "network": false,
+      "checks": 99,
+      "error": null,
+      "seconds": 3.819
+    },
+    {
+      "suite": "adventure_3d",
+      "network": false,
+      "checks": 78,
+      "error": null,
+      "seconds": 1.325
+    },
+    {
+      "suite": "effekseer_3d",
+      "network": false,
+      "checks": 332,
+      "error": null,
+      "seconds": 1.603
+    },
+    {
+      "suite": "optimization_3d",
+      "network": false,
+      "checks": 51,
+      "error": null,
+      "seconds": 1.506
+    },
+    {
+      "suite": "rig_deformation_3d",
+      "network": false,
+      "checks": 199,
+      "error": null,
+      "seconds": 15.857
+    },
+    {
+      "suite": "motion_camera_3d",
+      "network": false,
+      "checks": 93,
+      "error": null,
+      "seconds": 1.241
+    },
+    {
+      "suite": "lulu_skins_3d",
+      "network": false,
+      "checks": 248,
+      "error": null,
+      "seconds": 2.154
+    },
+    {
+      "suite": "lulu_kits_3d",
+      "network": false,
+      "checks": 132,
+      "error": null,
+      "seconds": 1.418
+    },
+    {
+      "suite": "charger_kits_3d",
+      "network": false,
+      "checks": 192,
+      "error": null,
+      "seconds": 1.532
+    },
+    {
+      "suite": "charger_skins_3d",
+      "network": false,
+      "checks": 135,
+      "error": null,
+      "seconds": 13.445
+    },
+    {
+      "suite": "aurora_skins_3d",
+      "network": false,
+      "checks": 127,
+      "error": null,
+      "seconds": 7.154
+    },
+    {
+      "suite": "aurora_kits_3d",
+      "network": false,
+      "checks": 118,
+      "error": null,
+      "seconds": 1.32
+    },
+    {
+      "suite": "specializations_3d",
+      "network": false,
+      "checks": 431,
+      "error": null,
+      "seconds": 1.883
+    },
+    {
+      "suite": "specialization_mechanics_3d",
+      "network": false,
+      "checks": 42,
+      "error": null,
+      "seconds": 1.415
+    },
+    {
+      "suite": "talent_ui_3d",
+      "network": false,
+      "checks": 551,
+      "error": null,
+      "seconds": 22.408
+    },
+    {
+      "suite": "gandalfalo_3d",
+      "network": false,
+      "checks": 46,
+      "error": null,
+      "seconds": 1.141
+    },
+    {
+      "suite": "shadow_bolt_3d",
+      "network": false,
+      "checks": 31,
+      "error": null,
+      "seconds": 1.04
+    },
+    {
+      "suite": "cast_bar_3d",
+      "network": false,
+      "checks": 124,
+      "error": null,
+      "seconds": 3.359
+    },
+    {
+      "suite": "skill_icons_3d",
+      "network": false,
+      "checks": 120,
+      "error": null,
+      "seconds": 5.206
+    },
+    {
+      "suite": "dot_timers_3d",
+      "network": false,
+      "checks": 35,
+      "error": null,
+      "seconds": 1.134
+    },
+    {
+      "suite": "health_bars_3d",
+      "network": false,
+      "checks": 33,
+      "error": null,
+      "seconds": 1.144
+    },
+    {
+      "suite": "arenas_3d",
+      "network": false,
+      "checks": 73,
+      "error": null,
+      "seconds": 1.139
+    },
+    {
+      "suite": "locomotion_3d",
+      "network": false,
+      "checks": 125,
+      "error": null,
+      "seconds": 1.233
+    },
+    {
+      "suite": "jefferson_3d",
+      "network": false,
+      "checks": 36,
+      "error": null,
+      "seconds": 1.051
+    },
+    {
+      "suite": "combat_animations_3d",
+      "network": false,
+      "checks": 80,
+      "error": null,
+      "seconds": 1.228
+    },
+    {
+      "suite": "roster_3d",
+      "network": false,
+      "checks": 85,
+      "error": null,
+      "seconds": 1.415
+    },
+    {
+      "suite": "arena_3d",
+      "network": false,
+      "checks": 64,
+      "error": null,
+      "seconds": 1.044
+    },
+    {
+      "suite": "entry_3d",
+      "network": false,
+      "checks": 10,
+      "error": null,
+      "seconds": 1.045
+    },
+    {
+      "suite": "snapshot_chunks_3d_network",
+      "network": true,
+      "checks": 10,
+      "error": null,
+      "seconds": 8.367
+    },
+    {
+      "suite": "lulu_skins_3d_network",
+      "network": true,
+      "checks": 20,
+      "error": null,
+      "seconds": 4.007
+    },
+    {
+      "suite": "lulu_kits_3d_network",
+      "network": true,
+      "checks": 18,
+      "error": null,
+      "seconds": 6.531
+    },
+    {
+      "suite": "charger_kits_3d_network",
+      "network": true,
+      "checks": 17,
+      "error": null,
+      "seconds": 11.602
+    },
+    {
+      "suite": "charger_skins_3d_network",
+      "network": true,
+      "checks": 20,
+      "error": null,
+      "seconds": 20.674
+    },
+    {
+      "suite": "aurora_skins_3d_network",
+      "network": true,
+      "checks": 20,
+      "error": null,
+      "seconds": 8.637
+    },
+    {
+      "suite": "aurora_kits_3d_network",
+      "network": true,
+      "checks": 22,
+      "error": null,
+      "seconds": 13.549
+    },
+    {
+      "suite": "specializations_3d_network",
+      "network": true,
+      "checks": 54,
+      "error": null,
+      "seconds": 22.065
+    },
+    {
+      "suite": "gandalfalo_3d_network",
+      "network": true,
+      "checks": 17,
+      "error": null,
+      "seconds": 6.888
+    },
+    {
+      "suite": "cast_bar_3d_network",
+      "network": true,
+      "checks": 15,
+      "error": null,
+      "seconds": 4.302
+    },
+    {
+      "suite": "dot_timers_3d_network",
+      "network": true,
+      "checks": 12,
+      "error": null,
+      "seconds": 5.788
+    },
+    {
+      "suite": "arenas_3d_network",
+      "network": true,
+      "checks": 24,
+      "error": null,
+      "seconds": 4.754
+    },
+    {
+      "suite": "roster_3d_network",
+      "network": true,
+      "checks": 42,
+      "error": null,
+      "seconds": 15.676
+    },
+    {
+      "suite": "arena_3d_network",
+      "network": true,
+      "checks": 55,
+      "error": null,
+      "seconds": 12.62
+    },
+    {
+      "suite": "adventure_3d_network",
+      "network": true,
+      "checks": 66,
+      "error": null,
+      "seconds": 12.92
+    }
+  ],
+  "checks": 4102
+}

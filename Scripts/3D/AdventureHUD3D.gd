@@ -6,7 +6,6 @@ var library: PanelContainer
 var report_panel: PanelContainer
 var library_box: VBoxContainer
 var report_text: RichTextLabel
-var mode_picker: OptionButton
 var meter: Control
 var party: VBoxContainer
 var party_buttons: Dictionary = {}
@@ -20,27 +19,23 @@ var name_edit: LineEdit
 var selected_slot = 0
 var damage_toggle: CheckButton
 var scrim: ColorRect
-var compact_menu = false
+var modal_focus_owner: Control
+var active_modal: Control
 var refill_button: Button
 var stop_button: Button
+var settings_title: Label
+var settings_notice: Label
+var settings_close: Button
 
 func _ready() -> void:
 	arena = hud.arena
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scrim = ColorRect.new(); scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); scrim.color = Color(0,0,0,.55); scrim.mouse_filter = Control.MOUSE_FILTER_STOP; scrim.z_index = 19; scrim.hide(); add_child(scrim)
-	var choice_row = HBoxContainer.new(); choice_row.name = "GameModeAndBuilds"
-	hud.menu_box.add_child(choice_row); hud.menu_box.move_child(choice_row,hud.arena_menu.get_index()+1)
-	mode_picker = OptionButton.new(); mode_picker.name = "GameMode"; mode_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for title in arena.director.TITLES: mode_picker.add_item(title)
-	mode_picker.item_selected.connect(func(index): arena.director.select_mode(arena.director.MODES[index]))
-	choice_row.add_child(mode_picker)
-	choice_row.add_child(hud.button("Builds salvas",open_library))
-	hud.hero_details.custom_minimum_size.y = 72
 	settings = panel(440); var settings_box = column(settings)
-	settings_box.add_child(hud.label("OPÇÕES DA PARTIDA",21))
+	settings_title=hud.label("OPÇÕES",21); settings_box.add_child(settings_title)
 	hud.camera_shake.reparent(settings_box); hud.quality_picker.reparent(settings_box)
-	settings_box.add_child(hud.label("O combate online continua enquanto este menu está aberto.",12))
+	settings_notice=hud.label("",12); settings_box.add_child(settings_notice)
 	refill_button = hud.button("Treino: restaurar vida, recurso e recargas",func(): arena.director.refill_practice(1)); settings_box.add_child(refill_button)
 	damage_toggle = CheckButton.new(); damage_toggle.text = "Treino: simular dano recebido"; damage_toggle.toggled.connect(func(enabled): arena.director.practice_damage=enabled); settings_box.add_child(damage_toggle)
 	stop_button = hud.button("Encerrar treino e ver relatório",func():
@@ -49,7 +44,7 @@ func _ready() -> void:
 	settings_box.add_child(hud.button("Builds salvas",open_library))
 	settings_box.add_child(hud.label("WASD mover • 1/2/3/R skills • F interromper\nM marcar chão • E interagir/resgatar • Roda zoom",12))
 	hud.leave_button.reparent(settings_box)
-	settings_box.add_child(hud.button("Continuar • Esc",toggle_settings))
+	settings_close=hud.button("Fechar • Esc",toggle_settings); settings_box.add_child(settings_close)
 	var options = hud.button("Opções • Esc",toggle_settings); options.name = "OptionsButton"; hud.room_status.get_parent().add_child(options)
 	library = panel(500); library_box = column(library)
 	report_panel = panel(650); var report_box = column(report_panel)
@@ -73,7 +68,7 @@ func _ready() -> void:
 		blessing_row.add_child(button); blessing_buttons[id] = button
 
 func panel(width: float) -> PanelContainer:
-	var value = PanelContainer.new(); value.name = "AdventurePanel"; value.custom_minimum_size.x = width; value.mouse_filter = Control.MOUSE_FILTER_STOP; value.z_index = 20; value.hide(); add_child(value); return value
+	var value = PanelContainer.new(); value.name = "AdventurePanel"; value.custom_minimum_size.x = width; value.set_meta("preferred_width",width); value.mouse_filter = Control.MOUSE_FILTER_STOP; value.z_index = 20; value.hide(); add_child(value); return value
 
 func column(parent: Control) -> VBoxContainer:
 	var box = VBoxContainer.new(); box.add_theme_constant_override("separation",8); parent.add_child(box); return box
@@ -83,11 +78,14 @@ func has_modal() -> bool: return settings.visible or library.visible or report_p
 func toggle_settings() -> void:
 	if report_panel.visible: report_panel.hide(); return
 	if library.visible: library.hide(); return
+	if not settings.visible: modal_focus_owner=get_viewport().gui_get_focus_owner()
 	settings.visible = not settings.visible
 	if settings.visible: arena.local_attacking = false; arena.command_queue.clear(arena.multiplayer.get_unique_id())
 
 func open_library() -> void:
 	if arena.phase == "active": return
+	if not has_modal(): modal_focus_owner=get_viewport().gui_get_focus_owner()
+	active_modal=null # Saving rebuilds the visible panel; establish focus on its new controls.
 	settings.hide()
 	for child in library_box.get_children(): library_box.remove_child(child); child.queue_free()
 	var hero: String = arena.selected_hero
@@ -118,6 +116,7 @@ func save_slot() -> void:
 	open_library()
 
 func open_report() -> void:
+	if not has_modal(): modal_focus_owner=get_viewport().gui_get_focus_owner()
 	settings.hide()
 	var report: Dictionary = arena.director.metrics.report
 	if report.is_empty():
@@ -151,26 +150,17 @@ func refresh_party() -> void:
 
 func _process(_delta: float) -> void:
 	if arena == null: return
-	var next_compact = size.y<650
-	if compact_menu != next_compact:
-		compact_menu = next_compact
-		for state in ["normal","hover","pressed","disabled"]:
-			var style = hud.menu.theme.get_stylebox(state,"Button").duplicate()
-			style.content_margin_top = 4 if compact_menu else 8; style.content_margin_bottom = style.content_margin_top
-			hud.menu.theme.set_stylebox(state,"Button",style)
-		var field = hud.root.theme.get_stylebox("normal","LineEdit").duplicate()
-		field.content_margin_top = 4 if compact_menu else 12; field.content_margin_bottom = field.content_margin_top
-		hud.menu.theme.set_stylebox("normal","LineEdit",field)
-		hud.menu_box.add_theme_constant_override("separation",4 if compact_menu else 6)
-		hud.hero_details.custom_minimum_size.y = 60 if compact_menu else 72
 	var director = arena.director
+	settings_title.text = "OPÇÕES" if arena.phase=="menu" else "OPÇÕES DA PARTIDA"
+	settings_notice.text = "Ajuste a apresentação do jogo neste computador." if arena.phase=="menu" else "O combate online continua enquanto este menu está aberto."
+	settings_close.text = "Fechar • Esc" if arena.phase=="menu" else "Continuar • Esc"
+	hud.leave_button.visible = arena.phase!="menu"
 	scrim.visible = has_modal()
+	update_modal_focus()
 	hud.tips.visible = arena.phase!="active"
 	if arena.phase=="active": hud.arena_status.visible = not arena.rules.hazards.is_empty() or arena.rules.ward_active() or arena.rules.stage in ["waves","event"] or (arena.selected_arena=="forge" and arena.rules.valves.any(func(until): return float(until)>arena.rules.clock))
 	if director.mode=="expedition" and director.started:
 		hud.arena_menu.disabled = true; hud.arena_lobby.disabled = true
-	mode_picker.select(director.MODES.find(director.mode))
-	mode_picker.disabled = not arena.multiplayer.is_server() or arena.phase == "active"
 	var player = arena.actors.get(arena.multiplayer.get_unique_id())
 	meter.refresh(player); meter.visible = meter.visible and arena.phase=="active"
 	hud.bottom.offset_top = -maxf(232,hud.bottom.get_combined_minimum_size().y+16)
@@ -198,9 +188,28 @@ func _process(_delta: float) -> void:
 		if arena.phase in ["menu","active"]: report_panel.hide(); library.hide()
 		last_phase = arena.phase
 	for value in [settings,library,report_panel]:
-		var width = minf(value.custom_minimum_size.x,maxf(280,size.x-32))
+		var width = minf(float(value.get_meta("preferred_width")),maxf(280,size.x-32))
 		value.custom_minimum_size.x = width
 		value.size = Vector2(width,value.get_combined_minimum_size().y)
 		value.position = ((size-value.size)*.5).round()
 	blessing_row.size = blessing_row.get_combined_minimum_size()
 	blessing_row.position = Vector2((size.x-blessing_row.size.x)*.5,size.y*.5+116)
+
+func update_modal_focus() -> void:
+	var panel: Control = report_panel if report_panel.visible else (library if library.visible else (settings if settings.visible else null))
+	if panel==active_modal: return
+	active_modal=panel
+	if panel==null:
+		if arena.phase=="menu": hud.home.restore_focus.call_deferred(modal_focus_owner)
+		elif is_instance_valid(modal_focus_owner) and modal_focus_owner.is_visible_in_tree(): modal_focus_owner.grab_focus.call_deferred()
+		modal_focus_owner=null
+		return
+	var controls: Array[Control] = []
+	for child in panel.find_children("*","Control",true,false):
+		if child is BaseButton and not child.disabled or child is LineEdit:
+			child.focus_mode=Control.FOCUS_ALL
+			if child.is_visible_in_tree(): controls.append(child)
+	for index in controls.size():
+		controls[index].focus_next=controls[(index+1)%controls.size()].get_path()
+		controls[index].focus_previous=controls[posmod(index-1,controls.size())].get_path()
+	if not controls.is_empty(): controls[0].grab_focus.call_deferred()

@@ -149,6 +149,7 @@ func apply_remote_arena(id: String, revision: int) -> bool:
 
 func connected() -> void:
 	connection_pending = false
+	if hud!=null: hud.home.remember_address()
 	choose_hero.rpc_id(1, selected_hero, selected_builds.get(selected_hero,{}), skin_for(selected_hero))
 	message("Conectado. Aguardando o anfitrião.")
 
@@ -244,7 +245,7 @@ func show_preview() -> void:
 		remove_child(selection_preview)
 		selection_preview.queue_free()
 	selection_preview = HeroCatalog3D.instantiate_model(selected_hero, skin_for(selected_hero))
-	selection_preview.position = Vector3(3.1, 0, 1)
+	selection_preview.position = Vector3(2.0, 0, 1)
 	selection_preview.rotation.y = PI - 0.35
 	selection_preview.scale = Vector3.ONE * (3.0 if selected_hero == "Aurora" else 1.8)
 	add_child(selection_preview)
@@ -867,6 +868,10 @@ func update_camera(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not presentation_enabled:return
+	if event.is_action_pressed("ui_cancel") and hud.home.join_panel.visible:
+		hud.home.close_join()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel") and aiming_skill.is_empty():
 		hud.adventure.toggle_settings()
 		get_viewport().set_input_as_handled()
@@ -966,9 +971,6 @@ func disconnect_game(reason: String = "") -> void:
 	clear_effects()
 	message(reason)
 
-func return_to_2d() -> void:
-	disconnect_game()
-	get_tree().change_scene_to_file("res://Main.tscn")
 
 func _exit_tree() -> void:
 	camera_rig.restore_occlusion()

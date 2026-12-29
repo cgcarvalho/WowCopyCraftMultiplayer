@@ -1,6 +1,6 @@
 extends RefCounted
 
-# Scoped to the 3D arena: returning to 2D restores the caller's viewport settings.
+# Scoped to the 3D arena: leaving the arena restores the caller's viewport settings.
 const VIEWPORT_PROPERTIES = ["msaa_3d", "screen_space_aa", "use_taa", "anisotropic_filtering_level", "mesh_lod_threshold"]
 const PROFILE_PATH = "user://graphics_3d.cfg"
 const IDS = ["low","balanced","high"]

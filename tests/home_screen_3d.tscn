@@ -1,0 +1,4 @@
+[gd_scene load_steps=2 format=3]
+[ext_resource type="Script" path="res://tests/home_screen_3d.gd" id="1"]
+[node name="HomeScreen3DChecks" type="Node"]
+script = ExtResource("1")

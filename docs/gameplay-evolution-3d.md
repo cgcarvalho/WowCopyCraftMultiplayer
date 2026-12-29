@@ -1,9 +1,10 @@
 # Evolução integrada do protótipo 3D
 
-Na seleção 3D, escolha **Encontro avulso**, **Expedição cooperativa** ou
-**Campo de treinamento**. Os três modos usam os personagens, skins e talentos
-existentes. **Criar sala para quatro** abre a sala no mesmo UDP 8083; os aliados
-continuam entrando pelo IP do anfitrião.
+Na tela inicial, os cartões **Arena**, **Expedição** e **Treino** selecionam
+os três modos. Todos usam os personagens, skins e talentos existentes.
+**Criar sala** abre uma sala para até quatro jogadores em UDP 8083; os aliados
+usam **Entrar por IP** para abrir a janela de conexão. O projeto inicia direto
+em 3D, com carrossel, skins e builds no mesmo painel, sem rolagem.
 
 ## Combate e interface
 

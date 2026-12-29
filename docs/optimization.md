@@ -1,5 +1,9 @@
 **Optimization and refactoring pass**
 
+Historical report: the 2D session UI and floating-number optimizations below
+refer to the earlier shared project. That gameplay code is now retired; the active
+project boots directly into 3D. See [the current entry and UI](home-screen-3d.md).
+
 The pass preserves the approved character meshes, textures, combat rules and
 animation contacts. It reduces repeated work and separates the parts that change
 at different rates. The source baseline is commit `13233fc`.

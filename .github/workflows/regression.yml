@@ -35,6 +35,7 @@ jobs:
           echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
       - name: Validate asset tooling and manifest
         run: |
+          python tools/verify_3d_entry.py --report reports/entry.json
           python tools/asset_pipeline/profiles.py --check
           python tests/test_asset_pipeline.py
           python tools/asset_pipeline/audit_assets.py --report reports/assets.json

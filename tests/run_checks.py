@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run combat/session regressions and optional two-process ENet suites."""
+"""Run 3D gameplay regressions and optional multi-process ENet suites."""
 import argparse
 import fnmatch
 import json
@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 PROJECT = Path(__file__).resolve().parents[1]
 LOG_DIR = None
 OFFLINE = [
+    ('home_screen_3d', 'Home screen 3D failures: 0'),
     ('adventure_3d', 'Adventure 3D failures: 0'),
     ('effekseer_3d', 'Effekseer 3D failures: 0'),
     ('optimization_3d', 'Optimization 3D failures: 0'),
@@ -43,25 +44,6 @@ OFFLINE = [
     ('roster_3d', '3D roster failures: 0'),
     ('arena_3d', 'Arena 3D failures: 0'),
     ('entry_3d', '3D entry failures: 0'),
-    ('regression', 'Failures: 0'),
-    ('boss_fight', 'Boss fight failures: 0'),
-    ('jefferson_tactics', 'Jefferson tactics failures: 0'),
-    ('jefferson_animations', 'Jefferson animation failures: 0'),
-    ('dot_presentation', 'DoT presentation failures: 0'),
-    ('hero_classes', 'Hero class failures: 0'),
-    ('session_loop', 'Session loop failures: 0'),
-    ('talents_report', 'Talents report failures: 0'),
-    ('skill_tooltips', 'Skill tooltip failures: 0'),
-    ('selection_carousel', 'Selection carousel failures: 0'),
-    ('arena_view', 'Arena view failures: 0'),
-    ('arenas', 'Arena failures: 0'),
-    ('autoattack_resume', 'Autoattack resume failures: 0'),
-    ('warrior_animations', 'Warrior animation failures: 0'),
-    ('passive_clarity', 'Passive clarity failures: 0'),
-    ('fluid_combat', 'Fluid combat failures: 0'),
-    ('engineer', 'Engineer failures: 0'),
-    ('masteries_minions', 'Mastery and minion failures: 0'),
-    ('dual_warrior', 'Dual warrior failures: 0'),
 ]
 NETWORK = [
     ('snapshot_chunks_3d_network', 'CHUNKS3D_NETWORK'),
@@ -78,14 +60,6 @@ NETWORK = [
     ('arenas_3d_network', 'ARENAS3D_NETWORK'),
     ('roster_3d_network', 'ROSTER3D_NETWORK'),
     ('arena_3d_network', 'ARENA3D_NETWORK'),
-    ('boss_network', 'NETWORK'),
-    ('class_network', 'CLASS_NETWORK'),
-    ('session_network', 'SESSION_NETWORK'),
-    ('warrior_animation_network', 'WARRIOR_ANIMATION'),
-    ('passive_network', 'PASSIVE_NETWORK'),
-    ('fluid_network', 'FLUID_NETWORK'),
-    ('arena_network', 'ARENA_NETWORK'),
-    ('engineer_network', 'ENGINEER_NETWORK'),
 ]
 
 
@@ -169,10 +143,6 @@ def main():
         jobs.extend((scene, prefix, {}) for scene, prefix in NETWORK)
         jobs.extend([
             ('adventure_3d_network', 'ADVENTURE3D_NETWORK', {'clients':3,'late_client_marker':'ADVENTURE3D_NETWORK_LATE_READY'}),
-            ('party_report_network', 'PARTY_REPORT', {'clients':3}),
-            ('conductors_network', 'RUNES_NETWORK', {'clients':3,'late_client_marker':'RUNES_NETWORK_LATE_READY'}),
-            ('masteries_minions_network', 'MINIONS_NETWORK', {'clients':3,'late_client_marker':'MINIONS_NETWORK_LATE_READY'}),
-            ('dual_warrior_network', 'DUAL_NETWORK', {'clients':2,'late_client_marker':'DUAL_NETWORK_LATE_READY'}),
         ])
     jobs = [job for job in jobs if not args.suite or any(fnmatch.fnmatchcase(job[0], pattern) for pattern in args.suite)]
     if not jobs:parser.error('No suites match the selection')
