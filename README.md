@@ -2,6 +2,9 @@
 
 Protótipo multiplayer validado com Godot 4.7.1 (GDScript / Forward Plus).
 
+O plugin **Effekseer 1.80.5.1** está instalado e habilitado para efeitos 2D/3D.
+Veja [como importar e reproduzir efeitos](docs/effekseer.md).
+
 ## Protótipo 3D — sete heróis e seis arenas
 
 Os sete heróis têm materiais PBR, ataques próprios e **15 especializações**, com
