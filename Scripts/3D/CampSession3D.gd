@@ -51,6 +51,7 @@ func ready_count() -> int:
 
 func can_launch() -> bool:
 	if not active() or not arena.pending_hero.is_empty(): return false
+	if arena.online.active() and (arena.online.reconnecting() or not arena.online.peer.suspended.is_empty()): return false
 	var players=arena.actors.values().filter(func(actor): return not actor.enemy)
 	return not players.is_empty() and players.all(func(actor): return ready.get(actor.actor_id,false))
 

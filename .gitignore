@@ -5,6 +5,7 @@
 # Python verification runner
 __pycache__/
 reports/
+/relay/node_modules/
 
 # Blender working backups (editable .blend sources are versioned)
 *.blend1

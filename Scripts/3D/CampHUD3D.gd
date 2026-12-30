@@ -25,6 +25,7 @@ var was_active=false
 var roster_signature: Array=[]
 var world_names: Dictionary={}
 var layout_signature: Array=[]
+var room_button: Button
 
 func label(value: String, font: int=14, color: Color=Color("e6e8e2")) -> Label:
 	var result=Label.new(); result.text=value; result.add_theme_font_size_override("font_size",font); result.add_theme_color_override("font_color",color); result.mouse_filter=Control.MOUSE_FILTER_IGNORE; return result
@@ -37,6 +38,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); mouse_filter=Control.MOUSE_FILTER_IGNORE
 	top=HBoxContainer.new(); top.add_theme_constant_override("separation",6); add_child(top)
 	title=label("REFÚGIO DA ÚLTIMA CHAMA",22,Color("edcf95")); title.add_theme_font_override("font",ThemeFactory.heading()); title.size_flags_horizontal=Control.SIZE_EXPAND_FILL; top.add_child(title)
+	room_button=button("",func(): DisplayServer.clipboard_set(arena.online.room_code); arena.message("Código da sala copiado.")); room_button.name="CopyRoomCode"; room_button.tooltip_text="Copiar o código para convidar seus amigos"; room_button.hide(); top.add_child(room_button)
 	for data in [["Talentos",func(): hud.talent_panel.open()],["Builds",func(): hud.adventure.open_library()],["Percurso",open_plan],["Opções",func(): hud.adventure.toggle_settings()],["Sair",func(): arena.disconnect_game()]]:
 		var action=button(data[0],data[1]); action.name="Camp"+data[0]; top.add_child(action)
 	side=PanelContainer.new(); add_child(side); box=VBoxContainer.new(); box.add_theme_constant_override("separation",6); side.add_child(box)
@@ -171,6 +173,8 @@ func _process(_delta: float) -> void:
 		if not is_instance_valid(world_names[id]): world_names.erase(id)
 		else: world_names[id].visible=active
 	if not active: return
+	room_button.visible=arena.online.active() and not arena.online.room_code.is_empty()
+	room_button.text="Sala "+arena.online.room_code
 	if DisplayServer.get_name()!="headless":
 		for actor in arena.actors.values():
 			if actor.enemy: continue

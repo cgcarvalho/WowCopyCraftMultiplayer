@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: wowcopycraft-relay
+    runtime: node
+    plan: free
+    region: virginia
+    branch: feat/godot-3d
+    rootDir: relay
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: 24.15.0
+      - key: NODE_ENV
+        value: production
+      - key: RELAY_SECRET
+        generateValue: true

@@ -47,7 +47,7 @@ func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = fals
 	if actual > 0:
 		arena.effect("impact", source.actor_id, target.actor_id)
 		arena.damage_event(target.position, actual, target.enemy, false, critical)
-		if arena.multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+		if arena.has_network():
 			arena.damage_event.rpc(target.position, actual, target.enemy, false, critical)
 	return actual > 0
 
@@ -66,7 +66,7 @@ func heal(source: Tiagolas3D, recipient: Tiagolas3D, amount: int) -> int:
 	if actual > 0:
 		arena.effect("healing_received",source.actor_id,recipient.actor_id)
 		arena.damage_event(recipient.position, actual, false, true)
-		if arena.multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+		if arena.has_network():
 			arena.damage_event.rpc(recipient.position, actual, false, true)
 	return actual
 

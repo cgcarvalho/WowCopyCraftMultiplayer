@@ -10,6 +10,8 @@ var registered: Dictionary={}
 var acknowledgements: Dictionary={}
 var began=0
 var profile="user://camp-network-%d.cfg" % OS.get_process_id()
+var relay=false
+var code=""
 
 func check(value: bool, text: String) -> void:
 	if value: print("PASS: "+text)
@@ -23,15 +25,20 @@ func until(predicate: Callable) -> void:
 func _ready() -> void:
 	began=Time.get_ticks_msec(); get_window().size=Vector2i(1280,720)
 	server="--server" in OS.get_cmdline_user_args()
+	relay="--relay" in OS.get_cmdline_user_args()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--slot="): slot=int(arg.trim_prefix("--slot="))
+		if arg.begins_with("--room="): code=arg.trim_prefix("--room=")
 	arena=preload("res://Scenes/3D/Arena3D.tscn").instantiate(); arena.skin_profile_path=profile; add_child(arena)
 	arena.hud.choose_hero(HEROES[slot]); arena.select_build({"spec":SPECS[slot],"choices":[0,0,0]})
 	if server:
-		check(arena.host_game()==OK,"production host opens directly in the camp")
+		check((arena.online.start(true) if relay else arena.host_game())==OK,"production host creates the party")
+		if relay:
+			await until(func(): return arena.camp.active())
+			print("RELAY_ROOM_CODE:"+arena.online.room_code)
 		print("CAMP3D_NETWORK_SERVER_READY"); await server_flow()
 	else:
-		check(arena.join_game("127.0.0.1")==OK,"client joins the camp through its host IP")
+		check((arena.online.start(false,code) if relay else arena.join_game("127.0.0.1"))==OK,"client joins the camp through the selected transport")
 		await until(func(): return arena.camp.active() and own()!=null and own().hero_id==HEROES[slot] and arena.pending_hero.is_empty())
 		check(arena.scenery_location=="camp" and arena.actors[-1].enemy_kind=="camp_dummy","client receives camp scenery and the same training dummy")
 		announce.rpc_id(1,slot); await client_flow()
@@ -39,7 +46,7 @@ func _ready() -> void:
 func own(): return arena.actors.get(multiplayer.get_unique_id())
 
 func _process(_delta: float) -> void:
-	if began>0 and Time.get_ticks_msec()-began>52000: push_error("Camp network timeout at "+str(stage)); get_tree().quit(1)
+	if began>0 and Time.get_ticks_msec()-began>(240000 if relay else 52000): push_error("Camp network timeout at "+str(stage)); get_tree().quit(1)
 	if server and arena!=null and arena.phase=="active": arena.encounter.cast_cooldown=999; arena.encounter.melee_cooldown=999; arena.rules.next_hazard=999
 
 func server_flow() -> void:
@@ -67,6 +74,20 @@ func server_flow() -> void:
 	arena.finish_round("defeat"); arena.camp.enter(); advance(6)
 	await until(func(): return acknowledgements.values().filter(func(value): return value==6).size()==3)
 	check(arena.actors.size()==5 and arena.camp.ready.is_empty(),"returning from a result keeps all four connections and clears confirmations")
+	if relay:
+		var recoveries=[]
+		arena.online.peer.peer_recovered.connect(func(id): recoveries.append(id))
+		drop_transport.rpc_id(registered[2])
+		await until(func(): return not recoveries.is_empty())
+		check(arena.actors.size()==5 and arena.actors[registered[2]].hero_id==HEROES[2],"brief WebSocket drop restores the same player without replacing the actor")
+		if "--deployed-relay" not in OS.get_cmdline_user_args():
+			var identity=arena.online.room_code; var dummy=arena.actors[-1]
+			print("RELAY_RESTART_READY")
+			await until(func(): return arena.online.reconnecting())
+			await until(func(): return not arena.online.reconnecting() and arena.connected_peers().size()==3)
+			check(arena.online.room_code==identity and arena.actors[-1]==dummy and arena.actors.size()==5,"relay process restart preserves room code, all actors and camp progress")
+			arena.broadcast_roster(); resume_probe.rpc()
+			await until(func(): return acknowledgements.values().filter(func(value): return value==66).size()==3)
 	advance(7)
 	await until(func(): return not arena.actors.has(registered[3]))
 	check(arena.actors.values().filter(func(actor): return not actor.enemy).size()==3 and not arena.camp.can_launch(),"disconnect releases a party slot and does not leave stale ready state")
@@ -113,6 +134,14 @@ func client_flow() -> void:
 		arena.disconnect_game(); print("CAMP3D_NETWORK_CLIENT_PASS" if failures==0 else "CAMP3D_NETWORK_CLIENT_FAIL"); cleanup(); get_tree().quit(1 if failures else 0)
 
 func advance(value: int) -> void: stage=value; stage_event.rpc(value)
+
+@rpc("authority","call_remote","reliable")
+func drop_transport() -> void: arena.online.peer.socket.close(1001,"test interruption")
+
+@rpc("authority","call_remote","reliable")
+func resume_probe() -> void:
+	check(arena.camp.active() and own()!=null and own().hero_id==HEROES[slot] and arena.actors.size()==5,"client receives the full roster and keeps its identity after relay restart")
+	ack.rpc_id(1,66)
 func cleanup() -> void: DirAccess.remove_absolute(ProjectSettings.globalize_path(profile))
 
 @rpc("any_peer","call_remote","reliable")

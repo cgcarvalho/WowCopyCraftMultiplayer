@@ -20,6 +20,7 @@ var remote_arena_revision = -1
 var scenery: Node3D
 var scenery_location = ""
 var camp = preload("res://Scripts/3D/CampSession3D.gd").new(self)
+var online = preload("res://Scripts/3D/OnlineSession3D.gd").new()
 var rules: Node
 var actor_bars: CanvasLayer
 var dot_status = preload("res://Scripts/3D/DotStatus3D.gd").new()
@@ -68,6 +69,7 @@ var arena_controller = preload("res://Scripts/3D/ArenaCombat3D.gd").new(self)
 
 func _ready() -> void:
 	name = "Arena3D"
+	online.arena=self; add_child(online)
 	if multiplayer is SceneMultiplayer: previous_server_relay = multiplayer.server_relay
 	selected_skins = SkinCatalog3D.load_choices(skin_profile_path)
 	build_library.load_library()
@@ -100,8 +102,8 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(peer_joined)
 	multiplayer.peer_disconnected.connect(peer_left)
 	multiplayer.connected_to_server.connect(connected)
-	multiplayer.connection_failed.connect(func(): disconnect_game("Não foi possível conectar ao servidor."))
-	multiplayer.server_disconnected.connect(func(): disconnect_game("O anfitrião encerrou a partida."))
+	multiplayer.connection_failed.connect(func(): disconnect_game(online.error_message("Não foi possível conectar ao servidor.")))
+	multiplayer.server_disconnected.connect(func(): disconnect_game(online.error_message("O anfitrião encerrou a partida.")))
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--hero=") and HeroCatalog3D.HEROES.has(arg.trim_prefix("--hero=")):
 			selected_hero = arg.trim_prefix("--hero=")
@@ -123,7 +125,7 @@ func replace_scenery() -> void:
 func sync_location() -> void:
 	if scenery_location!=("camp" if camp.active() else selected_arena): replace_scenery()
 
-func is_simulating() -> bool: return phase=="active" or camp.active()
+func is_simulating() -> bool: return (phase=="active" or camp.active()) and not online.reconnecting()
 
 func request_camp(action: String, value: Variant = null) -> void:
 	if multiplayer.is_server():
@@ -388,7 +390,7 @@ func peer_left(id: int) -> void:
 	message("O aliado saiu da sala.")
 
 func broadcast_roster() -> void:
-	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+	if has_network():
 		roster_revision += 1
 		snapshot_serial += 1
 		var states = pack_actors()
@@ -397,11 +399,21 @@ func broadcast_roster() -> void:
 
 func connected_peers() -> Array:
 	var result: Array = []
+	if online.active():
+		for id in multiplayer.get_peers():
+			if online.peer_available(id): result.append(id)
+		return result
 	if not multiplayer.multiplayer_peer is ENetMultiplayerPeer: return result
 	for id in multiplayer.get_peers():
 		var remote = multiplayer.multiplayer_peer.get_peer(id)
 		if remote != null and remote.get_state()==ENetPacketPeer.STATE_CONNECTED and remote.get_channels()>0: result.append(id)
 	return result
+
+func has_network() -> bool: return online.active() or multiplayer.multiplayer_peer is ENetMultiplayerPeer
+
+@rpc("any_peer","call_remote","reliable")
+func relay_resync() -> void:
+	if online.active() and multiplayer.is_server() and actors.has(multiplayer.get_remote_sender_id()): broadcast_roster()
 
 func pack_actors() -> Array:
 	var result: Array = []
@@ -531,6 +543,10 @@ func finish_round(result: String) -> void:
 
 func _physics_process(delta: float) -> void:
 	status_time = maxf(0, status_time - delta)
+	if online.reconnecting():
+		for actor in actors.values():
+			actor.move_input=Vector2.ZERO; actor.auto_attack=false; actor.velocity=Vector3.ZERO
+		return
 	if multiplayer.is_server():
 		for id in taunts.keys():
 			taunts[id].time-=delta
@@ -567,7 +583,7 @@ func _physics_process(delta: float) -> void:
 		if send_time <= 0:
 			send_time = 0.05
 			snapshot_serial += 1
-			if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+			if has_network():
 				replication.send(self)
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 2)
@@ -661,7 +677,7 @@ func has_sight(source: Tiagolas3D, target: Tiagolas3D) -> bool:
 func projectile(source: int,target: int,color: Color,kind: String = "shadow_bolt",duration: float = 0.3,windup: float = 0.0,origin: Vector3 = Vector3(INF,INF,INF)) -> void:
 	if not origin.is_finite():origin=actors[source].weapon_position()
 	projectile_event(source, target, color, kind, duration, origin, round_id, windup)
-	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+	if has_network():
 		projectile_event.rpc(source, target, color, kind, duration, origin, round_id, windup)
 
 @rpc("authority", "call_remote", "unreliable")
@@ -803,7 +819,7 @@ func path_clear(from: Vector2, to: Vector2, obstacles: Array) -> bool:
 
 func effect(skill: String, id: int, target: int = 0, point: Vector3 = Vector3(INF, INF, INF)) -> void:
 	visual_effect(skill, id, target, point, round_id)
-	if multiplayer.multiplayer_peer is ENetMultiplayerPeer:
+	if has_network():
 		visual_effect.rpc(skill, id, target, point, round_id)
 
 @rpc("authority", "call_remote", "unreliable")
@@ -905,6 +921,8 @@ func update_camera(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not presentation_enabled:return
+	if event.is_action_pressed("ui_cancel") and hud.home.online_panel.visible:
+		hud.home.close_online(); get_viewport().set_input_as_handled(); return
 	if event.is_action_pressed("ui_cancel") and hud.home.join_panel.visible:
 		hud.home.close_join()
 		get_viewport().set_input_as_handled()
@@ -984,6 +1002,7 @@ func message(value: String) -> void:
 		status_time = 5.0
 
 func disconnect_game(reason: String = "") -> void:
+	online.close()
 	command_queue.clear()
 	camp.enabled=false; camp.ready.clear(); camp.revision+=1
 	spawn_slots = {1:0}
@@ -1014,6 +1033,7 @@ func disconnect_game(reason: String = "") -> void:
 
 
 func _exit_tree() -> void:
+	online.close()
 	camera_rig.restore_occlusion()
 	RenderQuality.restore(get_viewport(), previous_graphics)
 	get_window().content_scale_mode = previous_scale_mode

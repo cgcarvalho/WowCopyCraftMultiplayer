@@ -34,6 +34,13 @@ var mode_row: HBoxContainer
 var mode_group = ButtonGroup.new()
 var pending_address = ""
 var connection_signature: Array = []
+var online_panel: PanelContainer
+var online_scrim: ColorRect
+var online_code: LineEdit
+var online_title: Label
+var online_status: Label
+var online_submit: Button
+var creating_online=false
 
 func _ready() -> void:
 	arena = hud.arena
@@ -47,6 +54,7 @@ func _ready() -> void:
 	build_selection()
 	build_gallery()
 	build_join()
+	build_online()
 	footer = text("WASD para mover  ·  1 / 2 / 3 / R para skills  ·  Até quatro jogadores",12,Color("a7b7c3"))
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; add_child(footer)
 	resized.connect(layout)
@@ -114,8 +122,14 @@ func build_selection() -> void:
 	var launch = section(hud.menu_box)
 	solo = action("JOGAR SOLO",func(): arena.prepare_build(); arena.start_camp_solo()); solo.name = "SoloButton"; solo.tooltip_text="Prepare sua build no acampamento antes de partir."; solo.theme_type_variation = "PrimaryAction"; solo.custom_minimum_size.y = 42; launch.add_child(solo)
 	var online = HBoxContainer.new(); online.add_theme_constant_override("separation",7); launch.add_child(online)
-	host = action("Criar sala",func(): arena.prepare_build(); arena.host_game()); host.name = "HostButton"; host.size_flags_horizontal = Control.SIZE_EXPAND_FILL; host.tooltip_text = "Convide até três aliados pelo seu IP"; online.add_child(host)
-	join = action("Entrar por IP",open_join); join.name = "OpenJoin"; join.size_flags_horizontal = Control.SIZE_EXPAND_FILL; online.add_child(join)
+	for data in [["Criar sala online",true],["Entrar com código",false]]:
+		var button=action(data[0],func(): open_online(data[1])); button.name="CreateOnline" if data[1] else "JoinOnline"; button.size_flags_horizontal=Control.SIZE_EXPAND_FILL; online.add_child(button)
+	var direct=HBoxContainer.new(); direct.add_theme_constant_override("separation",7); launch.add_child(direct)
+	host = action("Criar por IP",func(): arena.prepare_build(); arena.host_game()); host.name = "HostButton"; host.size_flags_horizontal = Control.SIZE_EXPAND_FILL; host.tooltip_text = "Convide até três aliados pelo seu IP"; direct.add_child(host)
+	join = action("Entrar por IP",open_join); join.name = "OpenJoin"; join.size_flags_horizontal = Control.SIZE_EXPAND_FILL; direct.add_child(join)
+	for button in [host,join]:
+		button.add_theme_font_size_override("font_size",11)
+		var compact=theme.get_stylebox("normal","Button").duplicate(); compact.content_margin_top=3; compact.content_margin_bottom=3; button.add_theme_stylebox_override("normal",compact)
 	connection_status = text("",12,Color("f0c797")); connection_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; add_child(connection_status)
 
 func build_gallery() -> void:
@@ -144,6 +158,36 @@ func open_join() -> void:
 	previous_focus = get_viewport().gui_get_focus_owner()
 	join_panel.show(); join_scrim.show(); set_base_interactive(false); layout(); hud.address.grab_focus()
 
+func build_online() -> void:
+	online_scrim=ColorRect.new(); online_scrim.color=Color(0,0,0,.65); online_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); online_scrim.z_index=14; online_scrim.hide(); add_child(online_scrim)
+	online_panel=PanelContainer.new(); online_panel.name="OnlineRoom"; online_panel.z_index=15; online_panel.hide(); add_child(online_panel)
+	var box=section(online_panel); box.add_theme_constant_override("separation",12)
+	online_title=text("",23,Color("efd59f")); box.add_child(online_title)
+	var info=text("Jogue pela internet com até quatro pessoas.\nO anfitrião mantém o jogo aberto durante a partida.",14); info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; box.add_child(info)
+	online_code=LineEdit.new(); online_code.name="RoomCode"; online_code.placeholder_text="CÓDIGO DA SALA"; online_code.max_length=9; online_code.custom_minimum_size.y=48; online_code.alignment=HORIZONTAL_ALIGNMENT_CENTER; online_code.add_theme_font_size_override("font_size",24); box.add_child(online_code)
+	online_code.text_submitted.connect(func(_value): submit_online())
+	online_status=text("",13,Color("f0c797")); online_status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; box.add_child(online_status)
+	var actions=HBoxContainer.new(); actions.add_theme_constant_override("separation",8); box.add_child(actions)
+	var back=action("Voltar",close_online); back.name="CancelOnline"; back.size_flags_horizontal=Control.SIZE_EXPAND_FILL; actions.add_child(back)
+	online_submit=action("Entrar na sala",submit_online); online_submit.name="SubmitOnline"; online_submit.theme_type_variation="PrimaryAction"; online_submit.size_flags_horizontal=Control.SIZE_EXPAND_FILL; actions.add_child(online_submit)
+
+func open_online(create: bool) -> void:
+	previous_focus=get_viewport().gui_get_focus_owner(); creating_online=create
+	online_title.text="CRIAR SALA ONLINE" if create else "ENTRAR COM CÓDIGO"; online_code.visible=not create
+	online_panel.show(); online_scrim.show(); set_base_interactive(false); layout()
+	if create: submit_online(); online_submit.grab_focus()
+	else: online_code.grab_focus()
+
+func submit_online() -> void:
+	if arena.connection_pending: return
+	arena.prepare_build(); arena.online.start(creating_online,online_code.text)
+
+func close_online() -> void:
+	if arena.connection_pending: arena.disconnect_game("Conexão cancelada")
+	online_panel.hide(); online_scrim.hide(); set_base_interactive(true)
+	if is_instance_valid(previous_focus): previous_focus.grab_focus()
+	else: solo.grab_focus()
+
 func close_join() -> void:
 	if arena.connection_pending: arena.disconnect_game("Conexão cancelada")
 	pending_address = ""
@@ -168,7 +212,7 @@ func set_base_interactive(enabled: bool) -> void:
 		control.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED if enabled else Control.MOUSE_BEHAVIOR_DISABLED
 
 func restore_focus(control: Control = null) -> void:
-	if arena.phase!="menu" or join_panel.visible or hud.talent_panel.visible or hud.adventure.has_modal(): return
+	if arena.phase!="menu" or join_panel.visible or online_panel.visible or hud.talent_panel.visible or hud.adventure.has_modal(): return
 	set_base_interactive(true)
 	if is_instance_valid(control) and control.is_visible_in_tree(): control.grab_focus()
 	else: solo.grab_focus()
@@ -234,22 +278,29 @@ func layout() -> void:
 	footer.add_theme_font_size_override("font_size",10 if narrow else 12)
 	join_panel.size = Vector2(minf(480,size.x-36),join_panel.get_combined_minimum_size().y)
 	join_panel.position = ((size-join_panel.size)*.5).round()
+	online_panel.size=Vector2(minf(480,size.x-36),online_panel.get_combined_minimum_size().y)
+	online_panel.position=((size-online_panel.size)*.5).round()
 
 func _process(_delta: float) -> void:
 	var returning = not visible and arena.phase=="menu"
 	visible = arena.phase=="menu"
 	if not visible:
 		if join_panel.visible: join_panel.hide(); join_scrim.hide(); set_base_interactive(true)
+		if online_panel.visible: online_panel.hide(); online_scrim.hide(); set_base_interactive(true)
 		return
 	var modal = hud.talent_panel!=null and hud.talent_panel.visible or hud.adventure!=null and hud.adventure.has_modal()
-	set_base_interactive(not modal and not join_panel.visible)
+	set_base_interactive(not modal and not join_panel.visible and not online_panel.visible)
 	if returning and not modal: solo.grab_focus.call_deferred()
-	var next_signature = [arena.status_time>0,arena.status_message,arena.connection_pending,join_panel.visible]
+	var next_signature = [arena.status_time>0,arena.status_message,arena.connection_pending,join_panel.visible,online_panel.visible,creating_online]
 	if next_signature!=connection_signature:
 		connection_signature=next_signature
-		connection_status.text = arena.status_message if arena.status_time>0 and not join_panel.visible else ""
+		connection_status.text = arena.status_message if arena.status_time>0 and not join_panel.visible and not online_panel.visible else ""
 		connection_status.visible = not connection_status.text.is_empty()
 		join_status.text = arena.status_message if arena.status_time>0 else ""
+		online_status.text=arena.status_message if arena.status_time>0 or arena.connection_pending else ""
+		online_submit.disabled=arena.connection_pending
+		online_code.editable=not arena.connection_pending
+		online_submit.text="Conectando…" if arena.connection_pending else ("Criar sala" if creating_online else "Entrar na sala")
 		join_submit.disabled = arena.connection_pending
 		join_submit.text = "Conectando…" if arena.connection_pending else "Entrar na sala"
 		layout()

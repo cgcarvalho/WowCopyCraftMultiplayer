@@ -1,7 +1,7 @@
 # World of Copycraft Multiplayer
 
 Jogo cooperativo **3D** em Godot **4.7.1**, GDScript e Forward+.
-Sete heróis, quinze especializações, seis arenas e salas de até quatro jogadores por IP.
+Sete heróis, quinze especializações, seis arenas e salas de até quatro jogadores por código online ou IP.
 
 ![Tela inicial 3D](Art3D/Source/HomeScreen/Validation/home-1280x720.png)
 
@@ -11,7 +11,7 @@ Sete heróis, quinze especializações, seis arenas e salas de até quatro jogad
 2. Execute o projeto com **F5**. A tela inicial abre diretamente em 3D.
 3. Escolha **Arena**, **Expedição** ou **Treino**.
 4. Troque o personagem pelas setas do carrossel ou pelos sete ícones à direita.
-5. Ajuste **Visual**, **Talentos** e a arena; depois escolha **Jogar solo** ou **Criar sala**.
+5. Ajuste **Visual**, **Talentos** e a arena; depois escolha **Jogar solo** ou **Criar sala online**.
 6. No acampamento, prepare-se, confirme **Estou pronto** e use **Partir** quando todos estiverem prontos.
 
 O personagem e o cenário aparecem ao vivo ao lado do painel. As quatro skills
@@ -65,14 +65,22 @@ Trocas ficam disponíveis na seleção, no lobby e entre rodadas; o servidor blo
 alterações durante o combate. As skins são cosméticas e a escolha é salva localmente.
 Veja [skins e funcionamento dos kits](docs/characters-3d.md).
 
+## Salas online
+
+O anfitrião usa **Criar sala online** e compartilha o código mostrado no
+acampamento. Os amigos usam **Entrar com código**. O computador do anfitrião
+mantém a simulação; o relay WebSocket no Render encaminha as mensagens.
+O serviço precisa estar publicado e configurado antes do primeiro uso.
+Veja [implantação, arquitetura, reconexão e limites](docs/online-relay.md).
+
 ## Conectar por IP
 
-- O anfitrião escolhe o modo e **Criar sala**. A porta do jogo é **UDP 8083**.
+- O anfitrião escolhe o modo e **Criar por IP**. A porta do jogo é **UDP 8083**.
 - Os demais usam **Entrar por IP**, preenchem o endereço do anfitrião e confirmam.
 - Na mesma máquina, use `127.0.0.1`. Na mesma rede, use o IP local do anfitrião.
 - Pela internet, o anfitrião precisa liberar o jogo no firewall e encaminhar UDP 8083
   no caminho dos roteadores até seu computador. Conexões sob CGNAT precisam de uma
-  solução de conectividade apropriada; o jogo não possui relay nem matchmaking.
+  solução de conectividade apropriada ou a opção **Criar sala online**.
 - No acampamento, todos confirmam **Estou pronto** e o anfitrião usa **Partir**. A sala suporta até
   quatro participantes, incluindo ele. Entrada tardia recebe a partida em andamento.
 
