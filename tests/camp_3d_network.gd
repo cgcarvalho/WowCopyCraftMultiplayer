@@ -92,6 +92,7 @@ func server_flow() -> void:
 	await until(func(): return not arena.actors.has(registered[3]))
 	check(arena.actors.values().filter(func(actor): return not actor.enemy).size()==3 and not arena.camp.can_launch(),"disconnect releases a party slot and does not leave stale ready state")
 	finish_event.rpc(failures); await get_tree().create_timer(.3).timeout
+	if relay: arena.disconnect_game(); await get_tree().create_timer(.3).timeout
 	print("CAMP3D_NETWORK_SERVER_PASS" if failures==0 else "CAMP3D_NETWORK_SERVER_FAIL"); cleanup(); get_tree().quit(1 if failures else 0)
 
 func client_flow() -> void:
@@ -103,6 +104,7 @@ func client_flow() -> void:
 	check(not arena.camp.command(multiplayer.get_unique_id(),"ready",true,arena.camp.revision),"a client cannot modify authoritative readiness locally")
 	var start=own().position.x; Input.action_press("move_right"); await get_tree().create_timer(.3).timeout; Input.action_release("move_right")
 	await get_tree().create_timer(.2).timeout
+	if relay: await until(func(): return own().position.x>start+.4) # Public WSS traverses the relay twice; wait for the authoritative snapshot.
 	check(own().position.x>start+.4,"client WASD is simulated by the host and returns through snapshots in camp")
 	arena.request_camp("route","arcane"); arena.request_camp("training")
 	await until(func(): return own().position.distance_to(arena.actors[-1].position)<2.2)
@@ -158,4 +160,7 @@ func stage_event(value: int) -> void: stage=value
 @rpc("authority","call_remote","reliable")
 func finish_event(server_failures: int) -> void:
 	check(server_failures==0,"authoritative camp checks succeeded")
+	if relay:
+		await until(func(): return arena.phase=="menu" and not arena.online.active())
+		check(arena.status_message.contains("anfitrião"),"host exit ends the online room and restores a usable client menu")
 	print("CAMP3D_NETWORK_CLIENT_PASS" if failures==0 else "CAMP3D_NETWORK_CLIENT_FAIL"); cleanup(); get_tree().quit(1 if failures else 0)

@@ -70,7 +70,8 @@ Veja [skins e funcionamento dos kits](docs/characters-3d.md).
 O anfitrião usa **Criar sala online** e compartilha o código mostrado no
 acampamento. Os amigos usam **Entrar com código**. O computador do anfitrião
 mantém a simulação; o relay WebSocket no Render encaminha as mensagens.
-O serviço precisa estar publicado e configurado antes do primeiro uso.
+O relay está configurado para a instância Free do projeto no Render. O primeiro
+acesso após o repouso pode levar cerca de um minuto.
 Veja [implantação, arquitetura, reconexão e limites](docs/online-relay.md).
 
 ## Conectar por IP

@@ -144,7 +144,7 @@ func _packet(bytes: PackedByteArray) -> void:
 	_packet_bytes+=bytes.size()-8
 
 func _fail(code: String) -> void:
-	last_error=code; _status=MultiplayerPeer.CONNECTION_DISCONNECTED; recovering=false
+	last_error=code; _status=MultiplayerPeer.CONNECTION_DISCONNECTED; recovering=false; _accepted=false
 	if socket!=null: socket.close(1000,"error")
 	failed.emit(code)
 

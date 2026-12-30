@@ -5,6 +5,12 @@ amigos entram usando **Entrar com código**. Ninguém precisa abrir portas no
 roteador: cada computador inicia uma conexão de saída para o mesmo relay WSS.
 No acampamento, clicar no código da sala copia o convite.
 
+Instância deste projeto: **wowcopycraft-relay-9vvf**, Free, Virginia.
+[Painel do serviço](https://dashboard.render.com/web/srv-dcqhufg8v5cc739a9l60)
+e [saúde do relay](https://wowcopycraft-relay-9vvf.onrender.com/health).
+O endpoint público já está definido em `Config/online.cfg`.
+O preset Windows inclui esse arquivo explicitamente na distribuição.
+
 ```mermaid
 flowchart LR
   H[Godot anfitrião<br/>simulação e autoridade] <-->|WSS| R[Render Free<br/>relay Node.js]
@@ -102,3 +108,18 @@ python tests/run_relay_checks.py --url wss://SEU-SERVICO.onrender.com/relay
 Nesse caso não há reinício remoto do servidor; o teste de queda de um cliente
 continua ativo. Os arquivos do relay e seus pacotes npm são excluídos da
 exportação Godot.
+
+## Validação da implantação — 30/12/2026
+
+- Render: deploy `dep-dcqhug08v5cc739a9mc0` ativo, plano Free, `/health` HTTP 200.
+- Regressão do jogo: 45 suítes e 4.289 verificações, incluindo ENet.
+- Relay local: quatro processos Godot, 98 verificações de gameplay, retomada
+  após queda e reinício do Node, código e personagens preservados.
+- Relay público WSS no Render: quatro processos Godot, 94 verificações de
+  gameplay, queda e retomada de um cliente e encerramento pelo anfitrião.
+- Interface online: 12 verificações, com capturas nativas em quatro resoluções.
+- Servidor Node: cinco testes de protocolo e segurança; auditoria npm sem
+  vulnerabilidades conhecidas nas dependências instaladas.
+
+O backend está no commit `9f9269e`. O deploy automático permanece desligado:
+os commits seguintes que configuram o cliente não reiniciam o relay.
