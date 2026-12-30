@@ -19,7 +19,7 @@ func clear_marks() -> void:
 	if machine_effect!=null:machine_effect.queue_free();machine_effect=null
 
 func _process(delta: float) -> void:
-	if not actor.alive() or actor.arena.phase!="active" or actor.dormant:
+	if not actor.alive() or not actor.arena.is_simulating() or actor.dormant:
 		clear_marks()
 		return
 	var pulse=1.12+.08*sin(Time.get_ticks_msec()*.008)

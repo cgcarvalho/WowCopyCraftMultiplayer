@@ -37,6 +37,7 @@ func _ready() -> void:
 	arena.hud.menu_box.find_child("SoloButton",true,false).pressed.emit()
 	await frames()
 	check(arena.actors[1].build.spec=="duelist" and arena.actors[1].skill_ids()[3]=="duel_blades","solo entry uses the actual selected specialization and replacement ultimate")
+	arena.request_camp("ready",true); arena.request_camp("launch")
 	panel.open()
 	check(not panel.visible,"combat cannot open the respec interface")
 	arena.disconnect_game()

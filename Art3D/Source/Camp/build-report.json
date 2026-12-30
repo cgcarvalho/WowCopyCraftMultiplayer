@@ -1,0 +1,14 @@
+[
+  {
+    "asset": "Camp",
+    "bytes": 4504556,
+    "mesh_batches": 20,
+    "vertices": 50064
+  },
+  {
+    "asset": "CampDummy",
+    "bytes": 131480,
+    "mesh_batches": 5,
+    "vertices": 1284
+  }
+]

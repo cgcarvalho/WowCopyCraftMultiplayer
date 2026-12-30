@@ -29,7 +29,7 @@ func for_target(id: int) -> Array:
 
 static func collect(arena) -> Dictionary:
 	var result: Dictionary = {}
-	if arena.phase!="active":return result
+	if not arena.is_simulating():return result
 	for source in arena.actors.values():
 		if source.kit==null or not source.alive():continue
 		for dot in source.kit.dots:

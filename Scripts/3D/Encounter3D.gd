@@ -183,9 +183,10 @@ func interrupt(actor: Tiagolas3D) -> String:
 
 func pack() -> Dictionary:
 	return {"kind": kind, "remaining": remaining, "duration": duration, "origin": origin,
-		"point": point, "direction": direction, "interrupts": interrupts.duplicate(),"boss_phase":boss_phase,"marks":mark_points.duplicate(),"run":arena.director.pack()}
+		"point": point, "direction": direction, "interrupts": interrupts.duplicate(),"boss_phase":boss_phase,"marks":mark_points.duplicate(),"run":arena.director.pack(),"camp":arena.camp.pack()}
 
 func unpack(data: Dictionary) -> void:
+	arena.camp.unpack(data.get("camp",{}))
 	kind = data.kind
 	remaining = data.remaining
 	duration = data.duration

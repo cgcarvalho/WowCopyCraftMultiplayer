@@ -39,7 +39,7 @@ func _ready() -> void:
 	visibility_changed.connect(func():
 		if not visible:
 			hide_tip()
-			if arena.hud!=null: arena.hud.home.restore_focus.call_deferred(previous_focus))
+			if arena.hud!=null: arena.hud.restore_menu_focus.call_deferred(previous_focus))
 	hide()
 
 func box(background: Color,border: Color,width: int,padding: int = 0) -> StyleBoxFlat:

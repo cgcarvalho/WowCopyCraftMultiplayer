@@ -44,6 +44,7 @@ var static_refresh_count = 0
 var quality_picker: OptionButton
 var adventure: Control
 var home: Control
+var camp_ui: Control
 var tips: Label
 
 func _ready() -> void:
@@ -201,6 +202,7 @@ func _ready() -> void:
 	adventure = preload("res://Scripts/3D/AdventureHUD3D.gd").new()
 	adventure.hud = self
 	root.add_child(adventure)
+	camp_ui=preload("res://Scripts/3D/CampHUD3D.gd").new(); camp_ui.hud=self; root.add_child(camp_ui)
 	resize_layout()
 
 func build_menu() -> void:
@@ -285,11 +287,11 @@ func resize_layout() -> void:
 	result.add_theme_font_size_override("font_size",22 if small else 28)
 	result.offset_top = -45 if small else -80
 	result.offset_bottom = 50 if small else 40
-	if lobby_skin_picker != null:
+	if lobby_skin_picker != null and lobby_skin_picker.get_parent()==root:
 		lobby_skin_picker.offset_right = minf(540, root.size.x - 24)
 
 func has_text_focus() -> bool:
-	return root.get_viewport().gui_get_focus_owner() is LineEdit or (talent_panel!=null and talent_panel.visible) or (adventure!=null and adventure.has_modal())
+	return root.get_viewport().gui_get_focus_owner() is LineEdit or (talent_panel!=null and talent_panel.visible) or (adventure!=null and adventure.has_modal()) or (camp_ui!=null and camp_ui.has_modal())
 
 func refresh_static() -> void:
 	var selected_build: Dictionary = arena.selected_builds.get(arena.selected_hero,{})
@@ -326,6 +328,14 @@ func refresh_static() -> void:
 	arena_description.text = ArenaCatalog3D.definition(arena.selected_arena).description if arena.multiplayer.is_server() else "Arena definida pelo anfitrião"
 	arena_status.visible = arena.phase != "menu"
 	home.refresh()
+	if arena.camp.active():
+		header.hide(); result.hide(); start_button.hide()
+		root.get_node("LobbyChoices").hide(); root.get_node("ArenaChoices").hide()
+		skill_bar.show()
+
+func restore_menu_focus(control: Control = null) -> void:
+	if arena.camp.active(): camp_ui.restore_focus(control)
+	else: home.restore_focus(control)
 
 func _process(delta: float) -> void:
 	arena.dot_status.refresh(arena)
@@ -336,7 +346,8 @@ func _process(delta: float) -> void:
 		arena_status.text += " • Maldição da Lua %.0f s" % ceilf(arena.rules.marks[arena.multiplayer.get_unique_id()])
 
 	var player = arena.actors.get(arena.multiplayer.get_unique_id())
-	cast_bar.refresh(player,delta,arena.phase=="active")
+	cast_bar.refresh(player,delta,arena.is_simulating())
+	interrupt_button.visible=not arena.camp.active()
 	player_vitals.visible = player!=null
 	var player_count = arena.actors.values().filter(func(actor): return not actor.enemy).size()
 	if arena.phase == "lobby":
@@ -380,6 +391,8 @@ func _process(delta: float) -> void:
 		var instant_cast=instant_proc or (id=="holy_mend" and player.kit!=null and player.kit.buffs.has("grace_proc") and player.kit.cast_id!=id)
 		if id=="marks_aim" and float(skill.cast)==0:instant_cast=true
 		var available = player.alive() and cd <= 0 and player.fury >= int(skill.mana)
+		var prepared=arena.camp.active() and arena.camp.ready.get(player.actor_id,false)
+		available=available and not prepared
 		var beacon_missing = id=="overload" and (player.kit.beacon_time<=0 or player.position.distance_to(player.kit.beacon)>4.8)
 		available=available and not beacon_missing
 		var requirement=player.kit.requirement(id,arena.local_target) if not player.build.is_empty() else ""
@@ -395,10 +408,11 @@ func _process(delta: float) -> void:
 		elif beacon_missing:cost="Requer Baliza"
 		elif not requirement.is_empty():cost=requirement
 		elif instant_cast:cost="%d %s • Instantâneo" % [skill.mana,hero.resource]
+		if prepared: cost="Pronto para partir"
 		skill_buttons[index].state(available,cd,float(skill.cd),cost,insufficient,instant_cast or arena.aiming_skill==id or (player.kit!=null and player.kit.cast_id==id))
 		skill_buttons[index].tooltip_text = skill.description + "\nAlcance: %.2f m • Recarga: %.1f s • %d %s" % [float(skill.range) * 0.01, float(skill.cd), skill.mana, hero.resource]
 	attack_button.bind("basic","Ataque","DIR",Icons.basic(player.hero_id,player.build),Color("bfcad4"))
-	attack_button.state(player.alive(),0,1,"Ativo" if arena.local_attacking else "Desligado",false,arena.local_attacking)
+	attack_button.state(player.alive() and not (arena.camp.active() and arena.camp.ready.get(player.actor_id,false)),0,1,"Ativo" if arena.local_attacking else "Desligado",false,arena.local_attacking)
 	attack_button.tooltip_text="Botão direito: ligar ou desligar os ataques básicos."
 	var interrupt_cd=float(arena.encounter.interrupts.get(player.actor_id,0))
 	interrupt_button.bind("interrupt","Interromper","F",Icons.icon("interrupt"),Color("e7bc91"))

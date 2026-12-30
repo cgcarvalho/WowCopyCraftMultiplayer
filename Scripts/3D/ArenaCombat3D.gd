@@ -7,8 +7,9 @@ func _init(owner) -> void:
 
 func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = false,redirected: bool = false) -> bool:
 	var environment_source = source.actor_id == -1 and arena.director.is_event()
-	if not arena.multiplayer.is_server() or arena.phase != "active" or (not source.alive() and not environment_source) or not target.alive() or source.enemy == target.enemy:
+	if not arena.multiplayer.is_server() or not arena.is_simulating() or (not source.alive() and not environment_source) or not target.alive() or source.enemy == target.enemy:
 		return false
+	if arena.camp.active() and (source.enemy or target.enemy_kind!="camp_dummy"): return false
 	var multiplier = source.kit.damage_multiplier() if source.kit else 1.0
 	if critical:
 		multiplier *= 2.0
@@ -25,6 +26,7 @@ func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = fals
 	if not target.enemy and arena.has_aura(target):
 		multiplier *= 0.95
 	var power = arena.rules.filter_damage(target, maxi(1, roundi(amount * multiplier)))
+	if arena.camp.active(): power=mini(power,maxi(0,target.hp-1))
 	if power <= 0:return false
 	if not target.enemy and not redirected:
 		for guardian in arena.living_players():
@@ -37,8 +39,9 @@ func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = fals
 	var actual = target.receive_damage(power,redirected)
 	var health_damage = before_hp-target.hp
 	var absorbed = before_shield-target.shield-target.aux_shield
-	arena.director.metrics.damage(source,target,health_damage,absorbed,before_hp>0 and target.hp<=0)
-	arena.director.after_hit(source,target,health_damage,absorbed)
+	if arena.phase=="active":
+		arena.director.metrics.damage(source,target,health_damage,absorbed,before_hp>0 and target.hp<=0)
+		arena.director.after_hit(source,target,health_damage,absorbed)
 	if actual>0 and not source.enemy:arena.add_threat(source,target,actual)
 	source.total_damage += actual
 	if actual > 0:
@@ -52,10 +55,10 @@ func has_aura(recipient: Tiagolas3D) -> bool:
 	return arena.actors.values().any(func(actor): return not actor.enemy and actor.alive() and actor.hero_id == "Charger" and actor.build.is_empty() and actor.position.distance_to(recipient.position) <= 2.2)
 
 func heal(source: Tiagolas3D, recipient: Tiagolas3D, amount: int) -> int:
-	if not arena.multiplayer.is_server() or arena.phase != "active" or not source.alive() or not recipient.alive() or source.enemy != recipient.enemy:
+	if not arena.multiplayer.is_server() or not arena.is_simulating() or not source.alive() or not recipient.alive() or source.enemy != recipient.enemy:
 		return 0
 	var actual = recipient.receive_heal(roundi(amount * (1.15 if arena.has_aura(recipient) else 1.0)))
-	arena.director.metrics.healing(source,actual,roundi(amount*(1.15 if arena.has_aura(recipient) else 1.0)))
+	if arena.phase=="active": arena.director.metrics.healing(source,actual,roundi(amount*(1.15 if arena.has_aura(recipient) else 1.0)))
 	source.total_healing += actual
 	if actual>0:
 		for enemy in arena.actors.values():

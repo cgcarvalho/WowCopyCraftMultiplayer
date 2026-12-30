@@ -1,0 +1,14 @@
+[
+  {
+    "path": "Art3D/Camp/Camp.glb",
+    "bytes": 4504556,
+    "semantic_sha256": "1f2a2d0b43a273bb8c9762d444bd9f0433af9464eea722450a56a174f61d87d4",
+    "mesh_batches": 20
+  },
+  {
+    "path": "Art3D/CampDummy/CampDummy.glb",
+    "bytes": 131480,
+    "semantic_sha256": "bbea8ee767c4d4d4ff57afd002144cd6658d607baddc57b0ccbda0f17080cc9e",
+    "mesh_batches": 5
+  }
+]

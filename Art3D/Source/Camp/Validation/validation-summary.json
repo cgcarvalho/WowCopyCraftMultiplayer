@@ -1,0 +1,18 @@
+{
+  "baseline": "ac64cafca78547638497591db98bdd1ab9015db1",
+  "engine": "Godot 4.7.1",
+  "full_regression": {
+    "suites": 45,
+    "network_suites": 16,
+    "checks": 4282
+  },
+  "final_camp_checks": 96,
+  "four_process_camp_checks": 84,
+  "final_entry_and_camp_checks": 290,
+  "final_talent_ui_and_camp_checks": 647,
+  "asset_python_tests": 5,
+  "unchanged_runtime_models": 24,
+  "new_original_models": 2,
+  "integrated_remote": "7a6e5a3",
+  "integrated_arena_network_checks": 24
+}

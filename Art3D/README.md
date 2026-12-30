@@ -391,3 +391,11 @@ cura, posição dos efeitos e rejeição de eventos de rodadas antigas.
 altura dos pés durante ataques, recuo e passos laterais, cadência da investida,
 limpeza de velocidade na rodada e preparação visual dos projéteis. O teste
 ENet verifica a velocidade recebida pelo cliente e as transições do boss.
+
+## Acampamento
+
+O Refúgio da Última Chama tem cenário e manequim originais, com fontes
+`Art3D/Source/Camp/Camp.blend` e `CampDummy.blend`. Refaça os GLBs com
+`blender --background --python tools/blender/build_camp.py -- --project .`.
+O kit compartilha os helpers de `build_arenas.py`; fontes e evidências ficam
+fora da importação. Veja [o fluxo de preparação](../docs/camp-3d.md).

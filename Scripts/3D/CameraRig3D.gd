@@ -46,6 +46,17 @@ func update(arena: Node3D, delta: float) -> void:
 		camera.position = Vector3(0, 3.2, 7)
 		camera.look_at(Vector3(0, 1.2, 0))
 		return
+	if arena.camp.active():
+		var player=arena.actors.get(arena.multiplayer.get_unique_id())
+		var viewport_size=arena.get_viewport().get_visible_rect().size
+		var compact=viewport_size.x/maxf(1,viewport_size.y)<1.55
+		var center=Vector3(-2.5 if compact else .8,0,0)
+		var destination=center if player==null else center+player.position*.16
+		arena.camera_focus=arena.camera_focus.lerp(destination,1-exp(-5*delta))
+		var distance=clampf(arena.zoom,10,17)
+		if compact: distance*=1.15
+		camera.position=arena.camera_focus+Vector3(0,distance*.86,distance*.9)
+		camera.look_at(arena.camera_focus+Vector3(0,.35,-.7)); return
 	var actor = arena.actors.get(arena.multiplayer.get_unique_id())
 	var instance = actor.get_instance_id() if actor != null else 0
 	var destination: Vector3 = Vector3.ZERO if actor == null else actor.position * 0.55

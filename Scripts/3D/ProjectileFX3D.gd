@@ -147,7 +147,7 @@ func mesh_part(mesh: Mesh, mat: Material, parent: Node3D) -> MeshInstance3D:
 
 func _process(delta: float) -> void:
 	var target = arena.actors.get(target_id)
-	if target == null or arena.round_id != token or arena.phase != "active" or not arena.actors.has(source_id) or not arena.actors[source_id].alive() or not target.alive():
+	if target == null or arena.round_id != token or not arena.is_simulating() or not arena.actors.has(source_id) or not arena.actors[source_id].alive() or not target.alive():
 		queue_free()
 		return
 	age += delta

@@ -6,6 +6,14 @@ os três modos. Todos usam os personagens, skins e talentos existentes.
 usam **Entrar por IP** para abrir a janela de conexão. O projeto inicia direto
 em 3D, com carrossel, skins e builds no mesmo painel, sem rolagem.
 
+## Preparação no acampamento
+
+Jogar solo e Criar sala levam ao **Refúgio da Última Chama**. O grupo caminha,
+troca personagem, skin e build e testa skills num manequim seguro. Todos confirmam
+**Estou pronto**; o anfitrião usa **Partir**. A mesa oferece a Trilha Arcana original
+ou a Travessia Invernal (Glacial → Coliseu → Jardim → Porto).
+Veja [o acampamento e suas regras](camp-3d.md).
+
 ## Combate e interface
 
 Uma habilidade pressionada nos últimos 0,20 s de uma conjuração fica preparada
@@ -56,12 +64,15 @@ nem preenche a vida do boss.
 
 ## Expedição cooperativa
 
-O percurso tem quatro trechos:
+A Trilha Arcana tem quatro trechos:
 
 1. **Ruínas:** enfrente Jefferson e desative seus condutores.
 2. **Forja:** derrote o Ferreiro, aproveitando as válvulas.
 3. **Jardim:** purifique as duas Flores da Lua com E, evitando espinhos e maldições.
 4. **Porto:** enfrente o Almirante da Tempestade.
+
+A Travessia Invernal troca os dois primeiros trechos por Santuário Glacial e
+Coliseu das Lâminas; mantém o evento no Jardim e a conclusão no Porto.
 
 Entre os trechos, cada participante escolhe uma bênção. O anfitrião continua
 quando todos os participantes presentes escolherem. Cada bênção só pode ser

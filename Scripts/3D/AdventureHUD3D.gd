@@ -23,6 +23,7 @@ var modal_focus_owner: Control
 var active_modal: Control
 var refill_button: Button
 var stop_button: Button
+var return_camp: Button
 var settings_title: Label
 var settings_notice: Label
 var settings_close: Button
@@ -43,6 +44,7 @@ func _ready() -> void:
 	settings_box.add_child(hud.button("Relatório da última luta",open_report))
 	settings_box.add_child(hud.button("Builds salvas",open_library))
 	settings_box.add_child(hud.label("WASD mover • 1/2/3/R skills • F interromper\nM marcar chão • E interagir/resgatar • Roda zoom",12))
+	return_camp=hud.button("Nova preparação • Acampamento",func(): settings.hide(); arena.camp.enter()); return_camp.tooltip_text="Retorna com o grupo ao acampamento e reinicia o percurso, sem as bênçãos da expedição anterior."; settings_box.add_child(return_camp)
 	hud.leave_button.reparent(settings_box)
 	settings_close=hud.button("Fechar • Esc",toggle_settings); settings_box.add_child(settings_close)
 	var options = hud.button("Opções • Esc",toggle_settings); options.name = "OptionsButton"; hud.room_status.get_parent().add_child(options)
@@ -157,15 +159,19 @@ func _process(_delta: float) -> void:
 	hud.leave_button.visible = arena.phase!="menu"
 	scrim.visible = has_modal()
 	update_modal_focus()
-	hud.tips.visible = arena.phase!="active"
+	hud.tips.visible = arena.phase!="active" and not arena.camp.active()
+	hud.status.visible=not arena.camp.active()
+	if arena.camp.active(): hud.arena_status.hide()
+	return_camp.visible=arena.phase in ["victory","defeat"] and arena.multiplayer.is_server()
 	if arena.phase=="active": hud.arena_status.visible = not arena.rules.hazards.is_empty() or arena.rules.ward_active() or arena.rules.stage in ["waves","event"] or (arena.selected_arena=="forge" and arena.rules.valves.any(func(until): return float(until)>arena.rules.clock))
 	if director.mode=="expedition" and director.started:
 		hud.arena_menu.disabled = true; hud.arena_lobby.disabled = true
 	var player = arena.actors.get(arena.multiplayer.get_unique_id())
-	meter.refresh(player); meter.visible = meter.visible and arena.phase=="active"
+	meter.refresh(player); meter.visible = meter.visible and arena.is_simulating()
+	if arena.camp.active(): meter.visible=meter.visible and player!=null and player.position.distance_to(arena.camp.STATIONS.training)<4 and not arena.camp.ready.get(arena.multiplayer.get_unique_id(),false)
 	hud.bottom.offset_top = -maxf(232,hud.bottom.get_combined_minimum_size().y+16)
 	refresh_party()
-	progress_label.text = "EXPEDIÇÃO • %d/4 • %s" % [director.step+1,ArenaCatalog3D.definition(arena.selected_arena).name] if director.mode=="expedition" and arena.phase!="menu" else ("TREINO • alvo imóvel • M marca o chão • Esc opções" if director.mode=="practice" and arena.phase=="active" else "")
+	progress_label.text = "EXPEDIÇÃO • %d/4 • %s" % [director.step+1,ArenaCatalog3D.definition(arena.selected_arena).name] if director.mode=="expedition" and arena.phase in ["active","victory","defeat"] else ("TREINO • alvo imóvel • M marca o chão • Esc opções" if director.mode=="practice" and arena.phase=="active" else "")
 	progress_label.visible = not progress_label.text.is_empty()
 	rescue_label.text = ""
 	var own: int = arena.multiplayer.get_unique_id()

@@ -74,7 +74,7 @@ func finish() -> void:
 	set_process(true)
 
 func _process(delta: float) -> void:
-	if not is_instance_valid(arena) or arena.round_id!=token or arena.phase!="active":queue_free();return
+	if not is_instance_valid(arena) or arena.round_id!=token or not arena.is_simulating():queue_free();return
 	fade_age+=delta
 	material_override.set_shader_parameter("opacity",pow(maxf(0,1-fade_age/FADE_TIME),2))
 	if fade_age>=FADE_TIME:queue_free()

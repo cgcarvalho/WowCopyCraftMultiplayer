@@ -108,7 +108,7 @@ func _process(delta: float) -> void:
 	var spec=actor.build.get("spec","")
 	if spec!=current:rebuild(spec)
 	if root==null:return
-	root.visible=actor.alive() and actor.arena.phase=="active"
+	root.visible=actor.alive() and actor.arena.is_simulating()
 	if not root.visible:return
 	age+=delta
 	if aurora_aura!=null:

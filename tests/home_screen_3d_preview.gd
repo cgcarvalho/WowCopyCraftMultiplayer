@@ -30,7 +30,7 @@ func _ready() -> void:
 	arena.hud.adventure.toggle_settings(); await capture("options"); arena.hud.adventure.toggle_settings()
 	arena.hud.adventure.open_library(); await capture("builds"); arena.hud.adventure.library.hide()
 	arena.hud.talent_panel.open(); await capture("talents"); arena.hud.talent_panel.hide()
-	arena.hud.home.mode_cards.practice.pressed.emit(); arena.hud.home.solo.pressed.emit(); await capture("practice")
+	arena.hud.home.mode_cards.practice.pressed.emit(); arena.hud.home.solo.pressed.emit(); arena.request_camp("ready",true); arena.request_camp("launch"); await capture("practice")
 	arena.disconnect_game(); await capture("returned-home")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(profile))
 	var report=FileAccess.open(ProjectSettings.globalize_path(directory)+"/native.json",FileAccess.WRITE)

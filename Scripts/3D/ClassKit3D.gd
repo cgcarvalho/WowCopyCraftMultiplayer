@@ -192,7 +192,7 @@ func damage_multiplier() -> float:
 	return 1.0
 
 func validate(id: String, target_id: int, aim: Vector3) -> String:
-	if not actor.alive() or id not in actor.skill_ids() or actor.arena.phase != "active":
+	if not actor.alive() or id not in actor.skill_ids() or not actor.arena.is_simulating():
 		return "Habilidade indisponível"
 	var skill = actor.ability(id)
 	var proc = id == "shadow_bolt" and shadow_ready

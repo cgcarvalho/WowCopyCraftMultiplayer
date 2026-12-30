@@ -12,6 +12,7 @@ Sete heróis, quinze especializações, seis arenas e salas de até quatro jogad
 3. Escolha **Arena**, **Expedição** ou **Treino**.
 4. Troque o personagem pelas setas do carrossel ou pelos sete ícones à direita.
 5. Ajuste **Visual**, **Talentos** e a arena; depois escolha **Jogar solo** ou **Criar sala**.
+6. No acampamento, prepare-se, confirme **Estou pronto** e use **Partir** quando todos estiverem prontos.
 
 O personagem e o cenário aparecem ao vivo ao lado do painel. As quatro skills
 mostram ícones e descrições em tooltip; clicar abre a árvore de talentos.
@@ -20,12 +21,24 @@ A seleção se adapta de 800×600 a 1920×1080 sem barra de rolagem.
 **Opções** reúne qualidade gráfica e tremor de câmera; **Sair** fecha o jogo.
 Tab e Shift+Tab navegam pelos controles, Enter confirma e Esc fecha janelas.
 
+## Acampamento 3D
+
+O **Refúgio da Última Chama** reúne o grupo num cenário de floresta, com tendas,
+fogueira, mesa de expedição e manequim. Todos podem caminhar, trocar personagem,
+skins e talentos e experimentar as skills antes de partir. **E** interage com as
+estações; **Percurso** abre o planejamento. A Trilha Arcana usa Ruínas, Forja,
+Jardim e Porto; a Travessia Invernal passa por Glacial, Coliseu, Jardim e Porto.
+O anfitrião parte quando todos confirmam a preparação.
+Veja [estações, treino, percursos e regras do grupo](docs/camp-3d.md).
+
+![Refúgio da Última Chama](Art3D/Source/Camp/Validation/camp-1280x720.png)
+
 ## Modos de jogo
 
 | Modo | Proposta |
 |---|---|
 | Arena | Um encontro na arena escolhida, com o boss e as mecânicas locais. |
-| Expedição | Ruínas → Forja → evento no Jardim → Porto, com bênçãos entre os trechos. |
+| Expedição | Dois percursos com três combates, evento no Jardim e bênçãos entre os trechos. |
 | Treino | Alvo imóvel e resistente, sem ataques nem perigos ambientais. Esc oferece restauração e relatório. |
 
 As seis arenas são **Ruínas Arcanas**, **Forja de Cobre**, **Jardim da Lua**,
@@ -60,7 +73,7 @@ Veja [skins e funcionamento dos kits](docs/characters-3d.md).
 - Pela internet, o anfitrião precisa liberar o jogo no firewall e encaminhar UDP 8083
   no caminho dos roteadores até seu computador. Conexões sob CGNAT precisam de uma
   solução de conectividade apropriada; o jogo não possui relay nem matchmaking.
-- O anfitrião inicia a luta pelo botão **Começar combate**. A sala suporta até
+- No acampamento, todos confirmam **Estou pronto** e o anfitrião usa **Partir**. A sala suporta até
   quatro participantes, incluindo ele. Entrada tardia recebe a partida em andamento.
 
 A janela de conexão informa erros, permite cancelar uma tentativa e lembra o
@@ -119,6 +132,6 @@ Capturas nativas da tela inicial:
 godot --path . res://tests/home_screen_3d_preview.tscn -- --graphics=high
 ```
 
-A regressão inclui os fluxos da tela inicial, quatro resoluções, os sete heróis,
+A regressão inclui tela inicial e acampamento, quatro resoluções, os sete heróis,
 combate, animação, skins, talentos e ENet, incluindo quatro processos e entrada tardia.
 Consulte [a retirada do 2D e a nova interface](docs/home-screen-3d.md).

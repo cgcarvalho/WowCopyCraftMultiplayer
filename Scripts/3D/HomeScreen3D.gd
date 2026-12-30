@@ -112,7 +112,7 @@ func build_selection() -> void:
 	build_description=text("",14,Color("bfcbd5")); build_description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; build_guide.add_child(build_description)
 	var spacer = Control.new(); spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL; spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE; hud.menu_box.add_child(spacer)
 	var launch = section(hud.menu_box)
-	solo = action("JOGAR SOLO",func(): arena.prepare_build(); arena.start_solo()); solo.name = "SoloButton"; solo.theme_type_variation = "PrimaryAction"; solo.custom_minimum_size.y = 42; launch.add_child(solo)
+	solo = action("JOGAR SOLO",func(): arena.prepare_build(); arena.start_camp_solo()); solo.name = "SoloButton"; solo.tooltip_text="Prepare sua build no acampamento antes de partir."; solo.theme_type_variation = "PrimaryAction"; solo.custom_minimum_size.y = 42; launch.add_child(solo)
 	var online = HBoxContainer.new(); online.add_theme_constant_override("separation",7); launch.add_child(online)
 	host = action("Criar sala",func(): arena.prepare_build(); arena.host_game()); host.name = "HostButton"; host.size_flags_horizontal = Control.SIZE_EXPAND_FILL; host.tooltip_text = "Convide até três aliados pelo seu IP"; online.add_child(host)
 	join = action("Entrar por IP",open_join); join.name = "OpenJoin"; join.size_flags_horizontal = Control.SIZE_EXPAND_FILL; online.add_child(join)

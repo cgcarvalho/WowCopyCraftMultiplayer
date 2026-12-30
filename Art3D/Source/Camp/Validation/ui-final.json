@@ -1,0 +1,20 @@
+{
+  "godot": "C:/Users/Fabio/Downloads/Godot_v4.7.1-stable_win64.exe/Godot_v4.7.1-stable_win64_console.exe",
+  "results": [
+    {
+      "suite": "camp_3d",
+      "network": false,
+      "checks": 96,
+      "error": null,
+      "seconds": 4.388
+    },
+    {
+      "suite": "talent_ui_3d",
+      "network": false,
+      "checks": 551,
+      "error": null,
+      "seconds": 23.186
+    }
+  ],
+  "checks": 647
+}

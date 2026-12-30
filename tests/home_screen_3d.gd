@@ -62,7 +62,7 @@ func _ready() -> void:
 	check(arena.hud.talent_panel.visible,"the character customization action opens the actual talent tree")
 	arena.hud.talent_panel.hide()
 	await frames(); await click(home.mode_cards.encounter); await click(home.solo)
-	check(arena.phase=="active" and not home.visible,"the primary action starts gameplay and removes the home overlay")
+	check(arena.camp.active() and not home.visible,"the primary action opens preparation and removes the home overlay")
 	arena.disconnect_game(); await frames()
 	check(home.visible and home.solo.has_focus(),"leaving combat restores the new home and its primary keyboard action")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(profile))

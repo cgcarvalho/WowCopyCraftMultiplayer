@@ -40,7 +40,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	age += delta
-	var active = actor.alive() and actor.arena.phase == "active"
+	var active = actor.alive() and actor.arena.is_simulating()
 	if actor.pose_serial != last_serial:
 		for history in samples:
 			history.clear()

@@ -18,6 +18,8 @@ var selected_arena = "ruins"
 var arena_revision = 0
 var remote_arena_revision = -1
 var scenery: Node3D
+var scenery_location = ""
+var camp = preload("res://Scripts/3D/CampSession3D.gd").new(self)
 var rules: Node
 var actor_bars: CanvasLayer
 var dot_status = preload("res://Scripts/3D/DotStatus3D.gd").new()
@@ -112,10 +114,25 @@ func replace_scenery() -> void:
 	if is_instance_valid(scenery):
 		remove_child(scenery)
 		scenery.queue_free()
-	scenery = Scenery.new()
-	scenery.map_id = selected_arena
+	scenery_location="camp" if camp.active() else selected_arena
+	scenery = preload("res://Scripts/3D/CampScenery3D.gd").new() if camp.active() else Scenery.new()
+	if not camp.active(): scenery.map_id = selected_arena
 	scenery.presentation_enabled = presentation_enabled
 	add_child(scenery)
+
+func sync_location() -> void:
+	if scenery_location!=("camp" if camp.active() else selected_arena): replace_scenery()
+
+func is_simulating() -> bool: return phase=="active" or camp.active()
+
+func request_camp(action: String, value: Variant = null) -> void:
+	if multiplayer.is_server():
+		if not camp.command(1,action,value,camp.revision): message("Aguardando a preparação do grupo.")
+	else: camp_command.rpc_id(1,action,value,camp.revision)
+
+@rpc("any_peer","call_remote","reliable")
+func camp_command(action: String, value: Variant, revision: int) -> void:
+	if multiplayer.is_server(): camp.command(multiplayer.get_remote_sender_id(),action,value,revision)
 
 func set_graphics_quality(id: String, persist: bool = true) -> bool:
 	if not RenderQuality.select(get_viewport(),id,persist):return false
@@ -131,6 +148,7 @@ func select_arena(id: String) -> bool:
 		return true
 	selected_arena = id
 	arena_revision += 1
+	camp.plan_changed()
 	rules.stop()
 	replace_scenery()
 	broadcast_roster()
@@ -193,6 +211,7 @@ func apply_skin(sender: int, id: String) -> bool:
 		return false
 	if not actors[sender].set_skin(id):
 		return false
+	camp.changed_player(sender)
 	broadcast_roster()
 	return true
 
@@ -214,6 +233,7 @@ func apply_hero(sender: int,id: String,build: Dictionary = {},skin_id: String = 
 	else:
 		actors[sender].set_build(build)
 		actors[sender].set_skin(skin_id)
+	camp.changed_player(sender)
 	broadcast_roster()
 	return true
 
@@ -236,6 +256,7 @@ func choose_build(build: Dictionary) -> void:
 func apply_build(sender: int,build: Dictionary) -> bool:
 	if phase not in ["lobby","victory","defeat"] or sender<=0 or not actors.has(sender):return false
 	if not actors[sender].set_build(build):return false
+	camp.changed_player(sender)
 	broadcast_roster()
 	return true
 
@@ -266,6 +287,10 @@ func start_solo() -> void:
 	initialize_world()
 	start_round()
 
+func start_camp_solo() -> void:
+	if phase!="menu": return
+	training=true; prepare_build(); initialize_world(); camp.enter()
+
 func host_game() -> Error:
 	if phase != "menu":
 		return ERR_ALREADY_IN_USE
@@ -279,7 +304,7 @@ func host_game() -> Error:
 	multiplayer.multiplayer_peer = peer
 	training = false
 	initialize_world()
-	phase = "lobby"
+	camp.enter()
 	message("Sala criada • UDP %d. Convide um aliado pelo seu IP." % PORT)
 	return OK
 
@@ -340,7 +365,8 @@ func peer_joined(id: int) -> void:
 	var slot = 0
 	while slot in spawn_slots.values(): slot += 1
 	spawn_slots[id] = slot
-	spawn_actor(id, false, spawn_point(slot))
+	spawn_actor(id, false, camp.spawn(slot) if camp.active() else spawn_point(slot))
+	if camp.active(): camp.refill(id); camp.plan_changed()
 	pending_hero[id] = true
 	# A late arrival joins the current fight without resetting the boss or existing players.
 	broadcast_roster()
@@ -356,6 +382,7 @@ func peer_left(id: int) -> void:
 	command_seen.erase(id)
 	spawn_slots.erase(id)
 	command_queue.clear(id)
+	if camp.active(): camp.plan_changed()
 	director.support.rescues.erase(id)
 	broadcast_roster()
 	message("O aliado saiu da sala.")
@@ -393,6 +420,7 @@ func receive_roster(states: Array, new_phase: String, new_round: int, serial: in
 	round_id = new_round
 	last_serial = serial
 	encounter.unpack(boss_state)
+	sync_location()
 	rules.unpack(map_state)
 	select_valid_target()
 
@@ -428,6 +456,7 @@ func receive_snapshot(states: Array, new_phase: String, new_round: int, serial: 
 	phase = new_phase
 	apply_actor_states(states, false)
 	encounter.unpack(boss_state)
+	sync_location()
 	rules.unpack(map_state)
 	select_valid_target()
 
@@ -457,6 +486,7 @@ func start_round() -> void:
 	round_id += 1
 	threat.clear();taunts.clear()
 	phase = "active"
+	camp.enabled=false; camp.ready.clear(); sync_location()
 	input_seen.clear()
 	last_input.clear()
 	input_time = 0
@@ -505,12 +535,12 @@ func _physics_process(delta: float) -> void:
 		for id in taunts.keys():
 			taunts[id].time-=delta
 			if taunts[id].time<=0:taunts.erase(id)
-	if phase == "active":
+	if is_simulating():
 		input_time -= delta
 		var direction = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		if not presentation_enabled or (hud!=null and hud.has_text_focus()):
 			direction = Vector2.ZERO
-		var current_input = [direction, local_target, local_attacking and aiming_skill.is_empty(), round_id]
+		var current_input = [direction, local_target, local_attacking and aiming_skill.is_empty() and (hud==null or not hud.has_text_focus()), round_id]
 		if multiplayer.is_server():
 			accept_input(1, direction, local_target, current_input[2], round_id)
 		elif input_time <= 0 or current_input != last_input:
@@ -524,13 +554,14 @@ func _physics_process(delta: float) -> void:
 					actor.auto_attack = false
 				actor.server_tick(delta)
 			command_queue.tick(self,delta)
-			director.tick(delta)
-			if director.mode != "practice" and not director.is_event(): encounter.server_tick(delta)
-			if director.mode != "practice": rules.tick(delta)
-			if not actors[-1].alive() and rules.stage != "waves" and not director.is_event():
-				finish_round("victory")
-			elif living_players().is_empty():
-				finish_round("defeat")
+			if phase=="active":
+				director.tick(delta)
+				if director.mode != "practice" and not director.is_event(): encounter.server_tick(delta)
+				if director.mode != "practice": rules.tick(delta)
+				if not actors[-1].alive() and rules.stage != "waves" and not director.is_event():
+					finish_round("victory")
+				elif living_players().is_empty():
+					finish_round("defeat")
 	if multiplayer.is_server() and phase != "menu":
 		send_time -= delta
 		if send_time <= 0:
@@ -545,19 +576,19 @@ func server_input(direction: Vector2, target: int, attacking: bool, token: int) 
 		accept_input(multiplayer.get_remote_sender_id(), direction, target, attacking, token)
 
 func accept_input(sender: int, direction: Vector2, target: int, attacking: bool, token: int) -> bool:
-	if phase != "active" or token != round_id or not actors.has(sender) or sender <= 0 or not direction.is_finite():
+	if not is_simulating() or token != round_id or not actors.has(sender) or sender <= 0 or not direction.is_finite():
 		return false
 	var actor = actors[sender]
 	if not actor.alive():
 		return false
 	actor.move_input = direction.limit_length(1.0)
 	actor.target_id = target if actors.has(target) else 0
-	actor.auto_attack = attacking
+	actor.auto_attack = attacking and not (camp.active() and camp.ready.get(sender,false))
 	input_seen[sender] = Time.get_ticks_msec()
 	return true
 
 func request_skill(skill: String) -> void:
-	if phase != "active":
+	if not is_simulating():
 		return
 	var actor = actors.get(multiplayer.get_unique_id())
 	if actor == null or skill not in actor.skill_ids() + ["interrupt"]:
@@ -583,18 +614,20 @@ func server_command(skill: String, target: int, token: int, point: Vector3 = Vec
 		command_result.rpc_id(sender, accept_command(sender, skill, target, token, point))
 
 func accept_command(sender: int, skill: String, target: int, token: int, point: Vector3 = Vector3(INF, INF, INF)) -> String:
-	if phase != "active" or token != round_id or sender <= 0 or not actors.has(sender):
+	if not is_simulating() or token != round_id or sender <= 0 or not actors.has(sender):
 		return "Comando fora da partida"
+	if camp.active() and camp.ready.get(sender,false): return "Desmarque pronto para treinar."
 	var now = Time.get_ticks_msec()
 	if now - int(command_seen.get(sender, -1000)) < 100:
 		return ""
 	command_seen[sender] = now
 	director.support.rescues.erase(sender)
 	if skill == "interrupt":
+		if camp.active(): return "O manequim não conjura habilidades."
 		return encounter.interrupt(actors[sender])
 	if command_queue.offer(actors[sender],skill,target,point,token): return "Próxima habilidade preparada"
 	var result: String = actors[sender].cast(skill, target, point)
-	if result.is_empty(): director.metrics.cast(actors[sender],skill)
+	if result.is_empty() and phase=="active": director.metrics.cast(actors[sender],skill)
 	return result
 
 @rpc("authority", "call_remote", "reliable")
@@ -634,7 +667,7 @@ func projectile(source: int,target: int,color: Color,kind: String = "shadow_bolt
 @rpc("authority", "call_remote", "unreliable")
 func projectile_event(source: int, target: int, color: Color, kind: String = "shadow_bolt", duration: float = 0.3, origin: Vector3 = Vector3(INF, INF, INF), token: int = -1, windup: float = 0.0) -> void:
 	if not presentation_enabled:return
-	if DisplayServer.get_name() == "headless" or phase != "active" or (token >= 0 and token != round_id) or not actors.has(source) or not actors.has(target):
+	if DisplayServer.get_name() == "headless" or not is_simulating() or (token >= 0 and token != round_id) or not actors.has(source) or not actors.has(target):
 		return
 	var effect = ProjectileFX.new()
 	effect.arena = self
@@ -684,6 +717,9 @@ func living_players() -> Array:
 	return actors.values().filter(func(actor): return not actor.enemy and actor.alive())
 
 func request_interaction() -> void:
+	if camp.active():
+		if hud!=null: hud.camp_ui.interact()
+		return
 	if phase != "active":return
 	if multiplayer.is_server():
 		message(interact_or_rescue(1))
@@ -773,7 +809,7 @@ func effect(skill: String, id: int, target: int = 0, point: Vector3 = Vector3(IN
 @rpc("authority", "call_remote", "unreliable")
 func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vector3(INF, INF, INF), token: int = -1) -> void:
 	if not presentation_enabled or effects.size()>=RenderQuality.settings().effects:return
-	if not actors.has(id) or phase != "active" or (token >= 0 and token != round_id):
+	if not actors.has(id) or not is_simulating() or (token >= 0 and token != round_id):
 		return
 	var actor = actors[id]
 	if skill=="aff_epidemic":target=id
@@ -843,8 +879,9 @@ func clear_effects() -> void:
 	effects.clear()
 
 func _process(delta: float) -> void:
+	sync_location()
 	var controlled = actors.get(multiplayer.get_unique_id())
-	if phase != "active" or (controlled != null and not controlled.alive()):
+	if not is_simulating() or (controlled != null and not controlled.alive()):
 		aiming_skill = ""
 	if is_instance_valid(selection_preview):
 		selection_preview.visible = phase == "menu"
@@ -856,7 +893,7 @@ func _process(delta: float) -> void:
 	for index in range(effects.size() - 1, -1, -1):
 		var item = effects[index]
 		item.time -= delta
-		if not is_instance_valid(item.node) or item.time <= 0 or phase != "active" or not actors.has(item.owner) or not actors[item.owner].alive():
+		if not is_instance_valid(item.node) or item.time <= 0 or not is_simulating() or not actors.has(item.owner) or not actors[item.owner].alive():
 			if is_instance_valid(item.node):
 				fx_pool.release(item.node)
 			effects.remove_at(index)
@@ -872,11 +909,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.home.close_join()
 		get_viewport().set_input_as_handled()
 		return
+	if event.is_action_pressed("ui_cancel") and hud.camp_ui.has_modal():
+		hud.camp_ui.close_plan(); get_viewport().set_input_as_handled(); return
 	if event.is_action_pressed("ui_cancel") and aiming_skill.is_empty():
 		hud.adventure.toggle_settings()
 		get_viewport().set_input_as_handled()
 		return
-	if hud.adventure.settings.visible: return
+	if hud.has_text_focus(): return
 	if event.is_action_pressed("party_ping") and not event.is_echo() and not hud.has_text_focus():
 		request_ping(ground_point(get_viewport().get_mouse_position()))
 		return
@@ -930,7 +969,7 @@ func update_ground_marker() -> void:
 	if not is_instance_valid(ground_marker):
 		ground_marker = Actor.torus(1.0, Color("9de7bd"))
 		add_child(ground_marker)
-	ground_marker.visible = not aiming_skill.is_empty() and phase == "active"
+	ground_marker.visible = not aiming_skill.is_empty() and is_simulating()
 	if ground_marker.visible:
 		var point = ground_point(get_viewport().get_mouse_position())
 		if point.is_finite():
@@ -946,6 +985,7 @@ func message(value: String) -> void:
 
 func disconnect_game(reason: String = "") -> void:
 	command_queue.clear()
+	camp.enabled=false; camp.ready.clear(); camp.revision+=1
 	spawn_slots = {1:0}
 	director.started = false; director.completed = false; director.step = 0
 	director.blessings.clear(); director.choices.clear(); director.support.reset(); director.metrics.report.clear()
@@ -960,6 +1000,7 @@ func disconnect_game(reason: String = "") -> void:
 		actor.queue_free()
 	actors.clear()
 	phase = "menu"
+	sync_location()
 	connection_pending = false
 	last_serial = -1
 	local_attacking = false

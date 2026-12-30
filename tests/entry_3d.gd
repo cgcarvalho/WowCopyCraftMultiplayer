@@ -16,7 +16,7 @@ func _ready() -> void:
 	check(arena is Node3D and arena.phase=="menu" and arena.hud.home.visible,"direct entry shows the new home screen")
 	check(arena.hud.root.find_child("Return2D",true,false)==null,"the front door has no path back to 2D")
 	arena.hud.root.find_child("SoloButton",true,false).pressed.emit()
-	check(arena.phase=="active" and arena.actors.has(1),"normal solo action starts the 3D game")
+	check(arena.camp.active() and arena.actors.has(1),"normal solo action opens the playable 3D camp")
 	arena.disconnect_game()
 	for index in 3: await get_tree().process_frame
 	check(arena.phase=="menu" and arena.hud.home.visible,"leaving a session returns to the 3D home")

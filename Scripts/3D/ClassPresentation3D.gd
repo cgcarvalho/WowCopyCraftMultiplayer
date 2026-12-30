@@ -63,7 +63,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if actor.kit == null:
 		return
-	var active = actor.alive() and actor.arena.phase == "active"
+	var active = actor.alive() and actor.arena.is_simulating()
 	age += _delta
 	for index in frost_crystals.size():
 		var crystal = frost_crystals[index]

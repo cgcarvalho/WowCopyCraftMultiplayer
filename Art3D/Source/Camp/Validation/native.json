@@ -1,0 +1,19 @@
+{
+	"captures": [
+		"camp-1280x720.png",
+		"camp-1920x1080.png",
+		"camp-960x540.png",
+		"camp-800x600.png",
+		"expedition-table.png",
+		"camp-low.png",
+		"camp-balanced.png",
+		"camp-high.png",
+		"talents.png",
+		"training.png",
+		"party-ready.png",
+		"departed-glacier.png",
+		"returned-camp.png"
+	],
+	"device": "NVIDIA GeForce RTX 3070",
+	"renderer": "forward_plus"
+}

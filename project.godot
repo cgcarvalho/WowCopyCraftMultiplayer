@@ -19,7 +19,6 @@ run/main_scene="res://Scenes/3D/Arena3D.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
-
 [display]
 
 window/size/window_width_override=1280

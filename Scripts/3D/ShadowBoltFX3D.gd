@@ -109,7 +109,7 @@ func finish(owner_arena: Node3D) -> void:
 	set_process(true)
 
 func _process(delta: float) -> void:
-	if not is_instance_valid(arena) or arena.phase!="active" or arena.round_id!=token:
+	if not is_instance_valid(arena) or not arena.is_simulating() or arena.round_id!=token:
 		queue_free()
 		return
 	impact_age += delta

@@ -29,6 +29,8 @@ func refresh(delta: float = 0, force: bool = true) -> void:
 		card.size.x=width
 		var point: Vector3 = plate.global_position
 		var visible = arena.phase!="menu" and actor.is_visible_in_tree() and plate.is_visible_in_tree() and not actor.dormant and not camera.is_position_behind(point)
+		if arena.camp.active():
+			visible=visible and actor.hp<actor.max_hp
 		if actor.is_boss() and arena.hud!=null and arena.hud.visible and arena.hud.boss_vitals.is_visible_in_tree(): visible = false
 		var anchor = camera.unproject_position(point) if visible else Vector2(-10000,-10000)
 		visible = visible and viewport.has_point(anchor)

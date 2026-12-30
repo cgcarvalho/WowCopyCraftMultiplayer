@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 PROJECT = Path(__file__).resolve().parents[1]
 LOG_DIR = None
 OFFLINE = [
+    ('camp_3d', 'Camp 3D failures: 0'),
     ('home_screen_3d', 'Home screen 3D failures: 0'),
     ('adventure_3d', 'Adventure 3D failures: 0'),
     ('effekseer_3d', 'Effekseer 3D failures: 0'),
@@ -143,6 +144,7 @@ def main():
         jobs.extend((scene, prefix, {}) for scene, prefix in NETWORK)
         jobs.extend([
             ('adventure_3d_network', 'ADVENTURE3D_NETWORK', {'clients':3,'late_client_marker':'ADVENTURE3D_NETWORK_LATE_READY'}),
+            ('camp_3d_network', 'CAMP3D_NETWORK', {'clients':3,'late_client_marker':'CAMP3D_NETWORK_LATE_READY'}),
         ])
     jobs = [job for job in jobs if not args.suite or any(fnmatch.fnmatchcase(job[0], pattern) for pattern in args.suite)]
     if not jobs:parser.error('No suites match the selection')

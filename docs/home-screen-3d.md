@@ -1,5 +1,8 @@
 # Entrada exclusiva em 3D e tela inicial
 
+O fluxo de entrada agora continua no [acampamento 3D](camp-3d.md), antes da partida.
+As evidências desta página registram a revisão original da tela inicial (`ac64caf`).
+
 O projeto abre diretamente em `Scenes/3D/Arena3D.tscn`. A tela inicial usa o
 personagem e a arena reais ao fundo, com um painel azul escuro, destaques dourados
 e ações separadas para jogar sozinho, criar sala e entrar por IP.

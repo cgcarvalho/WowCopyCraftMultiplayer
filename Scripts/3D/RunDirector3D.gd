@@ -2,6 +2,8 @@ extends RefCounted
 const MODES = ["encounter","expedition","practice"]
 const TITLES = ["Encontro avulso","Expedição cooperativa","Campo de treinamento"]
 const ROUTE = ["ruins","forge","garden","dock"]
+const ROUTES = {"arcane":{"name":"Trilha Arcana","arenas":ROUTE},"frost":{"name":"Travessia Invernal","arenas":["glacier","coliseum","garden","dock"]}}
+var route_id="arcane"
 const BLESSINGS = {
 	"echo":{"name":"Eco arcano","text":"A cada 5 acertos, causa um eco de 12 de dano no inimigo mais próximo do alvo (ou no próprio alvo)."},
 	"volatile":{"name":"Bastião explosivo","text":"Absorver dano com escudo causa 10 de dano aos inimigos a 2,5 m. Recarga de 3 s."},
@@ -31,8 +33,16 @@ func select_mode(value: String) -> bool:
 	if not arena.multiplayer.is_server() or arena.phase not in ["menu","lobby","victory","defeat"] or value not in MODES: return false
 	mode = value; step = 0; started = false; completed = false
 	blessings.clear(); choices.clear(); metrics.report.clear()
+	arena.camp.plan_changed()
 	if arena.phase != "menu": arena.broadcast_roster()
 	return true
+
+func route() -> Array: return ROUTES[route_id].arenas
+
+func select_route(id: String) -> bool:
+	if not arena.multiplayer.is_server() or arena.phase not in ["menu","lobby"] or not ROUTES.has(id): return false
+	if route_id==id: return true
+	route_id=id; arena.camp.plan_changed(); arena.broadcast_roster(); return true
 
 func can_continue() -> bool:
 	if mode != "expedition" or not started or arena.phase != "victory" or completed: return true
@@ -47,7 +57,7 @@ func prepare_round() -> bool:
 	if mode == "expedition":
 		if arena.phase == "victory" and started and not completed: step += 1
 		elif completed: step = 0; blessings.clear(); completed = false
-		arena.select_arena(ROUTE[step])
+		arena.select_arena(route()[step])
 	choices.clear(); echoes.clear(); volatile_time.clear(); event_flowers.clear()
 	started = true
 	var kind = "dummy" if mode == "practice" else BossCatalog3D.for_arena(arena.selected_arena)
@@ -107,7 +117,7 @@ func tick(delta: float) -> void:
 
 func finish(result: String) -> void:
 	metrics.finish(result)
-	if mode == "expedition" and result == "victory" and step == ROUTE.size()-1: completed = true
+	if mode == "expedition" and result == "victory" and step == route().size()-1: completed = true
 
 func has_blessing(id: int, blessing: String) -> bool: return blessing in blessings.get(id,[])
 
@@ -154,9 +164,10 @@ func refill_practice(sender: int) -> bool:
 	return true
 
 func pack() -> Dictionary:
-	return {"mode":mode,"step":step,"started":started,"completed":completed,"blessings":blessings.duplicate(true),"choices":choices.duplicate(),"flowers":event_flowers.duplicate(),"report":metrics.report.duplicate(true),"support":support.pack(),"duration":metrics.elapsed}
+	return {"mode":mode,"route":route_id,"step":step,"started":started,"completed":completed,"blessings":blessings.duplicate(true),"choices":choices.duplicate(),"flowers":event_flowers.duplicate(),"report":metrics.report.duplicate(true),"support":support.pack(),"duration":metrics.elapsed}
 
 func unpack(data: Dictionary) -> void:
+	route_id=str(data.get("route","arcane")); route_id=route_id if ROUTES.has(route_id) else "arcane"
 	mode = data.get("mode","encounter"); step = int(data.get("step",0)); started = bool(data.get("started",false)); completed = bool(data.get("completed",false))
 	blessings = data.get("blessings",{}).duplicate(true); choices = data.get("choices",{}).duplicate(); event_flowers = data.get("flowers",[]).duplicate()
 	metrics.report = data.get("report",{}).duplicate(true); metrics.elapsed = float(data.get("duration",0))
