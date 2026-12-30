@@ -1,10 +1,21 @@
 extends Node
 
+# Isolate the actual cost of Recuar from passive, time-based Focus regeneration.
+# Only this fixture uses the alternate stat resolver; skills and the real kit
+# still run through the host's normal authoritative command path.
+class RetreatDefinitions extends "res://Scripts/3D/ResolvedBuild3D.gd":
+	func data(actor, interval_multiplier: float = 1.0) -> Dictionary:
+		var stats: Dictionary = super(actor, interval_multiplier).duplicate()
+		stats.regen = 0
+		stats.make_read_only()
+		return stats
+
 var arena
 var server=false
 var failures=0
 var confirmed=false
 var started=0
+var retreat_original_definitions
 var profile="user://lulu-kits-network-%d.cfg" % OS.get_process_id()
 
 func check(value: bool,title: String) -> void:
@@ -74,10 +85,10 @@ func flow() -> void:
 	await until(func():return own().velocity.length_squared()<.001)
 	check(own().fury==100 and own().cooldowns.get("marks_aim",0)==0,"moving cancels the cast and Aim without paying or starting cooldown")
 	prepare.rpc_id(1,3)
-	await until(func():return own().kit.count("aim")==2 and own().fury<=1)
+	await until(func():return own().kit.count("aim")==2 and own().fury==0)
 	await use_skill("marks_disengage",multiplayer.get_unique_id())
 	await until(func():return own().cooldowns.get("marks_disengage",0)>0)
-	check(own().kit.count("aim")==3 and own().fury<5,"the free retreat preserves and adds Aim on both peers")
+	check(own().kit.count("aim")==3 and own().fury==0,"the free retreat adds Aim and does not consume or restore Focus on the client")
 	arena.choose_build.rpc_id(1,{"spec":"pack","choices":[0,0,0]})
 	arena.server_command.rpc_id(1,"pack_bite",-1,arena.round_id,Vector3.ZERO)
 	await get_tree().create_timer(.15).timeout
@@ -120,6 +131,10 @@ func prepare(stage: int) -> void:
 	if stage in [1,2,3]:
 		hero.kit.counters.aim=2 if stage==3 else 3;hero.kit.aim_time=8
 		hero.fury=0 if stage==3 else 100
+		if stage==3:
+			retreat_original_definitions=hero.kit.definitions
+			hero.kit.definitions=RetreatDefinitions.new()
+			hero.kit.regen_fraction=0.0
 	else:
 		hero.kit.counters.bond=3 if stage==4 else 2;hero.kit.bond_time=8;hero.kit.pet_tick=100
 		if stage==4:hero.hp=60
@@ -129,6 +144,10 @@ func prepare(stage: int) -> void:
 @rpc("any_peer","call_remote","reliable")
 func lobby() -> void:
 	if not server:return
+	var hero=arena.actors[multiplayer.get_remote_sender_id()]
+	check(hero.kit.count("aim")==3 and hero.fury==0 and hero.cooldowns.get("marks_disengage",0)>0,"the host applies free retreat, adds Aim and starts cooldown at zero Focus")
+	hero.kit.definitions=retreat_original_definitions
+	retreat_original_definitions=null
 	arena.finish_round("victory");arena.phase="lobby";arena.broadcast_roster()
 
 @rpc("any_peer","call_remote","reliable")
