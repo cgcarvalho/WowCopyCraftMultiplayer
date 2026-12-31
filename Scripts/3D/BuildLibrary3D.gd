@@ -19,7 +19,7 @@ func load_library() -> void:
 		if data is Dictionary and int(data.get("version",0))>VERSION: read_only = true; return
 		if not data is Dictionary or int(data.get("version",0)) != VERSION or not data.get("slots") is Dictionary: continue
 		for hero in data.slots:
-			if not HeroCatalog3D.HEROES.has(hero) or not data.slots[hero] is Array: continue
+			if not HeroCatalog3D.is_playable(hero) or not data.slots[hero] is Array: continue
 			var valid: Array = []
 			for entry in data.slots[hero].slice(0,3):
 				if not entry is Dictionary or not entry.get("build") is Dictionary: continue
@@ -36,6 +36,7 @@ func load_library() -> void:
 
 func save_build(hero: String, title: String, build: Dictionary, index: int = -1) -> Error:
 	if read_only: return ERR_UNAVAILABLE
+	if not HeroCatalog3D.is_playable(hero): return ERR_INVALID_PARAMETER
 	if not TalentTree3D.valid(hero,build) or build.is_empty(): return ERR_INVALID_DATA
 	var previous = slots.duplicate(true)
 	var entries: Array = slots.get(hero,[]).duplicate(true)

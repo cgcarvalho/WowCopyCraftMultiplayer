@@ -23,7 +23,7 @@ func enter() -> bool:
 	arena.director.blessings.clear(); arena.director.choices.clear(); arena.director.support.reset()
 	for id in arena.actors.keys():
 		if arena.actors[id].enemy: arena.remove_actor(id)
-	var dummy=arena.spawn_actor(-1,true,STATIONS.training,"Tiagolas","camp_dummy")
+	var dummy=arena.spawn_actor(-1,true,STATIONS.training,HeroCatalog3D.DEFAULT_HERO,"camp_dummy")
 	dummy.max_hp=1000000; dummy.hp=dummy.max_hp
 	var index=0
 	for actor in arena.actors.values():

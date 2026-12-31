@@ -8,7 +8,7 @@ const SkillFX = preload("res://Scripts/3D/SkillFX3D.gd")
 const ProjectileFX = preload("res://Scripts/3D/ProjectileFX3D.gd")
 const RenderQuality = preload("res://Scripts/3D/RenderQuality3D.gd")
 const Rules = preload("res://Scripts/3D/ArenaRules3D.gd")
-var selected_hero = "Tiagolas"
+var selected_hero = HeroCatalog3D.DEFAULT_HERO
 var selected_builds: Dictionary = {}
 var selected_skins: Dictionary = {}
 var skin_profile_path = SkinCatalog3D.PROFILE_PATH
@@ -105,7 +105,7 @@ func _ready() -> void:
 	multiplayer.connection_failed.connect(func(): disconnect_game(online.error_message("Não foi possível conectar ao servidor.")))
 	multiplayer.server_disconnected.connect(func(): disconnect_game(online.error_message("O anfitrião encerrou a partida.")))
 	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--hero=") and HeroCatalog3D.HEROES.has(arg.trim_prefix("--hero=")):
+		if arg.begins_with("--hero=") and HeroCatalog3D.is_playable(arg.trim_prefix("--hero=")):
 			selected_hero = arg.trim_prefix("--hero=")
 		if arg == "--3d-solo":
 			start_solo.call_deferred()
@@ -174,7 +174,7 @@ func connected() -> void:
 	message("Conectado. Aguardando o anfitrião.")
 
 func select_hero(id: String) -> void:
-	if not HeroCatalog3D.HEROES.has(id) or phase not in ["menu", "lobby"]:
+	if not HeroCatalog3D.is_playable(id) or phase not in ["menu", "lobby"]:
 		return
 	selected_hero = id
 	if phase == "lobby":
@@ -223,8 +223,13 @@ func choose_hero(id: String, build: Dictionary = {}, skin_id: String = "original
 		apply_hero(multiplayer.get_remote_sender_id(),id,build,skin_id)
 
 func apply_hero(sender: int,id: String,build: Dictionary = {},skin_id: String = "original") -> bool:
-	if not actors.has(sender) or sender <= 0 or not HeroCatalog3D.HEROES.has(id) or (phase != "lobby" and not pending_hero.has(sender)):
+	if not actors.has(sender) or sender <= 0 or (phase != "lobby" and not pending_hero.has(sender)):
 		return false
+	# An older client may still request the retired character during its first handshake.
+	# Keep the party usable, but only admit an active character and its own build.
+	if id in HeroCatalog3D.RETIRED and pending_hero.has(sender):
+		id=HeroCatalog3D.DEFAULT_HERO; build=TalentTree3D.default_build(id); skin_id=SkinCatalog3D.ORIGINAL
+	if not HeroCatalog3D.is_playable(id): return false
 	if not TalentTree3D.valid(id,build):return false
 	if not SkinCatalog3D.available(id,skin_id):return false
 	pending_hero.erase(sender)
@@ -337,7 +342,7 @@ func initialize_world() -> void:
 func spawn_point(index: int) -> Vector3:
 	return [Vector3(-1.1,0,2.5),Vector3(1.1,0,2.5),Vector3(-3.0,0,4),Vector3(3.0,0,4)][clampi(index,0,3)]
 
-func spawn_actor(id: int,is_enemy: bool,point: Vector3,hero: String = "Tiagolas",kind: String = "boss",build: Dictionary = {},skin_id: String = "original") -> Tiagolas3D:
+func spawn_actor(id: int,is_enemy: bool,point: Vector3,hero: String = HeroCatalog3D.DEFAULT_HERO,kind: String = "boss",build: Dictionary = {},skin_id: String = "original") -> Tiagolas3D:
 	var actor = Actor.new()
 	actor.configure_hero(hero)
 	actor.build=build.duplicate(true) if TalentTree3D.valid(hero,build) and not is_enemy else {}
@@ -441,10 +446,10 @@ func apply_actor_states(states: Array, immediate: bool) -> void:
 	for state in states:
 		var id = int(state.id)
 		ids.append(id)
-		if actors.has(id) and (actors[id].hero_id != state.get("hero", "Tiagolas") or actors[id].enemy_kind != state.get("enemy_kind", "boss")):
+		if actors.has(id) and (actors[id].hero_id != state.get("hero", HeroCatalog3D.DEFAULT_HERO) or actors[id].enemy_kind != state.get("enemy_kind", "boss")):
 			remove_actor(id)
 		if not actors.has(id):
-			spawn_actor(id, bool(state.enemy), state.p, state.get("hero", "Tiagolas"), state.get("enemy_kind", "boss"), {}, state.get("skin", "original"))
+			spawn_actor(id, bool(state.enemy), state.p, state.get("hero", HeroCatalog3D.DEFAULT_HERO), state.get("enemy_kind", "boss"), {}, state.get("skin", "original"))
 		actors[id].apply_snapshot(state, immediate)
 	for id in actors.keys():
 		if not ids.has(id):

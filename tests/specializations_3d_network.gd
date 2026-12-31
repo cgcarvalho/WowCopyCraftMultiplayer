@@ -43,8 +43,9 @@ func flow() -> void:
 	arena.local_target=1;arena.request_skill("holy_mend")
 	await until(func():return arena.actors[1].hp>100)
 	check(own().fury==3,"client healing generates Holy Power on the server")
-	for index in TalentTree3D.TREES.size():
-		var spec=TalentTree3D.TREES.keys()[index]
+	var available=TalentTree3D.TREES.keys().filter(func(id): return HeroCatalog3D.is_playable(TalentTree3D.TREES[id].hero))
+	for index in available.size():
+		var spec=available[index]
 		lobby.rpc_id(1)
 		await until(func():return arena.phase=="lobby")
 		arena.select_hero(TalentTree3D.TREES[spec].hero)
@@ -102,7 +103,7 @@ func confirm(number: int) -> void:confirmed=number
 @rpc("any_peer","call_remote","reliable")
 func done(client_failures: int) -> void:
 	if not server:return
-	check(client_failures==0,"all fifteen specializations completed two-process verification")
+	check(client_failures==0,"all thirteen active specializations completed two-process verification")
 	print("SPECS3D_NETWORK_SERVER_PASS" if failures+client_failures==0 else "SPECS3D_NETWORK_SERVER_FAIL")
 	confirm.rpc_id(multiplayer.get_remote_sender_id(),99)
 	await get_tree().create_timer(.2).timeout;get_tree().quit(1 if failures+client_failures else 0)

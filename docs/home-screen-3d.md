@@ -10,7 +10,7 @@ e ações separadas para jogar sozinho, criar sala e entrar por IP.
 ## Seleção e conexão
 
 - Os cartões **Arena**, **Expedição** e **Treino** selecionam o modo antes de iniciar.
-- O carrossel e os sete atalhos de classe selecionam o mesmo personagem.
+- O carrossel e os seis atalhos de classe selecionam o mesmo personagem.
 - A linha **Visual** aparece quando o herói tem skins alternativas.
 - Os quatro ícones exibem as skills da build atual, com descrição em tooltip.
 - **Talentos** abre a árvore real; **Builds salvas** abre a biblioteca local.

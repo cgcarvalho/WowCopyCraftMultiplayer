@@ -51,9 +51,9 @@ func _ready() -> void:
 	hero.position=Vector3.ZERO
 	arena.rules.add_hazard("steam",Vector3.ZERO,2.2,1.6,2.2,8,0)
 	arena.rules.tick(1.5)
-	check(hero.hp==140,"steam cannot damage before its warning expires")
+	check(hero.hp==hero.max_hp,"steam cannot damage before its warning expires")
 	arena.rules.tick(.2)
-	check(hero.hp==132,"steam first pulse deals eight damage")
+	check(hero.hp==hero.max_hp-8,"steam first pulse deals eight damage")
 	hero.position=Vector3(-6.4,0,4.8)
 	arena.rules.interact(1)
 	check(arena.rules.hazards.is_empty() and not arena.rules.available(0),"valve immediately suppresses its side and enters cooldown")
@@ -67,11 +67,11 @@ func _ready() -> void:
 	hero.position=Vector3(-4,0,-3)
 	arena.rules.spawn_hazard()
 	for frame in 20:arena.rules.tick(.1)
-	check(hero.hp<140 and arena.rules.marks.has(1),"thorns apply damage and a timed moon curse")
+	check(hero.hp<hero.max_hp and arena.rules.marks.has(1),"thorns apply damage and a timed moon curse")
 	hero.position=Vector3(-7.2,0,3.7)
 	var before=hero.hp
 	arena.rules.interact(1)
-	check(not arena.rules.marks.has(1) and hero.hp==mini(140,before+8),"moon flower cleanses and heals eight health")
+	check(not arena.rules.marks.has(1) and hero.hp==mini(hero.max_hp,before+8),"moon flower cleanses and heals eight health")
 	check(not arena.rules.available(0),"moon flowers cannot be spammed")
 	fresh("glacier")
 	hero=arena.actors[1]
@@ -80,9 +80,9 @@ func _ready() -> void:
 	check(not arena.rules.contains(frost,Vector3(0,0,-2.39)) and arena.rules.contains(frost,Vector3(0,0,-2.41)),"crystal beam hit geometry matches its 1.2-meter warning")
 	hero.position=Vector3(0,0,-3)
 	arena.rules.tick(1.7)
-	check(hero.hp==124,"crystal beam deals one sixteen-damage impact")
+	check(hero.hp==hero.max_hp-16,"crystal beam deals one sixteen-damage impact")
 	arena.rules.tick(.5)
-	check(hero.hp==124 and arena.rules.hazards.is_empty(),"beam expires without a second hit")
+	check(hero.hp==hero.max_hp-16 and arena.rules.hazards.is_empty(),"beam expires without a second hit")
 	fresh("dock")
 	hero=arena.actors[1]
 	arena.rules.spawn_hazard()
@@ -91,7 +91,7 @@ func _ready() -> void:
 	arena.rules.interact(1)
 	check(arena.rules.hazards[0].redirected and arena.rules.hazards[0].point!=initial,"rod can divert an already warned lightning strike")
 	arena.rules.tick(2)
-	check(hero.hp==140,"grounded discharge protects players beside the rod")
+	check(hero.hp==hero.max_hp,"grounded discharge protects players beside the rod")
 	var state=arena.rules.pack()
 	var saved=state.rods[0]
 	arena.rules.rods[0]=0

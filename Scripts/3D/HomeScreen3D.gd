@@ -269,7 +269,7 @@ func layout() -> void:
 	var right_start = hud.menu.get_rect().end.x+16
 	var right_width = maxf(120,size.x-right_start-margin)
 	connection_status.position = Vector2(right_start,top+8); connection_status.size = Vector2(right_width,54)
-	var badge_size = clampf((right_width-42)/7,27,48)
+	var badge_size = clampf((right_width-7*(hero_badges.size()-1))/maxi(1,hero_badges.size()),27,48)
 	for button in hero_badges: button.custom_minimum_size = Vector2(badge_size,badge_size); button.add_theme_constant_override("icon_max_width",maxi(18,int(badge_size)-8))
 	gallery.position = Vector2(right_start,size.y-90); gallery.size = Vector2(right_width,badge_size)
 	hero_caption.position = Vector2(right_start,size.y-124); hero_caption.size = Vector2(right_width,24)

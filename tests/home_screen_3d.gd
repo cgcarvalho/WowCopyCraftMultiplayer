@@ -24,7 +24,7 @@ func _ready() -> void:
 	await frames()
 	var home=arena.hud.home
 	check(home.solo.has_focus(),"the primary action receives initial keyboard focus")
-	check(home.mode_cards.size()==3 and home.hero_badges.size()==7,"home exposes three modes and seven character badges")
+	check(home.mode_cards.size()==3 and home.hero_badges.size()==6,"home exposes three modes and six active character badges")
 	for id in arena.director.MODES:
 		await click(home.mode_cards[id])
 		check(arena.director.mode==id and home.mode_cards[id].button_pressed,"mode card selects the real game mode: "+id)

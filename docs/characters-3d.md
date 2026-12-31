@@ -99,12 +99,6 @@ editar os talentos. Não é preciso distribuir pontos extras para começar.
   hostil elegível; marcas de mecânicas da arena permanecem. As seis skins
   oferecem as animações dos três kits. Capturas e validação ficam em
   `Art3D/Source/ChargerKits`.
-- **Tiagolas — Duelista ou Hemorragia.** Duelista alterna as duas armas, acumula
-  Cadência e a gasta em dano direto. Rajada acelera os básicos; Execução aplica
-  quatro golpes que respeitam alcance e sobrevivência do alvo. Hemorragia usa
-  Dilacerar, Passo Cortante e Sangria para manter sangramentos próprios, com
-  camadas visíveis acima do HP. Pode consumir o dano restante ou manter uma Dança
-  Carmesim que aplica sangramentos em área.
 - **Luluzinha — Precisão ou Matilha.** Precisão ganha até 3 Mira com básicos
   acertados parada, por 8 s; andar remove as cargas. Tiro Preciso causa 24 +8
   por Mira e escolhe entre ficar instantâneo ou garantir crítico com 3 cargas.
@@ -146,3 +140,9 @@ locais, sem alterar os arquivos dos modelos aprovados.
 
 Fontes e prompts dos ícones ficam em `Art3D/Source/Specializations`; o original
 Tripo, a malha decodificada e o Blender do lobo ficam em `Art3D/Source/PackWolf`.
+
+## Próximos personagens — proposta
+
+Tiagolas foi retirado do elenco selecionável. Samira Jarn (Saqueadora / Jarl)
+e Rafaelton John (Virtuose / Maestro) estão em proposta, com referências
+recuperadas dos outros jogos. Veja [skills, talentos e direção de arte](proposals/samira-rafaelton.md).

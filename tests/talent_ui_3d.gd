@@ -33,10 +33,10 @@ func _ready() -> void:
 	check(panel.choices[2]==1,"clicking a capstone changes the selected ultimate")
 	var apply=panel.content.find_child("ApplyBuild",true,false)
 	apply.pressed.emit()
-	check(not panel.visible and arena.selected_builds.Tiagolas.choices[2]==1,"Apply commits chosen talents and closes the modal")
+	check(not panel.visible and arena.selected_builds.SirGura.choices[2]==1,"Apply commits chosen talents and closes the modal")
 	arena.hud.menu_box.find_child("SoloButton",true,false).pressed.emit()
 	await frames()
-	check(arena.actors[1].build.spec=="duelist" and arena.actors[1].skill_ids()[3]=="duel_blades","solo entry uses the actual selected specialization and replacement ultimate")
+	check(arena.actors[1].build.spec=="berserker" and arena.actors[1].skill_ids()[3]=="fury_slam","solo entry uses the actual selected specialization and replacement ultimate")
 	arena.request_camp("ready",true); arena.request_camp("launch")
 	panel.open()
 	check(not panel.visible,"combat cannot open the respec interface")
@@ -45,13 +45,14 @@ func _ready() -> void:
 	await frames()
 	arena.hud.root.find_child("LobbyHero_Aurora",true,false).pressed.emit()
 	check(arena.actors[1].build.spec=="affliction","switching to an unconfigured hero in the lobby initializes its specialization")
-	arena.hud.root.find_child("LobbyHero_Tiagolas",true,false).pressed.emit()
-	check(arena.actors[1].skill_ids()[3]=="duel_blades","switching back in the lobby preserves the hero's previous talent choices")
+	arena.hud.root.find_child("LobbyHero_SirGura",true,false).pressed.emit()
+	check(arena.actors[1].skill_ids()[3]=="fury_slam","switching back in the lobby preserves the hero's previous talent choices")
 	arena.disconnect_game()
 	for dimensions in [Vector2i(1280,720),Vector2i(800,600),Vector2i(960,540)]:
 		get_window().size=dimensions;await frames()
 		for spec in TalentTree3D.TREES:
 			var hero=TalentTree3D.TREES[spec].hero
+			if not HeroCatalog3D.is_playable(hero): continue
 			arena.select_hero(hero)
 			arena.select_build({"spec":spec,"choices":[0,1,0]})
 			await frames()

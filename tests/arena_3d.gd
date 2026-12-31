@@ -12,6 +12,8 @@ func check(condition: bool, title: String) -> void:
 
 func _ready() -> void:
 	arena = preload("res://Scenes/3D/Arena3D.tscn").instantiate()
+	# Exercise the shared dual-hit primitives using the retained internal fixture.
+	arena.selected_hero="Tiagolas"
 	add_child(arena)
 	arena.start_solo()
 	arena.set_physics_process(false)

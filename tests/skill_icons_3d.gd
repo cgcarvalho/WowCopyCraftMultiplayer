@@ -42,16 +42,16 @@ func _ready() -> void:
 		check(regions.size()==4 and regions[0]!=regions[1] and regions[0]!=regions[2] and regions[0]!=regions[3] and regions[1]!=regions[2] and regions[1]!=regions[3] and regions[2]!=regions[3],hero_id+" has four distinct icons")
 	check(count==HeroCatalog3D.ORDER.size()*4,"all class abilities have been checked")
 	check(Icons.icon("invalid_skill")==null,"unknown skill cannot silently display another ability's icon")
-	var hero=fresh("Tiagolas")
+	var hero=fresh("SirGura")
 	var boss=arena.actors[-1]
 	hero.position=boss.position+Vector3(0,0,1)
 	var hp=boss.hp
-	arena.hud.skill_buttons[0].pressed.emit()
+	arena.hud.skill_buttons[1].pressed.emit()
 	arena.hud._process(0)
-	check(boss.hp<hp and hero.cooldowns.has("twin_cross"),"clicking an icon follows the production skill command path")
-	var slot=arena.hud.skill_buttons[0]
-	check(slot.disabled and slot.cooldown_cover.visible and slot.cooldown_label.text=="6s" and is_equal_approx(slot.cooldown_fraction,1),"cooldown is visible immediately after use")
-	hero.cooldowns.twin_cross=2.4
+	check(boss.hp<hp and hero.cooldowns.has("cleave"),"clicking an icon follows the production skill command path")
+	var slot=arena.hud.skill_buttons[1]
+	check(slot.disabled and slot.cooldown_cover.visible and slot.cooldown_label.text=="5s" and is_equal_approx(slot.cooldown_fraction,1),"cooldown is visible immediately after use")
+	hero.cooldowns.cleave=2.4
 	arena.hud._process(0)
 	check(slot.cooldown_label.text=="2.4s","short cooldowns display tenths")
 	hero.cooldowns.clear()
@@ -89,7 +89,7 @@ func _ready() -> void:
 	arena.hud._process(0)
 	check(arena.local_attacking and arena.hud.attack_button.cost_label.text=="Ativo","attack icon retains its toggle and state")
 	check(arena.hud.attack_button.sprite.texture==Icons.icon("basic_ranged"),"ranged classes have an appropriate basic attack symbol")
-	hero=fresh("Tiagolas")
+	hero=fresh("SirGura")
 	boss=arena.actors[-1]
 	hero.position=boss.position+Vector3(0,0,1)
 	arena.encounter.begin_cast("channel",boss,hero)

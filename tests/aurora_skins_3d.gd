@@ -89,7 +89,7 @@ func _ready() -> void:
 	await frames()
 	check(arena.skin_for("Aurora") == "scarlet" and arena.selection_preview.scene_file_path == SkinCatalog3D.model_path("Aurora", "scarlet"), "next costume updates the real model immediately")
 	check(SkinCatalog3D.load_choices(profile).Aurora == "scarlet", "the selection is saved when chosen from the UI")
-	arena.select_hero("Tiagolas")
+	arena.select_hero("SirGura")
 	await frames()
 	check(not arena.hud.skin_picker.visible, "heroes without alternate skins do not show an empty selector")
 	arena.select_hero("Aurora")

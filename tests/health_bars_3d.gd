@@ -15,6 +15,8 @@ func refresh(delta: float = 0) -> void:
 
 func _ready() -> void:
 	arena = preload("res://Scenes/3D/Arena3D.tscn").instantiate()
+	# Keep this low-level HP fixture independent from the front door's default hero.
+	arena.selected_hero="Tiagolas"
 	add_child(arena)
 	arena.start_solo()
 	arena.set_physics_process(false)

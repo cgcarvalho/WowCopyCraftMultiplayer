@@ -44,7 +44,7 @@ das áreas de perigo continua acompanhando o alcance real da habilidade.
 | Aurora | Preparação sombria, aparição do Assombrar, Corrupção e Agonia persistentes, renovação dos DoTs e explosões do Caos. O Shadow Bolt preserva sua esfera/caveira e recebe chamas e impacto Effekseer. |
 | Gandalfalo | Névoa e fragmentos de gelo, fratura extra nos críticos, armadura e nevasca; preparação elétrica, raios ramificados e áreas de tempestade. |
 | Charger | Preparação sagrada, cura no alvo, reação do escudo ao absorver dano, runas de consagração e faróis. |
-| Tiagolas / Sir Gura | Rastros das armas acompanhando as especializações, contatos de aço, impactos carmesins e sangramento persistente. |
+| Sir Gura | Rastros das armas acompanhando as especializações, contatos de aço e impactos carmesins. |
 | Lulu | Rastros maiores nos tiros fortes, partículas de natureza, marca de presa e impacto da mordida na chegada real do lobo. |
 | Téo | Rastros de rebites, foguete visual no fim da conjuração, explosões, fumaça de aquecimento, dispositivos e sobrecarga da torreta. |
 | Jefferson e arenas | Acúmulo de energia, ruptura, lança e cataclismo; partículas para vapor, espinhos, gelo e descargas. Os contornos de perigo mantêm o tamanho da área real. |

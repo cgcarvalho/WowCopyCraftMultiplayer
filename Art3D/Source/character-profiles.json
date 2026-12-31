@@ -1,6 +1,8 @@
 {
   "version": 1,
-  "players": ["Tiagolas", "Aurora", "SirGura", "Charger", "Lulu", "Teo", "Gandalfalo"],
+  "players": ["Aurora", "SirGura", "Charger", "Lulu", "Teo", "Gandalfalo"],
+  "default_player": "SirGura",
+  "retired_players": ["Tiagolas"],
   "models": {
     "Tiagolas": {"height": 1.8, "rig": "adult"},
     "Aurora": {"height": 1.18, "rig": "child_hair"},

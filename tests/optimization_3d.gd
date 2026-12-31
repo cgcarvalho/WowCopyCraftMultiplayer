@@ -109,7 +109,7 @@ func _ready() -> void:
 	lightweight.set_process(false);lightweight.set_physics_process(false)
 	check(lightweight.hud==null and lightweight.actor_bars==null,"simulation backend creates no HUD or nameplate layer")
 	check(lightweight.actors[1].visual.find_children("*","MeshInstance3D",true,false).is_empty(),"simulation backend keeps no character render meshes")
-	var visible_actor=arena.spawn_actor(99,false,Vector3.ZERO,"Tiagolas")
+	var visible_actor=arena.spawn_actor(99,false,Vector3.ZERO,HeroCatalog3D.DEFAULT_HERO)
 	var logical_actor=lightweight.actors[1]
 	logical_actor.position=Vector3.ZERO
 	for actor in [visible_actor,logical_actor]:

@@ -63,7 +63,7 @@ func prepare_round() -> bool:
 	var kind = "dummy" if mode == "practice" else BossCatalog3D.for_arena(arena.selected_arena)
 	var boss = arena.actors.get(-1)
 	if boss != null and boss.enemy_kind != kind: arena.remove_actor(-1); boss = null
-	if boss == null: arena.spawn_actor(-1,true,Vector3(0,0,-2),"Tiagolas",kind)
+	if boss == null: arena.spawn_actor(-1,true,Vector3(0,0,-2),HeroCatalog3D.DEFAULT_HERO,kind)
 	return true
 
 func boss_health() -> int:

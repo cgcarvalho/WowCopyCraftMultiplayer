@@ -1,6 +1,6 @@
 extends Node
-const HEROES=["Tiagolas","Aurora","Charger","Gandalfalo"]
-const SPECS=["duelist","affliction","holy","frost"]
+const HEROES=["SirGura","Aurora","Charger","Gandalfalo"]
+const SPECS=["guardian","affliction","holy","frost"]
 var arena
 var server=false
 var slot=0

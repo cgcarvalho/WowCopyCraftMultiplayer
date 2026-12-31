@@ -19,6 +19,7 @@ func _ready() -> void:
 	started_at = Time.get_ticks_msec()
 	server = OS.get_cmdline_user_args().has("--server")
 	arena = preload("res://Scenes/3D/Arena3D.tscn").instantiate()
+	if server: arena.selected_hero="Tiagolas" # Internal combat fixture; never selected through the game UI or RPC.
 	add_child(arena)
 	if server:
 		check(arena.host_game() == OK, "3D host opens ENet UDP 8083")
@@ -112,7 +113,7 @@ func client_flow() -> void:
 	check(arena.join_game("127.0.0.1") == OK, "client reconnects without restarting Godot")
 	await wait_for(func(): return arena.actors.size() == 3 and arena.phase == "active")
 	own_id = multiplayer.get_unique_id()
-	check(arena.round_id == 2 and arena.actors[-1].hp == 1000 and arena.actors[own_id].hp == 140, "reconnect receives current round and new actor state")
+	check(arena.round_id == 2 and arena.actors[-1].hp == 1000 and arena.actors[own_id].hero_id==HeroCatalog3D.DEFAULT_HERO, "reconnect receives current round and an active roster hero")
 	check(arena.actors[own_id].fury == 0 and arena.actors[own_id].cooldowns.is_empty(), "reconnect has no stale resources or cooldowns")
 	finish.rpc_id(1, failures)
 	await get_tree().create_timer(0.25).timeout
@@ -136,6 +137,11 @@ func prepare(number: int) -> void:
 		return
 	remote_id = multiplayer.get_remote_sender_id()
 	check(arena.actors.has(remote_id) and arena.actors.size() == 3, "server recognizes exactly two player actors")
+	if number==1:
+		# This suite isolates the legacy dual-hit simulation and wire format. The
+		# production selection handshake still admits only the six active heroes.
+		var point: Vector3=arena.actors[remote_id].position
+		arena.remove_actor(remote_id); arena.spawn_actor(remote_id,false,point,"Tiagolas")
 	var hero = arena.actors[remote_id]
 	var host = arena.actors[1]
 	var boss = arena.actors[-1]

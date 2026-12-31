@@ -140,7 +140,7 @@ func _ready() -> void:
 	var extra_b = arena.spawn_actor(-3, true, Vector3(-0.5, 0, -0.8))
 	hero.cast("multishot", -1)
 	advance(hero, 0.4)
-	check(boss.hp == 1982 and extra_a.hp == 122 and extra_b.hp == 122, "Multi-Shot hits at most three nearby targets")
+	check(boss.hp == 1982 and extra_a.hp == extra_a.max_hp - 18 and extra_b.hp == extra_b.max_hp - 18, "Multi-Shot hits at most three nearby targets")
 	arena.remove_actor(-2)
 	arena.remove_actor(-3)
 	hero = fresh("Lulu")
@@ -178,7 +178,8 @@ func _ready() -> void:
 	advance(hero, 10.1)
 	check(hero.kit.beacon_time == 0 and hero.kit.circuit == 0, "beacon expiry clears Circuit progress")
 	hero = fresh("Charger")
-	var tiagolas = arena.spawn_actor(42, false, Vector3(0.5, 0, 0))
+	# Explicit legacy actor fixture: retired heroes cannot be selected through UI or RPC.
+	var tiagolas = arena.spawn_actor(42, false, Vector3(0.5, 0, 0), "Tiagolas")
 	tiagolas.fury = 30
 	tiagolas.cast("blade_guard", 42)
 	tiagolas.protect(35)

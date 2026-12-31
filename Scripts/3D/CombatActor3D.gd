@@ -5,7 +5,7 @@ const MOVES = preload("res://Scripts/Data/AbilityDefinitions.gd").MOVES
 const SKILLS = ["twin_cross", "steel_step", "blade_guard", "blade_dance"]
 const SPEED = 3.0
 const MELEE = 1.55
-var hero_id = "Tiagolas"
+var hero_id = HeroCatalog3D.DEFAULT_HERO
 var skin_id = SkinCatalog3D.ORIGINAL
 var build: Dictionary = {}
 var kit: RefCounted
@@ -504,7 +504,7 @@ func receive_damage(amount: int, transferred: bool = false) -> int:
 	return health_damage + absorbed
 
 func configure_hero(id: String) -> void:
-	hero_id = id if HeroCatalog3D.HEROES.has(id) else "Tiagolas"
+	hero_id = id if HeroCatalog3D.HEROES.has(id) else HeroCatalog3D.DEFAULT_HERO
 	max_hp = int(HeroCatalog3D.HEROES[hero_id].hp)
 	hp = max_hp
 	fury = int(HeroCatalog3D.HEROES[hero_id].start)

@@ -1,7 +1,7 @@
 # World of Copycraft Multiplayer
 
 Jogo cooperativo **3D** em Godot **4.7.1**, GDScript e Forward+.
-Sete heróis, quinze especializações, seis arenas e salas de até quatro jogadores por código online ou IP.
+Seis heróis, treze especializações, seis arenas e salas de até quatro jogadores por código online ou IP.
 
 ![Tela inicial 3D](Art3D/Source/HomeScreen/Validation/home-1280x720.png)
 
@@ -10,7 +10,7 @@ Sete heróis, quinze especializações, seis arenas e salas de até quatro jogad
 1. Importe `project.godot` no Godot 4.7.1 e aguarde os recursos.
 2. Execute o projeto com **F5**. A tela inicial abre diretamente em 3D.
 3. Escolha **Arena**, **Expedição** ou **Treino**.
-4. Troque o personagem pelas setas do carrossel ou pelos sete ícones à direita.
+4. Troque o personagem pelas setas do carrossel ou pelos seis ícones à direita.
 5. Ajuste **Visual**, **Talentos** e a arena; depois escolha **Jogar solo** ou **Criar sala online**.
 6. No acampamento, prepare-se, confirme **Estou pronto** e use **Partir** quando todos estiverem prontos.
 
@@ -54,7 +54,6 @@ Veja [mecânicas, bênçãos, resgate e relatório](docs/gameplay-evolution-3d.m
 | Aurora | Aflição / Destruição |
 | Sir Gura | Berserker / Guardião |
 | Charger | Bastião Solar / Vingança / Arauto da Luz |
-| Tiagolas | Duelista / Hemorragia |
 | Luluzinha | Precisão / Matilha |
 | Téo | Artilharia / Mecânico |
 | Gandalfalo | Gelo / Trovão |
@@ -64,6 +63,8 @@ com duas opções por nível e descrições em tooltip. **Aplicar** confirma as 
 Trocas ficam disponíveis na seleção, no lobby e entre rodadas; o servidor bloqueia
 alterações durante o combate. As skins são cosméticas e a escolha é salva localmente.
 Veja [skins e funcionamento dos kits](docs/characters-3d.md).
+
+Samira Jarn e Rafaelton John têm [propostas de kits e talentos](docs/proposals/samira-rafaelton.md) para aprovação.
 
 ## Salas online
 
@@ -141,6 +142,6 @@ Capturas nativas da tela inicial:
 godot --path . res://tests/home_screen_3d_preview.tscn -- --graphics=high
 ```
 
-A regressão inclui tela inicial e acampamento, quatro resoluções, os sete heróis,
+A regressão inclui tela inicial e acampamento, quatro resoluções, os seis heróis,
 combate, animação, skins, talentos e ENet, incluindo quatro processos e entrada tardia.
 Consulte [a retirada do 2D e a nova interface](docs/home-screen-3d.md).

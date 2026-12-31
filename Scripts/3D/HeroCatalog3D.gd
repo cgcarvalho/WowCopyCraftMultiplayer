@@ -2,6 +2,8 @@ class_name HeroCatalog3D
 extends RefCounted
 
 const ORDER = preload("res://Scripts/Data/CharacterProfiles.gd").PLAYERS
+const DEFAULT_HERO = preload("res://Scripts/Data/CharacterProfiles.gd").DEFAULT_PLAYER
+const RETIRED = preload("res://Scripts/Data/CharacterProfiles.gd").RETIRED_PLAYERS
 const RIG_PARENTS = {"Neck":"Spine2", "Head":"Neck", "LeftClavicle":"Spine2", "RightClavicle":"Spine2",
 	"LeftArm":"LeftClavicle", "RightArm":"RightClavicle", "LeftUpperArmTwist":"LeftArm", "RightUpperArmTwist":"RightArm",
 	"LeftForeArmTwist":"LeftForeArm", "RightForeArmTwist":"RightForeArm", "LeftPalm":"LeftHand", "RightPalm":"RightHand"}
@@ -27,6 +29,8 @@ const FROST = {
 	"glacial_armor": {"name": "Armadura Glacial", "cd": 18, "mana": 20, "cast": 0, "mode": "SELF", "range": 0, "power": 24, "radius": 0, "duration": 5, "color": "93cfff", "description": "Recebe 24 de escudo por 5 s e Precisão Glacial por 6 s: +25 pontos de chance de crítico. Use para preparar sua sequência de dano."},
 	"blizzard": {"name": "Nevasca", "cd": 40, "mana": 35, "cast": 1.2, "mode": "GROUND", "range": 650, "power": 8, "radius": 220, "duration": 6, "color": "7bd8f2", "description": "Área de 2,2 m por 6 s: 8 de dano por segundo. Cada pulso pode critar e aplica Resfriamento. Críticos geram cristais e recuperam 3 Mana por alvo atingido."}
 }
+
+static func is_playable(id: String) -> bool: return id in ORDER
 
 static func ability(id: String) -> Dictionary:
 	if TalentTree3D.SKILLS.has(id):return TalentTree3D.ability(id)
