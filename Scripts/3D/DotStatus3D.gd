@@ -3,6 +3,7 @@ extends RefCounted
 const Icons=preload("res://Scripts/3D/SkillIcons3D.gd")
 
 const EFFECTS = {
+	"raider_cut":{"name":"Feridas do Fiorde","color":Color("e38d94"),"order":2},
 	"corruption": {"name":"Corruption","color":Color("b99be6"),"order":0},
 	"curse_of_death": {"name":"Curse of Death","color":Color("dc9ac5"),"order":1},
 	"poison_arrow": {"name":"Poison Arrow","color":Color("97dca7"),"order":2},

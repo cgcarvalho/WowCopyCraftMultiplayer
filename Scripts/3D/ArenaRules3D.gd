@@ -107,7 +107,7 @@ func tick(delta: float) -> void:
 	mark_tick -= delta
 	while mark_tick <= 0:
 		for id in marks:
-			arena.hit(arena.actors[-1], arena.actors[id], 2)
+			arena.hit(arena.actors[-1], arena.actors[id], 2,false,false,false)
 		mark_tick += 2.0
 
 func add_hazard(kind: String, point: Vector3, radius: float, warn: float, active: float, damage: int, side: int = -1, redirected: bool = false) -> Dictionary:
@@ -155,7 +155,7 @@ func apply_hazard(hazard: Dictionary) -> void:
 		return
 	for player in arena.living_players():
 		if contains(hazard, player.position):
-			arena.hit(arena.actors[-1], player, int(hazard.damage))
+			arena.hit(arena.actors[-1], player, int(hazard.damage),false,false,false)
 			if hazard.kind == "thorns" and player.alive():
 				marks[player.actor_id] = 6.0
 
@@ -245,7 +245,7 @@ func tick_waves(delta: float) -> void:
 		enemy.set_facing(atan2(-aim.x,-aim.z))
 		minion_attacks[id] = maxf(0,float(minion_attacks.get(id,0))-delta)
 		if enemy.position.distance_to(target.position) > 1.3:
-			enemy.velocity = arena.steer(enemy.position,target.position) * 1.7
+			enemy.velocity = arena.steer(enemy.position,target.position) * 1.7 * enemy.slow_factor
 			enemy.move_and_slide()
 			enemy.position.y = 0
 		else:

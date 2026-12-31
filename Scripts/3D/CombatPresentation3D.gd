@@ -49,12 +49,12 @@ func _process(delta: float) -> void:
 	var spinning = actor.pose in ["blade_dance", "bladestorm","fury_storm","duel_blades","blood_dance"] and actor.pose_time > 0
 	for index in 2:
 		var slash = false
-		if active and actor.pose_time > 0 and actor.hero_id in ["Tiagolas", "SirGura", "Charger"]:
+		if active and actor.pose_time > 0 and actor.hero_id in ["Tiagolas", "SirGura", "Charger", "Samira"]:
 			if spinning:
 				slash = index == 0 or actor.hero_id == "Tiagolas"
 			elif actor.pose == "attack":
 				slash = time >= (0.21 if index == 1 else 0.04) and time <= (0.43 if index == 1 else 0.26) and (index == 0 or actor.hero_id == "Tiagolas")
-			elif actor.pose in ["twin_cross", "cleave", "judgement","duel_cross","blood_rend","blood_hemorrhage","fury_cleave","fury_execute","venge_strike","venge_reckoning","guard_bash"]:
+			elif actor.pose in ["twin_cross", "cleave", "judgement","duel_cross","blood_rend","blood_hemorrhage","fury_cleave","fury_execute","venge_strike","venge_reckoning","guard_bash","raider_cut","raider_incursion","jarl_strike"]:
 				slash = time <= 0.30 and (index == 0 or actor.hero_id == "Tiagolas")
 		if slash:
 			var tip = actor.weapon_position(index == 1)
@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 			if cast_vfx!=null:
 				for child in focus.get_children():
 					if child is MeshInstance3D:child.hide()
-		focus.global_position = actor.weapon_position(actor.hero_id == "Charger")
+		focus.global_position = actor.weapon_position(actor.hero_id in ["Charger","Rafaelton"])
 		focus.rotation = Vector3(age * 2, age * 4, age)
 		focus.scale = Vector3.ONE * (0.85 + sin(age * 9) * 0.10 + 0.25 * time / maxf(0.01, actor.pose_duration))
 	update_rocket(active)

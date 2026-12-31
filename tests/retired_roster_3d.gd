@@ -13,13 +13,13 @@ func frames() -> void:
 func _ready() -> void:
 	arena=preload("res://Scenes/3D/Arena3D.tscn").instantiate(); arena.skin_profile_path=profile; arena.build_library.path=profile+".json"; add_child(arena)
 	await frames()
-	check(HeroCatalog3D.ORDER.size()==6 and not HeroCatalog3D.is_playable("Tiagolas"),"retired character is absent from the active roster")
-	check(arena.selected_hero=="SirGura" and arena.hud.home.hero_badges.size()==6,"the game starts on an active character with six portraits")
+	check(HeroCatalog3D.ORDER.size()==8 and not HeroCatalog3D.is_playable("Tiagolas"),"retired character is absent from the active roster")
+	check(arena.selected_hero=="SirGura" and arena.hud.home.hero_badges.size()==8,"the game starts on an active character with eight portraits")
 	check(arena.hud.home.find_child("HeroBadge_Tiagolas",true,false)==null,"home has no retired portrait")
 	var visited=[]
 	for index in HeroCatalog3D.ORDER.size():
 		arena.hud.cycle_hero(1); visited.append(arena.selected_hero)
-	check(not "Tiagolas" in visited and visited.size()==6,"carousel visits only the six active characters")
+	check(not "Tiagolas" in visited and visited.size()==8,"carousel visits only the eight active characters")
 	var selected=arena.selected_hero; arena.select_hero("Tiagolas")
 	check(arena.selected_hero==selected,"a retired ID cannot be selected programmatically through the public action")
 	check(not arena.select_build({"spec":"duelist","choices":[0,0,0]}),"retired specialization cannot be applied to an active hero")
@@ -34,7 +34,7 @@ func _ready() -> void:
 	var file=FileAccess.open(library.path,FileAccess.WRITE); file.store_string(JSON.stringify(old)); file.close(); library.load_library()
 	check(not library.slots.has("Tiagolas") and library.slots.get("Aurora",[]).size()==1,"loading an old library hides retired builds and retains active ones")
 	check(library.save_build("Tiagolas","Old",{"spec":"duelist","choices":[0,0,0]})==ERR_INVALID_PARAMETER,"retired builds cannot be saved again")
-	check(not HeroCatalog3D.is_playable("Samira") and not HeroCatalog3D.is_playable("Rafaelton"),"proposals are not presented as playable characters")
+	check(HeroCatalog3D.is_playable("Samira") and HeroCatalog3D.is_playable("Rafaelton"),"approved new characters join the playable roster")
 	arena.disconnect_game(); await frames()
 	check(HeroCatalog3D.is_playable(arena.selected_hero) and arena.hud.home.visible,"disconnect returns to an active character selection")
 	for suffix in ["",".json",".json.bak"]: DirAccess.remove_absolute(ProjectSettings.globalize_path(profile+suffix))

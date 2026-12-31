@@ -53,7 +53,15 @@ func _ready() -> void:
 	mat.emission_enabled = true
 	mat.emission = color
 	mat.emission_energy_multiplier = 1.8
-	if kind in ["arrow", "aimed_shot", "poison_arrow", "multishot"]:
+	if kind in ["axe","axe_return"]:
+		var haft=CylinderMesh.new();haft.top_radius=.018;haft.bottom_radius=.022;haft.height=.48
+		mesh_part(haft,mat,body)
+		var blade=PrismMesh.new();blade.size=Vector3(.26,.20,.045)
+		mesh_part(blade,mat,body).position=Vector3(.10,.15,0)
+	elif kind=="sonic_note":
+		for index in 3:
+			var wave=Tiagolas3D.torus(.075+index*.035,color);body.add_child(wave);wave.rotation.x=PI*.5;wave.position.z=index*.06
+	elif kind in ["arrow", "aimed_shot", "poison_arrow", "multishot"]:
 		var shaft = CylinderMesh.new()
 		shaft.top_radius = 0.008
 		shaft.bottom_radius = 0.008
@@ -193,7 +201,7 @@ func _process(delta: float) -> void:
 		var direction = global_position - previous
 		var up = Vector3.FORWARD if absf(direction.normalized().dot(Vector3.UP)) > 0.98 else Vector3.UP
 		body.look_at(body.global_position + direction, up)
-	if kind in ["judgement","shield","shield_return"]:
+	if kind in ["judgement","shield","shield_return","axe","axe_return"]:
 		body.rotate_z(age * 10)
 	elif kind == "shadow_bolt" and shadow_visual==null:
 		body.rotate_z(age * 5)

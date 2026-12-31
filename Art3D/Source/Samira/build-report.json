@@ -1,0 +1,42 @@
+{
+  "hero": "Samira",
+  "height": 1.72,
+  "source": "Samira-tripo.glb",
+  "source_faces": 396088,
+  "runtime_faces": 70000,
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "dash",
+    "spin",
+    "guard",
+    "cross",
+    "cast",
+    "shoot",
+    "dual_attack",
+    "hit",
+    "death",
+    "attack",
+    "backpedal",
+    "strafe_left",
+    "strafe_right",
+    "charge",
+    "cleave",
+    "second_wind",
+    "bladestorm",
+    "throw_axe",
+    "war_cry",
+    "incursion",
+    "shield_strike",
+    "shield_wall",
+    "oath",
+    "prepare_cleave",
+    "prepare_incursion",
+    "prepare_oath"
+  ],
+  "rigid_props": [
+    "Samira_Shield",
+    "Samira_Axe"
+  ]
+}

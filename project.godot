@@ -17,7 +17,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 config/name="World of Copycraft Multiplayer"
 run/main_scene="res://Scenes/3D/Arena3D.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://Art3D/UI/Brand/world-of-copycraft.png"
 
 [display]
 

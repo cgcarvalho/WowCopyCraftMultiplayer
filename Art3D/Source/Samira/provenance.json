@@ -1,0 +1,11 @@
+{
+  "model_task": "01a2ccaf-a7a3-79ab-8c44-0b40becbac2d",
+  "model_id": "01a2ccb1-d174-70f9-9f2f-77c493752bfe",
+  "export_id": "01a2cd43-1586-721e-8131-635cf8e47eb6",
+  "provider": "Tripo Studio",
+  "model_version": "v3.5-20261108",
+  "texture_quality": "detailed",
+  "texture_size": 4096,
+  "reference": "concept-v1.png",
+  "rig": "Blender 5.3 local humanoid; shared deformation upgrade"
+}

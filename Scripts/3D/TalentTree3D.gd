@@ -3,7 +3,13 @@ extends RefCounted
 
 # A specialization changes the whole loadout. Three independent pairs then
 # change its mechanics; no numerical client stats are accepted over the network.
+const FRONTIER = preload("res://Scripts/Data/FrontierHeroes.gd")
 const TREES = {
+	"raider":FRONTIER.TREES.raider,
+	"jarl":FRONTIER.TREES.jarl,
+	"virtuoso":FRONTIER.TREES.virtuoso,
+	"maestro":FRONTIER.TREES.maestro,
+
 	"affliction": {"hero":"Aurora", "name":"Aflição", "role":"DoTs e Assombrar", "mechanic":"Mantenha Corrupção e Agonia para gerar Tormento. Assombrar acelera seus DoTs no alvo; Epidemia renova seus efeitos e aumenta o dano deles.", "skills":["aff_haunt","aff_corruption","aff_agony","aff_epidemic"], "alternate":"", "defaults":[0,0,1], "stats":{"hp":105,"damage":5,"regen":4}, "nodes":[
 		[["aff_deep","Maldições profundas","Corrupção e Agonia causam 15% mais dano."],["aff_cruel","Assombração cruel","O dano direto de Assombrar aumenta em 25%."]],
 		[["aff_trance","Transe sombrio","Cada tick tem 10% de chance de zerar a recarga e liberar 1 Assombrar instantâneo por 8 s. Mantém o custo de Mana; intervalo mínimo de 3 s entre ativações."],["aff_relentless","Assédio implacável","A recarga de Assombrar cai de 6 s para 4 s. Sua conjuração permanece em 0,8 s."]],
@@ -69,6 +75,27 @@ const TREES = {
 # Compact records: name, cooldown, resource, cast, target, range(cm), power,
 # radius(cm), duration, icon source, animation source, description.
 const SKILLS = {
+	"raider_cut":FRONTIER.SKILLS.raider_cut,
+	"raider_axe":FRONTIER.SKILLS.raider_axe,
+	"raider_cry":FRONTIER.SKILLS.raider_cry,
+	"raider_incursion":FRONTIER.SKILLS.raider_incursion,
+	"raider_banner":FRONTIER.SKILLS.raider_banner,
+	"jarl_strike":FRONTIER.SKILLS.jarl_strike,
+	"jarl_wall":FRONTIER.SKILLS.jarl_wall,
+	"jarl_challenge":FRONTIER.SKILLS.jarl_challenge,
+	"jarl_oath":FRONTIER.SKILLS.jarl_oath,
+	"jarl_palisade":FRONTIER.SKILLS.jarl_palisade,
+	"virt_note":FRONTIER.SKILLS.virt_note,
+	"virt_chord":FRONTIER.SKILLS.virt_chord,
+	"virt_crescendo":FRONTIER.SKILLS.virt_crescendo,
+	"virt_encore":FRONTIER.SKILLS.virt_encore,
+	"virt_solo":FRONTIER.SKILLS.virt_solo,
+	"maestro_mend":FRONTIER.SKILLS.maestro_mend,
+	"maestro_guard":FRONTIER.SKILLS.maestro_guard,
+	"maestro_refrain":FRONTIER.SKILLS.maestro_refrain,
+	"maestro_hope":FRONTIER.SKILLS.maestro_hope,
+	"maestro_stage":FRONTIER.SKILLS.maestro_stage,
+
 	"aff_haunt":["Assombrar",6,12,0.8,"ENEMY",650,18,0,0,"Aurora:0","shadow_bolt","18 de dano direto. Consome até 3 Tormentos; cada carga acelera seus DoTs no alvo em 20% por 6 s."],
 	"aff_corruption":["Corrupção",3,8,0,"ENEMY",650,3,0,12,"Aurora:1","corruption","3 de dano por segundo durante 12 s. Reaplicar renova a duração, sem acumular camadas."],
 	"aff_agony":["Agonia",4,12,0,"ENEMY",650,2,0,12,"Aurora:2","curse_of_death","DoT de 12 s: começa em 2 de dano e cresce a cada 3 s, até 5. Renovações preservam o estágio alcançado."],
@@ -171,6 +198,7 @@ static func default_build(hero: String) -> Dictionary:
 static func build_ability(build: Dictionary,id: String) -> Dictionary:
 	var skill=HeroCatalog3D.ability(id).duplicate(true)
 	if skill.is_empty() or build.is_empty():return skill
+	if TREES[build.spec].hero in ["Samira","Rafaelton"]:return preload("res://Scripts/3D/FrontierAbilityText3D.gd").resolve(build,id,skill)
 	if TREES[build.spec].hero=="Lulu":
 		match id:
 			"marks_aim":

@@ -1,0 +1,42 @@
+{
+  "hero": "Rafaelton",
+  "height": 1.78,
+  "source": "Rafaelton-tripo.glb",
+  "source_faces": 431108,
+  "runtime_faces": 70000,
+  "bones": 18,
+  "clips": [
+    "idle",
+    "run",
+    "dash",
+    "spin",
+    "guard",
+    "cross",
+    "cast",
+    "shoot",
+    "dual_attack",
+    "hit",
+    "death",
+    "attack",
+    "backpedal",
+    "strafe_left",
+    "strafe_right",
+    "frost_lance",
+    "ice_shatter",
+    "glacial_armor",
+    "blizzard",
+    "prepare_frost_lance",
+    "prepare_blizzard",
+    "lute_note",
+    "lute_chord",
+    "crescendo",
+    "encore",
+    "solo",
+    "prepare_lute_note",
+    "prepare_crescendo",
+    "prepare_encore"
+  ],
+  "rigid_props": [
+    "Rafaelton_Lute"
+  ]
+}

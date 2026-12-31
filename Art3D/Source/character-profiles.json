@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "players": ["Aurora", "SirGura", "Charger", "Lulu", "Teo", "Gandalfalo"],
+  "players": ["Aurora", "SirGura", "Charger", "Lulu", "Teo", "Gandalfalo", "Samira", "Rafaelton"],
   "default_player": "SirGura",
   "retired_players": ["Tiagolas"],
   "models": {
@@ -12,6 +12,8 @@
     "Teo": {"height": 1.78, "rig": "adult"},
     "Gandalfalo": {"height": 1.8, "rig": "adult"},
     "Jefferson": {"height": 2.65, "rig": "boss"},
-    "BronzeGladiator": {"height": 1.85, "rig": "gladiator"}
+    "BronzeGladiator": {"height": 1.85, "rig": "gladiator"},
+    "Samira": {"height": 1.72, "rig": "adult"},
+    "Rafaelton": {"height": 1.78, "rig": "adult"}
   }
 }

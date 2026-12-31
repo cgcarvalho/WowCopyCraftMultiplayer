@@ -10,6 +10,9 @@ const RIG_PARENTS = {"Neck":"Spine2", "Head":"Neck", "LeftClavicle":"Spine2", "R
 const MODEL_HEIGHTS = preload("res://Scripts/Data/CharacterProfiles.gd").HEIGHTS
 static var sampling_materials: Dictionary = {}
 const HEROES = {
+	"Samira": {"name": "Samira Jarn", "class": "Viking", "role": "Viking • machado, feridas e escudo", "hp": 145, "damage": 8, "reach": 1.8, "interval": 1.0, "resource": "Valor", "cap": 100, "start": 0, "regen": 0, "color": "df995c", "skills": ["raider_cut", "raider_axe", "raider_cry", "raider_incursion"]},
+	"Rafaelton": {"name": "Rafaelton John", "class": "Bard", "role": "Bardo • harmonia, ecos e apoio", "hp": 110, "damage": 6, "reach": 7.0, "interval": 1.2, "resource": "Mana", "cap": 100, "start": 100, "regen": 4, "color": "dfbf77", "skills": ["virt_note", "virt_chord", "virt_crescendo", "virt_encore"]},
+
 	"Tiagolas": {"name": "Tiagolas", "class": "DualWarrior", "role": "Guerreiro • duas espadas", "hp": 140, "damage": 5, "reach": 1.55, "interval": 1.0, "resource": "Fúria", "cap": 100, "start": 0, "regen": 0, "color": "e5bb85", "skills": ["twin_cross", "steel_step", "blade_guard", "blade_dance"]},
 	"Aurora": {"name": "Aurora", "class": "Warlock", "role": "Bruxa • maldições e dano contínuo", "hp": 100, "damage": 6, "reach": 6.5, "interval": 1.3, "resource": "Mana", "cap": 100, "start": 100, "regen": 3, "color": "b979ff", "skills": ["shadow_bolt", "corruption", "curse_of_death", "soul_reap"]},
 	"SirGura": {"name": "Sir Gura", "class": "Warrior", "role": "Guerreiro • ímpeto e combate próximo", "hp": 150, "damage": 10, "reach": 1.6, "interval": 0.9, "resource": "Raiva", "cap": 100, "start": 0, "regen": 0, "color": "ffad68", "skills": ["charge", "cleave", "second_wind", "bladestorm"]},
@@ -88,6 +91,8 @@ static func instantiate_model(id: String, skin_id: String = "original", render_m
 	return model
 
 static func passive(id: String) -> Dictionary:
+	if id=="Samira":return {"name":"Valor do Fiorde","summary":"Básicos geram Valor; três cortes aplicam Feridas.","description":"Valor até 100. Saqueadora mantém Feridas próprias; Jarl bloqueia um cone frontal e gera ameaça tripla."}
+	if id=="Rafaelton":return {"name":"Harmonia","summary":"Alterne 1 e 2 para reunir até 3 Harmonias.","description":"Harmonia dura 10 s. Bis repete ações elegíveis sem gerar recursos nem novas cópias. Maestro exige cura efetiva ou primeira absorção própria."}
 	if id == "Gandalfalo":
 		return {"name": "Zero Absoluto", "summary": "20% de crítico base; críticos dobram o dano, geram 1 cristal e recuperam 3 Mana.", "description": "Resfriamento aumenta em 10 pontos a chance de crítico por acúmulo, até 3, durante 8 s. Cada crítico efetivo gera 1 Cristal de Gelo (máx. 3, duram 10 s) e recupera 3 Mana. Estilhaçar consome cristais para ganhar dano e, com pelo menos 2, garantir um crítico. Marcas e cristais pertencem a cada Gandalfalo."}
 	var result = preload("res://Scripts/Data/PassiveDefinitions.gd").definition(HEROES[id]["class"])

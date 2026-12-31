@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 PROJECT = Path(__file__).resolve().parents[1]
 LOG_DIR = None
 OFFLINE = [
+    ('frontier_heroes_3d', 'Frontier heroes 3D failures: 0'),
     ('retired_roster_3d', 'Roster retirement 3D failures: 0'),
     ('camp_3d', 'Camp 3D failures: 0'),
     ('home_screen_3d', 'Home screen 3D failures: 0'),
@@ -48,6 +49,7 @@ OFFLINE = [
     ('entry_3d', '3D entry failures: 0'),
 ]
 NETWORK = [
+    ('frontier_heroes_3d_network', 'FRONTIER3D_NETWORK'),
     ('snapshot_chunks_3d_network', 'CHUNKS3D_NETWORK'),
     ('lulu_skins_3d_network', 'LULU_SKINS_NETWORK'),
     ('lulu_kits_3d_network', 'LULU_KITS_NETWORK'),

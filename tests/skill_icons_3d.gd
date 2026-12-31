@@ -33,7 +33,8 @@ func _ready() -> void:
 			var id=HeroCatalog3D.HEROES[hero_id].skills[index]
 			var slot=arena.hud.skill_buttons[index]
 			var icon=Icons.icon(id) as AtlasTexture
-			check(icon!=null and icon.atlas.resource_path.ends_with("/"+hero_id+".png"),"class artwork exists for "+id)
+			var declared=TalentTree3D.ability(id).get("icon",hero_id+":0").split(":")[0]
+			check(icon!=null and icon.atlas.resource_path.ends_with("/"+declared+".png"),"catalogued class or specialization artwork exists for "+id)
 			check(slot.skill_id==id and slot.caption.text==HeroCatalog3D.ability(id).name and slot.key_label.text==["1","2","3","R"][index],"art, title and shortcut match "+id)
 			if icon!=null:
 				regions.append(icon.region)

@@ -38,6 +38,7 @@ func ability(actor, id: String, instant: bool = false) -> Dictionary:
 		var skill = TalentTree3D.build_ability(build, id)
 		if not skill.is_empty():skill.description=preload("res://Scripts/3D/AbilityText3D.gd").description(id,skill)
 		if id == "holy_communion":skill.channel = 4.0
+		if id == "virt_solo":skill.channel = 2.5
 		freeze(skill)
 		abilities[id] = skill
 	if not instant or abilities[id].is_empty():

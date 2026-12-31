@@ -3,6 +3,7 @@ extends RefCounted
 const DIRECTORY = "res://Art3D/UI/Skills/"
 static var textures: Dictionary = {}
 const SPECIALIZATION_ART = {
+	"raider":"raider_cut","jarl":"jarl_wall","virtuoso":"virt_note","maestro":"maestro_mend",
 	"affliction":"aff_corruption","destruction":"dest_bolt",
 	"berserker":"fury_storm","guardian":"guard_block",
 	"protection":"prot_throw","vengeance":"venge_reckoning","holy":"holy_mend",
@@ -17,6 +18,10 @@ static func specialization(spec: String) -> Texture2D:
 
 # Retain each affected skill's artwork; vector badges distinguish its modifiers.
 const TALENT_ART = {
+	"raider":[["raider_cut","attack"],["raider_axe","spread"],["raider_axe","clock"],["raider_cut","speed"]],
+	"jarl":[["jarl_strike","guard"],["jarl_strike","attack"],["jarl_wall","speed"],["jarl_wall","attack"]],
+	"virtuoso":[["virt_note","attack"],["virt_chord","spread"],["virt_crescendo","speed"],["virt_chord","clock"]],
+	"maestro":[["maestro_mend","heal"],["maestro_guard","guard"],["maestro_mend","speed"],["maestro_refrain","speed"]],
 	"affliction":[["aff_corruption","attack"],["aff_haunt","attack"],["aff_haunt","speed"],["aff_haunt","clock"],["aff_epidemic","ultimate"],["aff_epidemic","clock"]],
 	"destruction":[["dest_chaos","attack"],["dest_bolt","attack"],["dest_bolt","speed"],["dest_veil","guard"],["dest_cataclysm","ultimate"],["dest_cataclysm","speed"]],
 	"berserker":[["fury_execute","attack"],["fury_cleave","spread"],["fury_rage","speed"],["fury_rage","heal"]],
@@ -63,4 +68,4 @@ static func cell(id: String, sheet: String, index: int) -> Texture2D:
 	return result
 
 static func basic(hero: String,build: Dictionary = {}) -> Texture2D:
-	return icon("basic_ranged" if hero in ["Aurora","Lulu","Teo","Gandalfalo"] or build.get("spec","")=="holy" else "basic_melee")
+	return icon("basic_ranged" if hero in ["Aurora","Lulu","Teo","Gandalfalo","Rafaelton"] or build.get("spec","")=="holy" else "basic_melee")

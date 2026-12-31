@@ -117,7 +117,7 @@ func _process(_delta: float) -> void:
 				var angle = seed * 2.399
 				var radius = field.radius * (0.3 + 0.5 * fposmod(seed * 0.618, 1))
 				arrow.position = Vector3(sin(angle) * radius, lerpf(2.8, 0.06, fall), cos(angle) * radius)
-		elif field.id in ["consecration", "overload","prot_ground","prot_sanctuary","guard_wall","holy_communion","holy_afterglow"]:
+		elif field.id in ["consecration", "overload","prot_ground","prot_sanctuary","guard_wall","holy_communion","holy_afterglow","jarl_oath","jarl_palisade","maestro_refrain","maestro_stage"]:
 			var disk = node.get_child(1) as MeshInstance3D
 			disk.material_override.albedo_color.a = 0.09 + (sin(age * (8 if field.id == "overload" else 3)) + 1) * 0.04
 
@@ -129,6 +129,7 @@ func create_field(field: Dictionary) -> Node3D:
 	if field.id=="guard_wall":color=Color("8bc4ed")
 	if field.id.begins_with("blood_"):color=Color("cb4162")
 	if field.id.begins_with("holy_"):color=Color("ffe9ac")
+	if field.id.begins_with("maestro_"):color=Color("69d9bb")
 	var ring = Tiagolas3D.torus(field.radius, color)
 	root.add_child(ring)
 	var disk = MeshInstance3D.new()
@@ -184,5 +185,13 @@ func create_field(field: Dictionary) -> Node3D:
 		var angle = TAU * index / 8
 		mark.position = Vector3(sin(angle) * field.radius * 0.75, 0.1, cos(angle) * field.radius * 0.75)
 		root.add_child(mark)
+	if field.id in ["jarl_oath","jarl_palisade","maestro_refrain","maestro_stage"]:
+		for fraction in [.4,.7]:
+			var inner=Tiagolas3D.torus(float(field.radius)*fraction,Color(color,.5));inner.position.y=.025;root.add_child(inner)
+	if field.id=="raider_banner":
+		var pole=MeshInstance3D.new();var mast=CylinderMesh.new();mast.top_radius=.025;mast.bottom_radius=.03;mast.height=1.2
+		pole.mesh=mast;pole.position.y=.6;var brass=StandardMaterial3D.new();brass.albedo_color=Color("b78b50");brass.metallic=.6;pole.material_override=brass;root.add_child(pole)
+		var flag=MeshInstance3D.new();var cloth=BoxMesh.new();cloth.size=Vector3(.55,.36,.018);flag.mesh=cloth;flag.position=Vector3(.27,.95,0)
+		var red=StandardMaterial3D.new();red.albedo_color=Color("982c43");red.roughness=.9;flag.material_override=red;root.add_child(flag)
 	EffekseerVFX3D.attach(root,EffekseerVFX3D.field_asset(field.id),true,maxf(.5,float(field.radius)/1.0))
 	return root

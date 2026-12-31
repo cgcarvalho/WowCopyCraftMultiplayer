@@ -67,7 +67,7 @@ func flow() -> void:
 			check(own().kit.dots[0].id=="aff_corruption","Affliction ownership and DoT timer replicate after its separate curse command")
 		elif spec=="pack":check(own().kit.pet_target==-1 and own().kit.pet_position.distance_to(own().position)>.2,"Matilha replicates its selected target and wolf position")
 		elif spec=="mechanist":check(own().kit.device_time>14,"Mechanist reconstructs the deployed turret")
-		elif spec=="holy":check(own().hp>50,"healer primary restores real health on both peers")
+		elif spec in ["holy","maestro"]:check(own().hp>50,"healer primary restores real health on both peers")
 		else:check(arena.actors[-1].hp<10000,spec+" damage agrees with the authoritative enemy state")
 	var saved=own().build.duplicate(true)
 	arena.choose_build.rpc_id(1,{"spec":"berserker","choices":[0,0,0]})
@@ -103,7 +103,7 @@ func confirm(number: int) -> void:confirmed=number
 @rpc("any_peer","call_remote","reliable")
 func done(client_failures: int) -> void:
 	if not server:return
-	check(client_failures==0,"all thirteen active specializations completed two-process verification")
+	check(client_failures==0,"all seventeen active specializations completed two-process verification")
 	print("SPECS3D_NETWORK_SERVER_PASS" if failures+client_failures==0 else "SPECS3D_NETWORK_SERVER_FAIL")
 	confirm.rpc_id(multiplayer.get_remote_sender_id(),99)
 	await get_tree().create_timer(.2).timeout;get_tree().quit(1 if failures+client_failures else 0)

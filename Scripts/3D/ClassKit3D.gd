@@ -161,7 +161,7 @@ func basic_attack() -> bool:
 	var target = actor.arena.actors.get(actor.target_id)
 	if target == null or not target.alive() or not target.enemy or actor.position.distance_to(target.position) > float(data().reach) or not actor.arena.has_sight(actor, target):
 		return false
-	actor.attack_time = float(data().interval)
+	actor.attack_time = float(data().interval)*actor.support_attack_interval()
 	actor.face_action(actor.target_id)
 	actor.play_action("attack", 0.72)
 	launch("basic", target, int(data().damage))

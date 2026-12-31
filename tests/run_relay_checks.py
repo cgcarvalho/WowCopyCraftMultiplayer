@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--logs-dir', type=Path, default=PROJECT / 'reports/relay')
     parser.add_argument('--url', help='Exercise a deployed relay; skips the local process-restart step')
     parser.add_argument('--capture-ui', type=Path, help='Run the UI test with the native renderer and save screenshots')
+    parser.add_argument('--frontier-heroes', action='store_true', help='Also exercise Samira and Rafaelton through the production relay')
     args = parser.parse_args()
     args.logs_dir.mkdir(parents=True, exist_ok=True)
     processes, streams = [], []
@@ -78,6 +79,20 @@ def main():
                 raise RuntimeError(f'{log}\n{output}')
             total += len(re.findall(r'^PASS:', output, re.M))
         print(f'Relay four-player gameplay: {total} checks passed. Logs: {args.logs_dir}')
+        if args.frontier_heroes:
+            base = [args.godot, '--headless', '--path', str(PROJECT), 'res://tests/frontier_heroes_3d_network.tscn', '--', '--relay', f'--relay-url={url}']
+            host, host_log = start(base + ['--server'], 'frontier-host')
+            text = wait_marker(host, host_log, 'FRONTIER3D_NETWORK_SERVER_READY', 240)
+            code = re.search(r'RELAY_ROOM_CODE:([A-Z2-9]{6})', text).group(1)
+            client, client_log = start(base + ['--client', f'--room={code}'], 'frontier-client')
+            total = 0
+            for process, log in [(client,client_log),(host,host_log)]:
+                result = process.wait(timeout=75)
+                output = log.read_text(encoding='utf-8', errors='replace')
+                if result or re.search(r'^(?:ERROR:|SCRIPT ERROR:)',output,re.M) or 'FRONTIER3D_NETWORK_' not in output or '_PASS' not in output:
+                    raise RuntimeError(f'{log}\n{output}')
+                total += len(re.findall(r'^PASS:', output, re.M))
+            print(f'Relay Samira/Rafaelton: {total} checks passed.')
     finally:
         for process in processes:
             if process.poll() is None:

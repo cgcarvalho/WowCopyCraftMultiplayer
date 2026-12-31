@@ -15,8 +15,8 @@ func install_build_animations() -> void:
 		for alias in ["rift","arcane_storm"]:
 			if not library.has_animation(alias): library.add_animation(alias,library.get_animation("rupture" if alias=="rift" else "channel").duplicate())
 			if not library.has_animation("prepare_"+alias): library.add_animation("prepare_"+alias,library.get_animation("prepare_rupture" if alias=="rift" else "prepare_channel").duplicate())
-	if actor.build.is_empty():return
-	for id in TalentTree3D.skills(actor.build):
+	if actor.build.is_empty() and actor.hero_id not in ["Samira","Rafaelton"]:return
+	for id in actor.skill_ids():
 		var source=HeroCatalog3D.ability(id).get("animation",id)
 		if not library.has_animation(id) and library.has_animation(source):library.add_animation(id,library.get_animation(source).duplicate())
 		if float(HeroCatalog3D.ability(id).cast)>0 and not library.has_animation("prepare_"+id):

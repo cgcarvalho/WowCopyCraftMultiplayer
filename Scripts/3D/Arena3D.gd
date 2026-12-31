@@ -359,6 +359,7 @@ func spawn_actor(id: int,is_enemy: bool,point: Vector3,hero: String = HeroCatalo
 
 func remove_actor(id: int) -> void:
 	if actors.has(id):
+		for recipient in actors.values():recipient.barriers.remove_source(id)
 		var actor = actors[id]
 		remove_child(actor)
 		actor.queue_free()
@@ -655,8 +656,8 @@ func accept_command(sender: int, skill: String, target: int, token: int, point: 
 func command_result(result: String) -> void:
 	message(result)
 
-func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = false,redirected: bool = false) -> bool:
-	return arena_controller.hit(source, target, amount, critical, redirected)
+func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = false,redirected: bool = false,blockable: bool = true) -> bool:
+	return arena_controller.hit(source, target, amount, critical, redirected,blockable)
 
 func has_aura(recipient: Tiagolas3D) -> bool:
 	return arena_controller.has_aura(recipient)
@@ -843,7 +844,7 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 	if skill in ["pack_bite","pack_pounce"]:return # The wolf animates the command when it reaches its victim.
 	if skill=="pack_impact":skill="impact"
 	if skill=="venge_debt_burst":skill="ice_shatter"
-	if TalentTree3D.SKILLS.has(skill):
+	if TalentTree3D.SKILLS.has(skill) and actor.hero_id not in ["Samira","Rafaelton"]:
 		var aliases={"aff_corruption":"corruption","aff_agony":"curse_of_death","aff_haunt":"shadow_bolt","aff_epidemic":"soul_reap","dest_bolt":"shadow_bolt","dest_chaos":"shadow_bolt","dest_cataclysm":"valve_burst","dest_veil":"blade_guard","guard_taunt":"blade_guard","guard_wall":"arrow_rain","prot_ground":"arrow_rain","holy_beacon":"holy_light","holy_pulse":"divine_dawn","holy_dawn":"divine_dawn","holy_communion":"holy_light","blood_rend":"twin_cross","blood_leech":"second_wind","blood_hemorrhage":"twin_cross","blood_dance":"blade_dance","marks_disengage":"steel_step","storm_bolt":"frost_lance","storm_chain":"lightning_impact","storm_step":"steel_step","storm_tempest":"storm_tempest","storm_judgment":"lightning_impact"}
 		skill=aliases.get(skill,TalentTree3D.ability(skill).animation)
 		if original in ["fury_slam","art_grenade","art_rocket"]:skill="valve_burst"
@@ -868,7 +869,11 @@ func visual_effect(skill: String, id: int, target: int = 0, point: Vector3 = Vec
 	var node = fx_pool.acquire(skill, color,profile)
 	if node.native_vfx!=null and original in ["impact","healing_received","shield_absorb"]:node.native_vfx.scale=Vector3.ONE*(.85 if original=="impact" else .95)
 	var recipient = actors.get(target, actor)
-	if skill in ["impact", "holy_light", "corruption", "curse_of_death", "soul_reap", "ice_shatter", "ice_critical", "lightning_impact","chaos_impact","shield_absorb","healing_received"]:
+	if skill in ["raider_cut","raider_slash","virt_note","virt_chord","virt_crescendo","virt_echo","virt_repeat","maestro_mend","maestro_guard","jarl_strike","jarl_block","jarl_challenge"]:
+		recipient.add_child(node);node.position.y=recipient.effect_height()*.65
+	elif skill in ["raider_banner","jarl_palisade","maestro_refrain","maestro_stage"] and point.is_finite():
+		add_child(node);node.position=point
+	elif skill in ["impact", "holy_light", "corruption", "curse_of_death", "soul_reap", "ice_shatter", "ice_critical", "lightning_impact","chaos_impact","shield_absorb","healing_received"]:
 		recipient.add_child(node)
 		if skill in ["impact", "ice_shatter", "ice_critical", "lightning_impact","shield_absorb","healing_received"]:
 			node.position.y = recipient.effect_height()

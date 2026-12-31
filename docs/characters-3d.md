@@ -141,8 +141,9 @@ locais, sem alterar os arquivos dos modelos aprovados.
 Fontes e prompts dos ícones ficam em `Art3D/Source/Specializations`; o original
 Tripo, a malha decodificada e o Blender do lobo ficam em `Art3D/Source/PackWolf`.
 
-## Próximos personagens — proposta
+## Samira Jarn e Rafaelton John
 
 Tiagolas foi retirado do elenco selecionável. Samira Jarn (Saqueadora / Jarl)
-e Rafaelton John (Virtuose / Maestro) estão em proposta, com referências
-recuperadas dos outros jogos. Veja [skills, talentos e direção de arte](proposals/samira-rafaelton.md).
+e Rafaelton John (Virtuose / Maestro) estão implementados, com referências
+recuperadas dos outros jogos, modelos PBR de 4K e rigs de 27 ossos.
+Veja [skills, talentos, animações e direção de arte](frontier-heroes-3d.md).

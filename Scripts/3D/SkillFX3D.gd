@@ -55,7 +55,32 @@ func release_flash() -> void:
 	if flash_claimed:active_flash_lights=maxi(0,active_flash_lights-1);flash_claimed=false
 
 func build(kind: String, color: Color = Color("ffe5b3"), profile: String = "") -> void:
-	if kind in ["chaos_impact","shadow_trance"]:
+	if kind.begins_with("raider_") or kind.begins_with("jarl_"):
+		var defensive=kind.begins_with("jarl_")
+		var tint=Color("e7b974") if defensive else Color("d57654")
+		lifetime=.65
+		for index in 3:
+			var arc=ring(.22+index*.17,.05+index*.07,tint)
+			arc.rotation.x=PI*.5 if kind in ["jarl_block","raider_slash","raider_cut"] else 0.0
+		if kind in ["raider_cry","jarl_challenge","jarl_oath","jarl_palisade","raider_banner"]:
+			ring(1.7,.04,tint);sparks(tint,12,.1)
+			for index in 8:
+				var angle=TAU*index/8
+				var rune=part(Geometry.prism(Vector3(.08,.25,.05)),Vector3(sin(angle)*1.3,.15,cos(angle)*1.3),tint,"rise",.8)
+				rune.rotation.y=angle
+	elif kind.begins_with("virt_") or kind.begins_with("maestro_"):
+		var healing=kind.begins_with("maestro_")
+		var tint=Color("69d9bb") if healing else Color("e7c07b")
+		lifetime=.75
+		for index in 3:
+			var wave=ring(.25+index*.18,index*.10,tint)
+			wave.rotation.x=PI*.5
+		if kind in ["virt_crescendo","virt_encore","virt_solo_pulse","maestro_hope","maestro_stage","maestro_refrain"]:
+			ring(2.0,.04,tint);ring(1.4,.08,Color("ecd49e"));sparks(tint,14,.2)
+		for index in 5:
+			var strand=part(Geometry.box(Vector3(.018,.15+index*.05,.018)),Vector3((index-2)*.10,.28,0),tint,"rise",.85)
+			strand.rotation.z=(index-2)*.12
+	elif kind in ["chaos_impact","shadow_trance"]:
 		lifetime=0.65 if kind=="chaos_impact" else 0.45
 		ring(1.6 if kind=="chaos_impact" else 0.45,0.04,Color("7938bb"))
 		ring(0.7 if kind=="chaos_impact" else 0.3,0.08,Color("b48be4"))
@@ -166,7 +191,7 @@ func build(kind: String, color: Color = Color("ffe5b3"), profile: String = "") -
 	if native_vfx!=null:
 		var minimum=1.6 if asset=="overheat" else 1.0 if asset in ["explosion","chaos_hit","shadow_hit","nature_hit","boss_rupture","boss_channel","epidemic"] else .7
 		lifetime=maxf(lifetime,minimum)
-	if native_vfx != null and kind != "jefferson_lance":
+	if native_vfx != null and kind != "jefferson_lance" and not (kind.begins_with("raider_") or kind.begins_with("jarl_") or kind.begins_with("virt_") or kind.begins_with("maestro_")):
 		for item in parts:item.node.hide()
 	if native_vfx!=null and asset in ["explosion","chaos_hit","frost_critical","storm_hit","holy_burst","boss_rupture","boss_channel"]:
 		flash_light=OmniLight3D.new()

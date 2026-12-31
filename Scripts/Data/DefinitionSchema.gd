@@ -26,7 +26,8 @@ static func validate_catalog() -> Array[String]:
 		for id in tree.skills:ids[id]=true
 		if not tree.alternate.is_empty():ids[tree.alternate]=true
 		if tree.hero not in ["Aurora","Charger","Lulu"]:
-			var actions=preload("res://Scripts/3D/SpecializationKit3D.gd").ACTIONS[tree.hero].SKILLS
+			var dedicated={"Samira":preload("res://Scripts/3D/SamiraKit3D.gd").SKILLS,"Rafaelton":preload("res://Scripts/3D/RafaeltonKit3D.gd").SKILLS}
+			var actions=dedicated[tree.hero] if dedicated.has(tree.hero) else preload("res://Scripts/3D/SpecializationKit3D.gd").ACTIONS[tree.hero].SKILLS
 			var fields=["fury_storm","duel_blades","blood_dance","marks_rain","blizzard","storm_tempest","art_barrage"]
 			for id in tree.skills+([tree.alternate] if not tree.alternate.is_empty() else []):
 				if id not in actions and id not in fields:errors.append(spec+": no action executor for "+id)

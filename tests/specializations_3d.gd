@@ -23,7 +23,7 @@ func _ready() -> void:
 	arena=preload("res://Scenes/3D/Arena3D.tscn").instantiate();add_child(arena)
 	arena.select_arena("forge");arena.start_solo();arena.set_physics_process(false);arena.set_process(false)
 	await get_tree().physics_frame
-	check(TalentTree3D.TREES.size()==15,"the roster includes the three approved Charger specializations")
+	check(TalentTree3D.TREES.size()==19,"the roster includes the four approved Samira and Rafaelton specializations")
 	for hero in HeroCatalog3D.ORDER:check(TalentTree3D.branches(hero).size()==(3 if hero=="Charger" else 2),hero+" has its intended specialization choices")
 	for spec in TalentTree3D.TREES:
 		for alternate in 2:
@@ -34,6 +34,7 @@ func _ready() -> void:
 				hero.kit.pet_position=arena.actors[-1].position
 				hero.kit.device_time=16
 				if id=="aff_epidemic":hero.kit.add_dot("aff_corruption",-1,3,12)
+				if id=="virt_encore":hero.kit.remember("virt_note",-1,16,7)
 				if id=="blood_hemorrhage":hero.kit.add_bleed(-1)
 				hero.hp=maxi(1,hero.max_hp-30)
 				var skill=hero.ability(id)

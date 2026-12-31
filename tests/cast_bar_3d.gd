@@ -41,6 +41,7 @@ func _ready() -> void:
 		var hero = fresh(hero_id)
 		for id in hero.skill_ids():
 			prepare(hero)
+			if id=="virt_encore":hero.kit.remember("virt_note",-1,16,7)
 			var skill = HeroCatalog3D.ability(id)
 			var target = hero.actor_id if skill.mode in ["ALLY","SELF"] else -1
 			var cost_before = hero.fury

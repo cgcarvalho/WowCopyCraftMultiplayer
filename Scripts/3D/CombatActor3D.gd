@@ -11,6 +11,8 @@ var build: Dictionary = {}
 var kit: RefCounted
 var aux_shield = 0
 var aux_time = 0.0
+var slow_time = 0.0
+var slow_factor = 1.0
 var dash_damage = 10
 var dash_gain = 10
 var total_healing = 0
@@ -67,6 +69,7 @@ var net_position = Vector3.ZERO
 var net_yaw = 0.0
 
 var actor_controller = preload("res://Scripts/3D/ActorAnimation3D.gd").new(self)
+var barriers = preload("res://Scripts/3D/SupportBarriers3D.gd").new(self)
 
 func _ready() -> void:
 	collision_layer = 4 if enemy else 2
@@ -106,11 +109,12 @@ func _ready() -> void:
 		add_presentation("ActorStatusVFX3D")
 	if not enemy:
 		if hero_id != "Tiagolas" or not build.is_empty():
-			var kit_script = specialization_script() if not build.is_empty() else ("GandalfaloKit3D" if hero_id == "Gandalfalo" else "ClassKit3D")
+			var kit_script = specialization_script() if not build.is_empty() or hero_id in ["Samira","Rafaelton"] else ("GandalfaloKit3D" if hero_id == "Gandalfalo" else "ClassKit3D")
 			kit = load("res://Scripts/3D/%s.gd" % kit_script).new(self)
 			add_presentation("ClassPresentation3D")
 		add_presentation("CombatPresentation3D")
 		add_presentation("SpecializationPresentation3D")
+		if hero_id in ["Samira","Rafaelton"]:add_presentation("FrontierPresentation3D")
 	elif enemy_kind == "boss":
 		add_presentation("JeffersonPresentation3D")
 	else:
@@ -174,7 +178,7 @@ func set_build(value: Dictionary) -> bool:
 		if arena.presentation_enabled and not get_children().any(func(child):return child.get_script()==preload("res://Scripts/3D/ClassPresentation3D.gd")):
 			add_child(preload("res://Scripts/3D/ClassPresentation3D.gd").new())
 	else:
-		kit=null if hero_id=="Tiagolas" else load("res://Scripts/3D/%s.gd" % ("GandalfaloKit3D" if hero_id=="Gandalfalo" else "ClassKit3D")).new(self)
+		kit=null if hero_id=="Tiagolas" else load("res://Scripts/3D/%s.gd" % (specialization_script() if hero_id in ["Samira","Rafaelton"] else ("GandalfaloKit3D" if hero_id=="Gandalfalo" else "ClassKit3D"))).new(self)
 		max_hp=int(HeroCatalog3D.HEROES[hero_id].hp)
 	install_build_animations()
 	if animation_tree!=null:
@@ -184,6 +188,8 @@ func set_build(value: Dictionary) -> bool:
 	return true
 
 func specialization_script() -> String:
+	if hero_id=="Samira":return "SamiraKit3D"
+	if hero_id=="Rafaelton":return "RafaeltonKit3D"
 	if hero_id=="Aurora":return "AuroraKit3D"
 	if hero_id=="Charger":return "ChargerKit3D"
 	if hero_id=="Lulu":return "LuluKit3D"
@@ -204,6 +210,19 @@ func is_boss() -> bool:
 
 func reference_move_speed() -> float:
 	return 1.35 if is_boss() else SPEED
+
+func support_movement_multiplier() -> float:
+	var reduction=1.0;var bonus=1.0
+	for ally in arena.living_players():
+		if ally.kit!=null and ally.kit.has_method("movement_multiplier"):
+			var factor=float(ally.kit.movement_multiplier(self));reduction=minf(reduction,factor);bonus=maxf(bonus,factor)
+	return reduction*bonus
+
+func support_attack_interval() -> float:
+	var factor=1.0
+	for ally in arena.living_players():
+		if ally!=self and ally.kit!=null and ally.kit.has_method("attack_speed_multiplier"):factor=minf(factor,ally.kit.attack_speed_multiplier(self))
+	return factor
 
 func set_dormant(value: bool) -> void:
 	dormant = value
@@ -271,10 +290,13 @@ static func torus(radius: float, color: Color) -> MeshInstance3D:
 
 func reset_combat() -> void:
 	set_dormant(false)
+	barriers.clear()
+	for recipient in arena.actors.values():recipient.barriers.remove_source(actor_id)
 	hp = max_hp
 	fury = int(kit.data().start if not build.is_empty() and kit else HeroCatalog3D.HEROES[hero_id].start)
 	aux_shield = 0
 	aux_time = 0
+	slow_time=0;slow_factor=1.0
 	dash_damage = 10
 	dash_gain = 10
 	total_healing = 0
@@ -336,6 +358,8 @@ func server_tick(delta: float) -> void:
 		dash_time = 0
 		return
 	attack_time = maxf(0, attack_time - delta)
+	slow_time=maxf(0,slow_time-delta)
+	if slow_time==0:slow_factor=1.0
 	cadence_time = maxf(0, cadence_time - delta)
 	if cadence_time == 0:
 		cadence = 0
@@ -345,10 +369,11 @@ func server_tick(delta: float) -> void:
 		riposte = false
 	for key in cooldowns:
 		cooldowns[key] = maxf(0, float(cooldowns[key]) - delta)
+	barriers.tick(delta)
 	if aux_time > 0:
 		aux_time = maxf(0, aux_time - delta)
 		if aux_time == 0:
-			aux_shield = 0
+			aux_shield = barriers.total()
 	if enemy:
 		return
 	if kit:
@@ -368,7 +393,7 @@ func server_tick(delta: float) -> void:
 				dash_time = 0
 			else:
 				direction = position.direction_to(target.position) * 3.0
-	velocity = direction * SPEED
+	velocity = direction * SPEED * support_movement_multiplier()
 	move_and_slide()
 	position.x = clampf(position.x, -10.5, 10.5)
 	position.z = clampf(position.z, -7.5, 7.5)
@@ -473,6 +498,7 @@ func receive_damage(amount: int, transferred: bool = false) -> int:
 		return 0
 	var support_absorbed = mini(aux_shield, amount)
 	aux_shield -= support_absorbed
+	barriers.absorb(support_absorbed)
 	var guard_absorbed = mini(shield, amount - support_absorbed)
 	shield -= guard_absorbed
 	var absorbed = support_absorbed + guard_absorbed
@@ -484,6 +510,7 @@ func receive_damage(amount: int, transferred: bool = false) -> int:
 	if kit!=null and kit.has_method("on_damage_received"):
 		kit.on_damage_received(health_damage,guard_absorbed,transferred)
 	if hp <= 0:
+		barriers.clear()
 		pending.clear()
 		dance_time = 0
 		dash_time = 0
@@ -528,6 +555,10 @@ func protect(amount: int, duration: float = -1) -> void:
 	aux_time = maxf(aux_time, duration) if aux_time >= 0 else -1
 	if duration < 0:
 		aux_time = -1
+
+func apply_slow(fraction: float,duration: float) -> void:
+	if not enemy or actor_id>-100:return
+	slow_factor=minf(slow_factor,1.0-clampf(fraction,0,.75));slow_time=maxf(slow_time,duration)
 
 func snapshot(include_definition: bool = true) -> Dictionary:
 	var state = {"id": actor_id, "dormant": dormant, "kit": kit.pack() if kit else {}, "aux": aux_shield, "aux_time": aux_time, "healing": total_healing, "p": position, "yaw": facing_yaw,

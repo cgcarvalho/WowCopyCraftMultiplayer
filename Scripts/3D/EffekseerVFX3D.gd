@@ -6,6 +6,10 @@ const Quality = preload("res://Scripts/3D/RenderQuality3D.gd")
 const BASE = "res://Art3D/Spells/Effekseer/"
 const BUDGETS = {"low":24,"balanced":40,"high":64}
 const EVENT_ASSETS = {
+	"raider_cut":"blood_hit","raider_axe":"steel_hit","raider_slash":"steel_hit","raider_cry":"steel_charge","raider_incursion":"steel_hit","raider_banner":"steel_charge",
+	"jarl_strike":"steel_hit","jarl_wall":"holy_guard","jarl_block":"steel_hit","jarl_challenge":"steel_charge","jarl_oath":"holy_guard","jarl_palisade":"holy_guard",
+	"virt_note":"nature_cast","virt_chord":"nature_hit","virt_crescendo":"holy_cast","virt_encore":"holy_cast","virt_echo":"nature_hit","virt_repeat":"holy_cast","virt_solo":"holy_cast","virt_solo_pulse":"holy_cast",
+	"maestro_mend":"holy_heal","maestro_guard":"holy_guard","maestro_refrain":"holy_ground","maestro_hope":"holy_burst","maestro_stage":"holy_ground",
 	"aff_haunt":"haunt", "aff_corruption":"corruption", "aff_agony":"agony", "aff_epidemic":"epidemic",
 	"dest_bolt":"shadow_cast", "dest_chaos":"shadow_cast", "dest_veil":"corruption", "dest_cataclysm":"chaos_hit",
 	"chaos_impact":"chaos_hit", "shadow_trance":"shadow_cast", "shadow_bolt":"shadow_cast",
@@ -61,6 +65,8 @@ static func event_asset(skill: String, hero: String = "", spec: String = "") -> 
 	return EVENT_ASSETS.get(skill, "")
 
 static func cast_asset(hero: String, spec: String = "") -> String:
+	if hero=="Samira":return "steel_charge"
+	if hero=="Rafaelton":return "holy_heal" if spec=="maestro" else "holy_cast"
 	if spec == "storm":return "storm_cast"
 	return {"Aurora":"shadow_cast","Gandalfalo":"frost_cast","Charger":"holy_cast","Lulu":"nature_cast","Teo":"device","Tiagolas":"steel_charge","SirGura":"steel_charge","Jefferson":"boss_cast"}.get(hero,"boss_cast")
 
@@ -151,6 +157,9 @@ func _process(delta: float) -> void:
 		stop()
 
 static func field_asset(id: String) -> String:
+	# These wide zones use legible horizontal runes; scaling the native holy
+	# column to their radius would obscure the character and enemy telegraphs.
+	if id in ["maestro_refrain","maestro_stage","jarl_oath","jarl_palisade","raider_banner"]:return ""
 	if id in ["blizzard","frost_glacier"]:return "frost_field"
 	if id in ["storm_tempest","storm_trail"]:return "storm_field"
 	if id in ["consecration","prot_ground","prot_sanctuary","holy_communion","holy_afterglow","guard_wall"]:return "holy_ground"

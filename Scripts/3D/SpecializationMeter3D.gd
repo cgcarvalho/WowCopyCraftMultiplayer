@@ -19,7 +19,7 @@ func refresh(value) -> void:
 	visible = actor != null and actor.alive()
 	if not visible: return
 	var spec: String = actor.build.get("spec","")
-	var definitions = {"affliction":["Tormento","torment",6],"destruction":["Ruína","ruin",3],"duelist":["Cadência","cadence",3],"blood":["Sangramentos","",5],"guardian":["Bloqueios","blocks",3],"precision":["Mira","aim",3],"pack":["Vínculos","bond",5],"storm":["Cargas","charge",4],"artillery":["Calor","heat",100]}
+	var definitions = {"virtuoso":["Harmonia","harmony",3],"maestro":["Harmonia","harmony",3],"affliction":["Tormento","torment",6],"destruction":["Ruína","ruin",3],"duelist":["Cadência","cadence",3],"blood":["Sangramentos","",5],"guardian":["Bloqueios","blocks",3],"precision":["Mira","aim",3],"pack":["Vínculos","bond",5],"storm":["Cargas","charge",4],"artillery":["Calor","heat",100]}
 	var data: Array = definitions.get(spec,[HeroCatalog3D.HEROES[actor.hero_id].resource,"",int(HeroCatalog3D.HEROES[actor.hero_id].cap)])
 	cap = int(data[2]); amount = actor.fury
 	if actor.kit != null:

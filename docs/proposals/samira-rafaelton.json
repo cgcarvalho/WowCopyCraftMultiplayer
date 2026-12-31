@@ -1,5 +1,5 @@
 {
-  "status": "Proposta para aprovação; personagens ainda não implementados",
+  "status": "Implementado em Godot 3D; referência de design aprovada",
   "characters": [
     {
       "id": "samira", "name": "Samira Jarn", "identity": "Guerreira viking · machado e escudo",
@@ -49,7 +49,7 @@
       "specs":[
         {
           "id":"virtuoso","name":"Virtuose","role":"Dano sonoro por sequências","hp":110,
-          "passive":"Frase musical: alternar 1 e 2 prepara Harmonia para Crescendo. Críticos de dano direto têm multiplicador 2×; chance inicial proposta de 15%. O Eco do Acorde e cópias de Bis não podem desencadear outras cópias.",
+          "passive":"Frase musical: alternar 1 e 2 prepara Harmonia para Crescendo. Críticos de dano direto têm multiplicador 2×; chance base de 15%. O Eco do Acorde e cópias de Bis não podem desencadear outras cópias.",
           "gameplay":"Alterne Nota e Acorde, complete três cargas e solte Crescendo. Use Bis logo após o Crescendo fortalecido para repetir a janela de dano. Repetir só a skill 1 é simples, mas não constrói o recurso; a recompensa vem de planejar a sequência e a posição da área.",
           "skills":[
             {"key":"1","name":"Nota Ressonante","cd":2,"cost":"8 Mana","cast":"0,6 s","range":"7 m","effect":"16 de dano sonoro. Gera uma Harmonia se a habilidade anterior elegível foi diferente e o projétil acertou um inimigo válido.","vfx":"Projétil em anéis dourados com impacto de cordas luminosas."},

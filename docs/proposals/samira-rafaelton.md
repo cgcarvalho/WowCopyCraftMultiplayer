@@ -1,15 +1,15 @@
 # Samira Jarn e Rafaelton John — proposta para World of Copycraft
 
-**Status:** proposta para aprovação. Não são personagens jogáveis nesta alteração. Os números abaixo são valores iniciais para balanceamento.
+**Status:** design aprovado e implementado no jogo 3D. Os números abaixo são valores iniciais para balanceamento. Veja [modelos, animações e funcionamento](../frontier-heroes-3d.md).
 
-Tiagolas sai do elenco jogável. Sir Gura passa a ser a escolha inicial; os seis personagens ativos mantêm seus próprios kits. Samira e Rafaelton preservam suas identidades de Dados & Ruínas e Ilhas de Sucata, com armas, volumes e efeitos adaptados ao 3D do jogo.
+Tiagolas sai do elenco jogável. Sir Gura é a escolha inicial; oito personagens ativos têm seus próprios kits. Samira e Rafaelton preservam suas identidades de Dados & Ruínas e Ilhas de Sucata, com armas, volumes e efeitos adaptados ao 3D do jogo.
 
 ## Referências recuperadas
 
 - **Samira Jarn:** Guerreira Viking, Brado de Guerra e arremesso de machado nos projetos anteriores.
 - **Rafaelton John:** Bardo, poder Bis, óculos, cachos, barba e alaúde nos projetos anteriores.
 
-As imagens são as referências já aprovadas em Dados & Ruínas; não representam modelos 3D concluídos.
+As imagens abaixo são as referências de Dados & Ruínas. As novas artes estilizadas, os modelos 3D e os arquivos Blender ficam em `Art3D/Source/Samira` e `Art3D/Source/Rafaelton`.
 
 ## Samira Jarn
 
@@ -152,17 +152,17 @@ As imagens são as referências já aprovadas em Dados & Ruínas; não represent
 | Rafaelton / Virtuose | Alternar skills, gastar Harmonia e escolher o que repetir | Dano por sequência com o poder Bis |
 | Rafaelton / Maestro | Preparar escudos e escolher onde o grupo recebe os pulsos | Cura em área e sustentação; Charger continua forte no resgate individual |
 
-## Regras para a futura implementação
+## Regras da implementação
 
 - Manter 1 / 2 / 3 / R e três níveis de talentos com ícones e tooltip.
 - A simulação e o consumo de recursos continuam no anfitrião. Cópias validam dono, rodada, alvo, alcance e vida.
 - Bis não copia outros Bis, ultimates, geração de recursos nem gatilhos recursivos; recargas não são reiniciadas pela cópia.
 - Efeitos repetidos do mesmo dono usam limites explícitos. Reduções equivalentes não se somam até imunidade.
 - Mudar a build, confirmar preparação e iniciar a rodada limpa notas, Feridas, estandartes e custos de treino.
-- Concluir a aprovação de conceito e silhueta antes de produzir modelos, rigs, animações, ícones e efeitos. Ainda não há novos modelos 3D nesta proposta.
+- Conceito, silhueta, modelos, rigs, animações, ícones e efeitos seguem a direção de arte aprovada. Os dois personagens podem ser selecionados no jogo.
 
 ## Retirada de Tiagolas
 
-A lista canônica tem seis heróis, com Sir Gura como padrão. Seleção normal, carrossel, argumento --hero e pedidos de troca online recusam Tiagolas. Um pedido inicial vindo de cliente antigo é convertido para Sir Gura com a própria especialização, para não travar a preparação. Bibliotecas antigas deixam de exibir builds do personagem retirado; as dos demais são preservadas. O modelo de Tiagolas fica fora das próximas exportações.
+A lista canônica tem oito heróis, com Sir Gura como padrão. Seleção normal, carrossel, argumento --hero e pedidos de troca online recusam Tiagolas. Um pedido inicial vindo de cliente antigo é convertido para Sir Gura com a própria especialização, para não travar a preparação. Bibliotecas antigas deixam de exibir builds do personagem retirado; as dos demais são preservadas. O modelo de Tiagolas fica fora das próximas exportações. Para usar os novos personagens online, todos precisam desta versão.
 
 A classe interna Tiagolas3D é uma compatibilidade do simulador compartilhado CombatActor3D. Ela continua sustentando atores e testes antigos; seu nome não representa uma opção de personagem na interface. As fontes antigas ficam preservadas no repositório para histórico.

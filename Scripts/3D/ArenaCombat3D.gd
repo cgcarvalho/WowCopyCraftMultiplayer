@@ -5,7 +5,7 @@ var arena
 func _init(owner) -> void:
 	arena = owner
 
-func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = false,redirected: bool = false) -> bool:
+func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = false,redirected: bool = false,blockable: bool = true) -> bool:
 	var environment_source = source.actor_id == -1 and arena.director.is_event()
 	if not arena.multiplayer.is_server() or not arena.is_simulating() or (not source.alive() and not environment_source) or not target.alive() or source.enemy == target.enemy:
 		return false
@@ -26,6 +26,7 @@ func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = fals
 	if not target.enemy and arena.has_aura(target):
 		multiplier *= 0.95
 	var power = arena.rules.filter_damage(target, maxi(1, roundi(amount * multiplier)))
+	if blockable and source.enemy and target.kit!=null and target.kit.has_method("modify_incoming"):power=target.kit.modify_incoming(source,power)
 	if arena.camp.active(): power=mini(power,maxi(0,target.hp-1))
 	if power <= 0:return false
 	if not target.enemy and not redirected:
@@ -39,6 +40,7 @@ func hit(source: Tiagolas3D,target: Tiagolas3D,amount: int,critical: bool = fals
 	var actual = target.receive_damage(power,redirected)
 	var health_damage = before_hp-target.hp
 	var absorbed = before_shield-target.shield-target.aux_shield
+	if source.enemy and target.kit!=null and target.kit.has_method("on_enemy_hit"):target.kit.on_enemy_hit(source,health_damage,absorbed)
 	if arena.phase=="active":
 		arena.director.metrics.damage(source,target,health_damage,absorbed,before_hp>0 and target.hp<=0)
 		arena.director.after_hit(source,target,health_damage,absorbed)
@@ -73,7 +75,7 @@ func heal(source: Tiagolas3D, recipient: Tiagolas3D, amount: int) -> int:
 func add_threat(source: Tiagolas3D,target: Tiagolas3D,amount: float) -> void:
 	if not target.enemy or source.enemy:return
 	if not arena.threat.has(target.actor_id):arena.threat[target.actor_id]={}
-	var multiplier=3.0 if source.build.get("spec","") in ["guardian","protection","vengeance"] else 1.0
+	var multiplier=3.0 if source.build.get("spec","") in ["guardian","protection","vengeance","jarl"] else 1.0
 	arena.threat[target.actor_id][source.actor_id]=float(arena.threat[target.actor_id].get(source.actor_id,0))+amount*multiplier
 
 func taunt(source: Tiagolas3D,target: Tiagolas3D,duration: float) -> void:

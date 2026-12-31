@@ -25,7 +25,10 @@ func check(value: bool,title: String) -> void:
 func until(predicate: Callable) -> void:
 	var deadline=Time.get_ticks_msec()+7500
 	while not predicate.call() and Time.get_ticks_msec()<deadline:await get_tree().create_timer(.02).timeout
-	if not predicate.call():push_error("Lulu network timeout");get_tree().quit(1)
+	if not predicate.call():
+		var actor=own()
+		push_error("Lulu network timeout: cast=%s aim=%d fury=%d movement=%s input=%s" % [actor.kit.cast_id,actor.kit.count("aim"),actor.fury,str(actor.velocity),str(Input.get_vector("move_left","move_right","move_up","move_down"))] if actor!=null else "Lulu network timeout before actor")
+		get_tree().quit(1)
 
 func own():return arena.actors.get(multiplayer.get_unique_id())
 

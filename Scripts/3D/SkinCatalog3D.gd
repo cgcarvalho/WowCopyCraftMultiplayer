@@ -38,6 +38,8 @@ static func normalize(hero: String, id: String) -> String:
 	return id if valid(hero, id) else ORIGINAL
 
 static func definition(hero: String, id: String) -> Dictionary:
+	if normalize(hero,id)==ORIGINAL and hero in ["Samira","Rafaelton"]:
+		return {"name":"Original","description":"Capa vermelha, machado e escudo do Fiorde." if hero=="Samira" else "Casaco vinho, capa verde e alaúde de Rafaelton."}
 	if hero == "Lulu" and normalize(hero, id) == ORIGINAL:
 		return {"name": "Original", "description": "A roupa clássica da Lulu, com couro de aventureira, túnica verde e arco de madeira."}
 	if hero == "Charger" and normalize(hero, id) == ORIGINAL:
