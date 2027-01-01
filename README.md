@@ -21,6 +21,12 @@ A seleção se adapta de 800×600 a 1920×1080 sem barra de rolagem.
 **Opções** reúne qualidade gráfica e tremor de câmera; **Sair** fecha o jogo.
 Tab e Shift+Tab navegam pelos controles, Enter confirma e Esc fecha janelas.
 
+O iniciador Windows está preparado para atualizar o jogo automaticamente ao abrir,
+com verificação dos pacotes e recuperação da versão anterior. Quem possui o EXE
+antigo precisa receber uma primeira distribuição com o iniciador.
+Executáveis e Releases são gerados somente quando solicitados; pushes não
+distribuem versões. Veja [funcionamento e publicação](docs/windows-updates.md).
+
 ## Acampamento 3D
 
 O **Refúgio da Última Chama** reúne o grupo num cenário de floresta, com tendas,

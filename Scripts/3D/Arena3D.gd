@@ -110,6 +110,7 @@ func _ready() -> void:
 		if arg == "--3d-solo":
 			start_solo.call_deferred()
 	show_preview()
+	preload("res://Scripts/3D/ReleaseInfo3D.gd").confirm_started(get_tree())
 
 func replace_scenery() -> void:
 	camera_rig.restore_occlusion()

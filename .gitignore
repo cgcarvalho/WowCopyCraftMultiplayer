@@ -12,3 +12,8 @@ reports/
 
 # Temporary Windows GDExtension shadow copies created by the editor.
 addons/effekseer/bin/**/~*
+
+# Release signing secrets and generated distribution files stay outside Git.
+/release-secrets/
+/release-output/
+*-private.pem

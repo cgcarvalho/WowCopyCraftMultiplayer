@@ -56,6 +56,8 @@ func _ready() -> void:
 	build_join()
 	build_online()
 	footer = text("WASD para mover  ·  1 / 2 / 3 / R para skills  ·  Até quatro jogadores",12,Color("a7b7c3"))
+	var release_version = preload("res://Scripts/3D/ReleaseInfo3D.gd").installed_version()
+	if not release_version.is_empty(): footer.text += "  ·  v" + release_version
 	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; add_child(footer)
 	resized.connect(layout)
 	layout.call_deferred()

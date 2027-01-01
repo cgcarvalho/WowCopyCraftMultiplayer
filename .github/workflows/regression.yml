@@ -17,6 +17,34 @@ concurrency:
 env:
   GODOT_VERSION: 4.7.1
 jobs:
+  windows-updater:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14.5'
+      - name: Install pinned Godot
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'godot.zip'
+          $directory = Join-Path $env:RUNNER_TEMP 'godot'
+          Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/${env:GODOT_VERSION}-stable/Godot_v${env:GODOT_VERSION}-stable_win64.exe.zip" -OutFile $archive
+          Expand-Archive -LiteralPath $archive -DestinationPath $directory
+      - name: Import the launcher and exercise updates without exporting
+        shell: pwsh
+        run: |
+          $godot = Join-Path $env:RUNNER_TEMP "godot/Godot_v${env:GODOT_VERSION}-stable_win64_console.exe"
+          & $godot --headless --path tools/windows_launcher --editor --import --quit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/run_update_checks.py --godot $godot
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-updater-results
+          path: reports/updater/
+          retention-days: 14
   regression:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
